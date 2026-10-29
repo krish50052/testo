@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <body>
     <!-- SCREEN 1: Instructions Page 1 -->
     <div id="screen-inst1" class="screen active">
-        <div class="top-header">SSC Selection Post Phase 14 Mock Test - 1</div>
+        <div class="top-header">SBI PO 2026 Prelims Mock Test - 1</div>
         <div class="inst-container">
             <h3>Instructions</h3>
             <p>1. Total duration of examination is 60 minutes.</p>
@@ -27,13 +27,12 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td>1</td><td>General Intelligence and Reasoning</td><td>25</td><td>50</td><td>15</td></tr>
-                    <tr><td>2</td><td>General Awareness</td><td>25</td><td>50</td><td>15</td></tr>
-                    <tr><td>3</td><td>Quantitative Aptitude</td><td>25</td><td>50</td><td>15</td></tr>
-                    <tr><td>4</td><td>English Comprehension</td><td>25</td><td>50</td><td>15</td></tr>
+                    <tr><td>1</td><td>English Language</td><td>40</td><td>40</td><td>20</td></tr>
+                    <tr><td>2</td><td>Quantitative Aptitude</td><td>30</td><td>30</td><td>20</td></tr>
+                    <tr><td>3</td><td>Reasoning Ability</td><td>30</td><td>30</td><td>20</td></tr>
                 </tbody>
             </table>
-            <p>4. Test contains Total 100 questions. Each correct answer you will be given <b>+ve marks</b> and for each wrong answer you may get <b>-ve marks</b>.</p>
+            <p>4. Test contains Total 100 questions. Each correct answer you will be given <b>+1 mark</b> and for each wrong answer you will get <b>-0.25 negative marks</b>.</p>
         </div>
         <div class="inst-footer inst-footer-center">
             <button class="btn btn-secondary" style="margin-left: auto;" onclick="goToScreen('screen-inst2')">Next ></button>
@@ -42,7 +41,7 @@
 
     <!-- SCREEN 2: Instructions Page 2 -->
     <div id="screen-inst2" class="screen">
-        <div class="top-header">SSC Selection Post Phase 14 Mock Test - 1</div>
+        <div class="top-header">SBI PO 2026 Prelims Mock Test - 1</div>
         <div class="inst-container">
             <h3>Instructions</h3>
             <p style="color: #d9534f; font-weight: bold; margin-bottom: 20px;">This is a Mock test. Question Paper displayed is for practice purpose only.</p>
@@ -78,7 +77,7 @@
         </div>
 
         <div class="exam-top-header">
-            <div>SSC Selection Post Phase 14 Mock Test - 1</div>
+            <div>SBI PO 2026 Prelims Mock Test - 1</div>
             <div style="display: flex; gap: 8px; align-items: center;">
                 <div class="top-timer-badge">Time Left: <strong id="exam-timer">01 : 00 : 00</strong></div>
                 <button id="mobile-view-toggle" class="btn btn-secondary" type="button" aria-pressed="false" style="display:none;">Overview</button>
@@ -104,7 +103,7 @@
             <div class="left-panel">
                 <div class="q-meta-bar">
                     <div id="q-num-text">Q: 1 / 100</div>
-                    <div>Marks: <span style="color: var(--green-text);">+2</span> | <span style="color: var(--red-text);">-0.5</span></div>
+                    <div>Marks: <span style="color: var(--green-text);">+1</span> | <span style="color: var(--red-text);">-0.25</span></div>
                 </div>
                 <div class="q-content">
                     <div id="q-text" style="font-weight: bold; margin-bottom: 20px;">Loading question...</div>
@@ -153,273 +152,515 @@
         </div>
     </div>
 
-    <!-- SCREEN 4: SCORECARD & PERFORMANCE ANALYSIS -->
+    <!-- Quick Screen Switcher Toolbar (Always accessible during review/testing) -->
+    <div class="test-quick-bar" id="test-quick-bar">
+        <span class="tqb-label">Go to:</span>
+        <button class="tqb-btn" onclick="goToScreen('screen-exam')">ðŸ“ Exam</button>
+        <button class="tqb-btn" onclick="goToScreen('screen-scorecard'); renderScorecard();">ðŸ“Š Scorecard</button>
+        <button class="tqb-btn" onclick="openSolutionsView()">ðŸ’¡ Solutions</button>
+    </div>
+
+    <!-- SCREEN 4: GUIDELY SCORECARD & DETAILED ANALYSIS (IMAGE 1 & 3) -->
     <div id="screen-scorecard" class="screen">
-        <header class="scorecard-top-header">
-            <div class="scorecard-header-left">
-                <span class="scorecard-header-badge">EVALUATED RESULT</span>
-                <span class="scorecard-header-title">SSC Selection Post Phase 14 Mock Test - 1 — Final Score Card</span>
+        <!-- Guidely Top Navigation Header (NO Valmiki Jayanti) -->
+        <header class="guidely-header">
+            <div class="guidely-header-left">
+                <div class="guidely-brand" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                    <div class="guidely-brand-badge">DG</div>
+                    <span class="guidely-brand-name">guidely</span>
+                </div>
+                <div class="guidely-dropdown-pill">
+                    <span>Banking &amp; Insurance</span>
+                    <span>â–¾</span>
+                </div>
+                <div class="guidely-search-container">
+                    <input type="text" class="guidely-search-input" placeholder="Search for Courses, Tests, Pdfs, blog etc...">
+                    <span class="guidely-search-icon">ðŸ”</span>
+                </div>
             </div>
-            <div class="scorecard-header-actions">
-                <button class="btn btn-secondary sc-header-btn" onclick="printScorecard()" title="Print Scorecard">🖨️ Print Scorecard</button>
-                <button class="btn btn-primary sc-header-btn" onclick="restartExam()" title="Re-take Examination">🔄 Re-take Test</button>
+            <div class="guidely-header-right">
+                <div class="guidely-user-chip">
+                    <div class="guidely-user-avatar">
+                        <img src="avatar.svg" alt="User Avatar" width="30" height="30">
+                    </div>
+                    <span>KrishC..</span>
+                    <span>â–¾</span>
+                </div>
             </div>
         </header>
 
-        <div class="scorecard-content-scroll">
-            <div class="scorecard-container">
-                <!-- Candidate Info Card -->
-                <div class="candidate-bar">
-                    <div class="candidate-info">
-                        <div class="candidate-avatar">
-                            <img src="avatar.svg" alt="User Avatar" width="46" height="46">
-                        </div>
-                        <div class="candidate-details">
-                            <div class="candidate-name-row">
-                                <h2 class="candidate-name" id="sc-user-name">KrishChoure</h2>
-                                <span class="candidate-tag">Candidate</span>
-                            </div>
-                            <p class="candidate-sub">SSC Selection Post Phase 14 • Tier-1 Mock Exam 01 • Reg ID: SSC-2026-98124</p>
+        <!-- Guidely Sub Navigation Menu -->
+        <nav class="guidely-subnav-bar">
+            <a href="#">Exams â–¾</a>
+            <a href="#">PDF Courses â–¾</a>
+            <a href="#">Subscriptions &amp; Combo â–¾</a>
+            <a href="#">JAIIB</a>
+            <a href="#">Test series â–¾</a>
+            <a href="#">Live Batches â–¾</a>
+            <a href="#">Interview â–¾</a>
+            <a href="#">Offline Centers â–¾</a>
+            <a href="#">GOAT <span class="nav-badge-new">New</span> â–¾</a>
+            <a href="#">Bundles â–¾</a>
+            <a href="#">Materials â–¾</a>
+            <a href="#">Blogs â–¾</a>
+        </nav>
+
+        <!-- Guidely Hero Section: Cut-off Headline, Trophy & 10 KPI Cards -->
+        <section class="guidely-hero-container">
+            <div class="guidely-hero-header">
+                <div class="guidely-test-tag">SBI PO 2026 Prelims Mock Test - 1</div>
+                <h1 class="guidely-headline" id="res-headline">Oh No!!! KrishChoure, You have not reached desired cut-off Range!</h1>
+                <div class="guidely-score-banner">
+                    Your Score: <span class="score-highlight" id="res-score-display">-2.25</span> | Cut-off: <span class="cutoff-highlight" id="res-cutoff-display">65</span>
+                </div>
+                <p class="guidely-sub-headline" id="res-subtitle">Practice more to get desired cut-off!</p>
+            </div>
+
+            <div class="guidely-hero-art">
+                <svg width="220" height="150" viewBox="0 0 200 140" fill="none" class="trophy-svg">
+                    <path d="M70 20 H130 V65 C130 85 115 100 100 100 C85 100 70 85 70 65 Z" fill="#9381a8" />
+                    <path d="M50 30 C50 45 65 55 70 58 V42 C66 40 60 36 60 30 Z" fill="#bca8cb" />
+                    <path d="M150 30 C150 45 135 55 130 58 V42 C134 40 140 36 140 30 Z" fill="#bca8cb" />
+                    <rect x="94" y="100" width="12" height="22" fill="#75618b" />
+                    <rect x="75" y="122" width="50" height="12" rx="4" fill="#58456d" />
+                    <polygon points="100,35 104,44 114,44 106,50 109,60 100,54 91,60 94,50 86,44 96,44" fill="#fbbf24" />
+                    <path d="M30 45 C45 25 70 40 70 40" stroke="#a48eb8" stroke-width="8" stroke-linecap="round" fill="none"/>
+                    <path d="M170 45 C155 25 130 40 130 40" stroke="#a48eb8" stroke-width="8" stroke-linecap="round" fill="none"/>
+                </svg>
+            </div>
+
+            <!-- The 10 Metrics KPI Grid (Image 1) -->
+            <div class="guidely-kpi-wrapper">
+                <!-- Row 1: 6 Cards -->
+                <div class="guidely-kpi-row-1">
+                    <!-- 1. Score -->
+                    <div class="gk-card gk-card-score">
+                        <div class="gk-icon-circle">ðŸŽ–ï¸</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Score</span>
+                            <div class="gk-value"><span id="sc-net-score">-2.25</span><span class="gk-denom">/100</span></div>
                         </div>
                     </div>
-                    <div class="candidate-meta-badges">
-                        <div class="meta-pill">
-                            <span class="meta-label">Exam Date</span>
-                            <strong class="meta-value" id="sc-date-text">Oct 16, 2026</strong>
+                    <!-- 2. Attempted -->
+                    <div class="gk-card gk-card-attempted">
+                        <div class="gk-icon-circle">ðŸ””</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Attempted</span>
+                            <div class="gk-value"><span id="sc-attempted-count">44</span><span class="gk-denom">/100</span></div>
                         </div>
-                        <div class="meta-pill">
-                            <span class="meta-label">Time Taken</span>
-                            <strong class="meta-value" id="sc-time-spent">00 : 00 : 00</strong>
+                    </div>
+                    <!-- 3. Correct -->
+                    <div class="gk-card gk-card-correct">
+                        <div class="gk-icon-circle">ðŸŽ¯</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Correct</span>
+                            <div class="gk-value"><span id="sc-correct-count">7</span><span class="gk-denom">/100</span></div>
                         </div>
-                        <div class="meta-pill">
-                            <span class="meta-label">Evaluation</span>
-                            <strong class="meta-value status-badge-eval" id="sc-eval-badge">Completed</strong>
+                    </div>
+                    <!-- 4. InCorrect -->
+                    <div class="gk-card gk-card-incorrect">
+                        <div class="gk-icon-circle">âœ–</div>
+                        <div class="gk-info">
+                            <span class="gk-label">InCorrect</span>
+                            <div class="gk-value"><span id="sc-incorrect-count">37</span><span class="gk-denom">/100</span></div>
+                        </div>
+                    </div>
+                    <!-- 5. Skipped -->
+                    <div class="gk-card gk-card-skipped">
+                        <div class="gk-icon-circle">â†·</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Skipped</span>
+                            <div class="gk-value"><span id="sc-skipped-count">8</span><span class="gk-denom">/100</span></div>
+                        </div>
+                    </div>
+                    <!-- 6. Unseen -->
+                    <div class="gk-card gk-card-unseen">
+                        <div class="gk-icon-circle">ðŸ‘ï¸â€ðŸ—¨ï¸</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Unseen</span>
+                            <div class="gk-value"><span id="sc-unseen-count">48</span><span class="gk-denom">/100</span></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Executive Metric KPI Cards -->
-                <div class="sc-metrics-grid">
-                    <!-- Net Score Card -->
-                    <div class="sc-metric-card score-card-primary">
-                        <div class="sc-card-top">
-                            <span class="sc-metric-label">FINAL NET SCORE</span>
-                            <span class="sc-metric-chip chip-primary">Evaluated</span>
-                        </div>
-                        <div class="sc-metric-val">
-                            <span id="sc-net-score">0.00</span>
-                            <span class="sc-metric-max">/ 200</span>
-                        </div>
-                        <div class="sc-metric-foot" id="sc-score-percent">0.0% of maximum marks</div>
-                    </div>
-
-                    <!-- Gross Positive Marks -->
-                    <div class="sc-metric-card score-card-positive">
-                        <div class="sc-card-top">
-                            <span class="sc-metric-label">POSITIVE MARKS EARNED</span>
-                            <span class="sc-metric-chip chip-green">+2.00 / Q</span>
-                        </div>
-                        <div class="sc-metric-val text-green">
-                            +<span id="sc-positive-marks">0.00</span>
-                        </div>
-                        <div class="sc-metric-foot">
-                            From <strong id="sc-correct-count">0</strong> correct answers
+                <!-- Row 2: 4 Cards -->
+                <div class="guidely-kpi-row-2">
+                    <!-- 7. Accuracy -->
+                    <div class="gk-card gk-card-accuracy">
+                        <div class="gk-icon-circle">â—Ž</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Accuracy</span>
+                            <div class="gk-value" id="sc-accuracy">16%</div>
                         </div>
                     </div>
-
-                    <!-- Negative Marks Deducted (PROMINENT HIGHLIGHT) -->
-                    <div class="sc-metric-card score-card-negative">
-                        <div class="sc-card-top">
-                            <span class="sc-metric-label">NEGATIVE MARKS DEDUCTED</span>
-                            <span class="sc-metric-chip chip-red">-0.50 / wrong</span>
-                        </div>
-                        <div class="sc-metric-val text-red">
-                            -<span id="sc-negative-marks">0.00</span>
-                        </div>
-                        <div class="sc-metric-foot">
-                            Penalty from <strong id="sc-incorrect-count">0</strong> incorrect answers
+                    <!-- 8. Total Time -->
+                    <div class="gk-card gk-card-total-time">
+                        <div class="gk-icon-circle">â±ï¸</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Total Time</span>
+                            <div class="gk-value" id="sc-time-spent">3m 49s</div>
                         </div>
                     </div>
-
-                    <!-- Accuracy Rate -->
-                    <div class="sc-metric-card score-card-accuracy">
-                        <div class="sc-card-top">
-                            <span class="sc-metric-label">ACCURACY RATE</span>
-                            <span class="sc-metric-chip chip-purple">Performance</span>
-                        </div>
-                        <div class="sc-metric-val text-purple" id="sc-accuracy">
-                            0.0%
-                        </div>
-                        <div class="sc-metric-foot">
-                            <strong id="sc-attempted-count">0</strong> attempted of 100 Qs
+                    <!-- 9. Utilized Time -->
+                    <div class="gk-card gk-card-utilized-time">
+                        <div class="gk-icon-circle">â³</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Utilized Time</span>
+                            <div class="gk-value" id="sc-utilized-time">32s</div>
                         </div>
                     </div>
-
-                    <!-- Percentile & Rank -->
-                    <div class="sc-metric-card score-card-rank">
-                        <div class="sc-card-top">
-                            <span class="sc-metric-label">ESTIMATED PERCENTILE</span>
-                            <span class="sc-metric-chip chip-amber">All-India</span>
-                        </div>
-                        <div class="sc-metric-val text-amber" id="sc-percentile">
-                            0.0%
-                        </div>
-                        <div class="sc-metric-foot">
-                            Est. Rank: <strong id="sc-rank">--</strong> / 2,500
+                    <!-- 10. Wasted Time -->
+                    <div class="gk-card gk-card-wasted-time">
+                        <div class="gk-icon-circle">âŒ›</div>
+                        <div class="gk-info">
+                            <span class="gk-label">Wasted Time</span>
+                            <div class="gk-value" id="sc-wasted-time">3m 17s</div>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- NEGATIVE MARKING PENALTY ANALYSIS SPOTLIGHT BANNER -->
-                <div class="negative-marking-banner">
-                    <div class="neg-banner-header">
-                        <div class="neg-banner-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                            </svg>
-                        </div>
-                        <div class="neg-banner-titles">
-                            <h3>Negative Marking Impact Analysis</h3>
-                            <p id="neg-banner-explanation">
-                                You incurred a deduction of <strong>-0.00 marks</strong> due to incorrect answers. 
-                                Without negative penalties, your gross score would be <strong>0.00 / 200</strong>.
-                            </p>
-                        </div>
+            <!-- The Two Prominent Buttons (Image 1) -->
+            <div class="guidely-cta-buttons">
+                <button class="btn-guidely-analysis" id="btn-view-analysis" onclick="scrollToAnalysis()">View Analysis</button>
+                <button class="btn-guidely-solutions" id="btn-view-solutions" onclick="openSolutionsView()">View Solutions</button>
+            </div>
+        </section>
+
+        <!-- 1. Sectional Summary Card (Image 1 & 3) -->
+        <section class="guidely-sectional-card" id="sectional-summary-card">
+            <h2 class="guidely-section-heading">Sectional Summary</h2>
+            <div class="guidely-table-wrap">
+                <table class="guidely-summary-table">
+                    <thead>
+                        <tr>
+                            <th>Section name</th>
+                            <th>Attempted</th>
+                            <th>Correct</th>
+                            <th>Incorrect</th>
+                            <th>Skipped</th>
+                            <th>Unseen</th>
+                            <th>Accuracy</th>
+                            <th>Score</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guidely-section-rows">
+                        <!-- Populated by JS -->
+                    </tbody>
+                    <tfoot id="guidely-overall-row">
+                        <!-- Populated by JS -->
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. Know Your Weakness Card (Image 3 - Slide 1) -->
+        <section class="guidely-weakness-card" id="know-weakness-card">
+            <h2 class="weakness-heading">Know Your Weakness</h2>
+            <div class="weakness-tabs">
+                <button class="weakness-tab-btn active" id="tab-btn-weakness" onclick="switchWeaknessTab('weakness', this)">Weakness</button>
+                <button class="weakness-tab-btn" id="tab-btn-strength" onclick="switchWeaknessTab('strength', this)">Strength</button>
+            </div>
+            <div class="guidely-table-wrap" style="margin-top: 14px;">
+                <table class="guidely-summary-table weakness-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left; width: 220px;">Topic Name</th>
+                            <th style="text-align: left;">Questions</th>
+                            <th style="text-align: center; width: 140px;">Correct</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guidely-weakness-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. Best Question Selection Order Card (Image 3 - Slide 2) -->
+        <section class="guidely-analysis-card" id="best-order-card">
+            <h2 class="analysis-section-title">Best Question Selection Order</h2>
+            <p class="analysis-section-desc">See how your question attempt sequence compares with the expert's ideal order. This helps you understand whether you are spending time on the right questions first and guides you to build a better attempt strategy.</p>
+            <div class="guidely-sec-nav-tabs" id="best-order-tabs">
+                <button class="g-sec-tab active" onclick="switchBestOrderSection(0, this)">English Language</button>
+                <button class="g-sec-tab" onclick="switchBestOrderSection(1, this)">Quantitative Aptitude</button>
+                <button class="g-sec-tab" onclick="switchBestOrderSection(2, this)">Reasoning Ability</button>
+            </div>
+            <div class="guidely-table-wrap" style="margin-top: 14px;">
+                <table class="guidely-summary-table best-order-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">Order No.</th>
+                            <th style="text-align: left; width: 260px;">Suggested Topic Orders</th>
+                            <th style="text-align: left;">Suggested Questions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="best-order-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. Solving Speed Tracker Card (Image 3 - Slide 3) -->
+        <section class="guidely-analysis-card" id="speed-tracker-card">
+            <h2 class="analysis-section-title">Solving Speed Tracker</h2>
+            <p class="analysis-section-desc">Check how fast you solved each question compared to the best possible time. It highlights whether you are fast, balanced, or slow so you know which areas need timed practice.</p>
+            <div class="guidely-sec-nav-tabs" id="speed-tracker-tabs">
+                <button class="g-sec-tab active" onclick="switchSpeedTrackerSection(0, this)">English Language</button>
+                <button class="g-sec-tab" onclick="switchSpeedTrackerSection(1, this)">Quantitative Aptitude</button>
+                <button class="g-sec-tab" onclick="switchSpeedTrackerSection(2, this)">Reasoning Ability</button>
+            </div>
+            <div class="speed-tracker-columns-wrap" id="speed-tracker-container">
+                <!-- 3 groups of columns populated by JS -->
+            </div>
+        </section>
+
+        <!-- 5. Time Split Insights (Section Wise) Card (Image 3 - Slide 4) -->
+        <section class="guidely-analysis-card" id="time-split-section-card">
+            <h2 class="analysis-section-title">Time Split Insights (Section Wise)</h2>
+            <p class="analysis-section-desc">Get a clear picture of how much time you spent on correct, wrong, and skipped questions. This helps you reduce wasted time and improve time management in exams.</p>
+            <div class="guidely-table-wrap" style="margin-top: 14px;">
+                <table class="guidely-summary-table time-split-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">Section Name</th>
+                            <th>Correct Answer Time</th>
+                            <th>Wrong Answer Time</th>
+                            <th>Skipped Question Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="time-split-section-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5b. Time Split Insights (Topic-wise) Card (Image 3 - Slide 4) -->
+        <section class="guidely-analysis-card" id="time-split-topic-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h2 class="analysis-section-title">Time Split Insights (Topic-wise)</h2>
+                    <p class="analysis-section-desc">Understand your time usage across topics - correct, wrong, and skipped. This insight helps you cut down wasted minutes and manage exam time more effectively.</p>
+                </div>
+                <div class="time-split-meta-chips">
+                    <span class="meta-chip chip-wasted">Total Wasted Time: <strong id="ts-total-wasted">3m 17s</strong></span>
+                    <span class="meta-chip chip-utilised">Total Utilised Time: <strong id="ts-total-utilised">32s</strong></span>
+                </div>
+            </div>
+            <div class="guidely-sec-nav-tabs" id="time-split-topic-tabs">
+                <button class="g-sec-tab active" onclick="switchTimeSplitTopicSection(0, this)">English Language</button>
+                <button class="g-sec-tab" onclick="switchTimeSplitTopicSection(1, this)">Quantitative Aptitude</button>
+                <button class="g-sec-tab" onclick="switchTimeSplitTopicSection(2, this)">Reasoning Ability</button>
+            </div>
+            <div class="guidely-table-wrap" style="margin-top: 14px;">
+                <table class="guidely-summary-table time-split-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">Topic Name</th>
+                            <th>Correct Answer Time</th>
+                            <th>Wrong Answer Time</th>
+                            <th>Skipped Question Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="time-split-topic-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. Need Improvements Topics & Missed Easy Questions (Image 3 - Slide 5) -->
+        <section class="guidely-analysis-card" id="improvement-card">
+            <p class="analysis-section-desc" style="margin-bottom: 12px;">Identify the topics where you performed well (strong zones) and the ones where you need improvement (weak zones). This combines both speed and accuracy for a realistic view of your strengths and challenges.</p>
+            <h3 class="sub-analysis-heading">Need Improvements Topics</h3>
+            <div class="need-improvement-chips-wrap" id="need-improvements-chips">
+                <!-- Pink boxes populated by JS -->
+            </div>
+
+            <div style="margin-top: 28px;">
+                <h3 class="sub-analysis-heading">Missed Easy Questions</h3>
+                <p class="analysis-section-desc">See the list of questions you skipped or wrongly answered even though they were easy. This prevents you from losing marks on simple questions and helps you refine your selection strategy.</p>
+                <div class="guidely-sec-nav-tabs" id="missed-easy-tabs">
+                    <button class="g-sec-tab active" onclick="switchMissedEasySection(0, this)">English Language</button>
+                    <button class="g-sec-tab" onclick="switchMissedEasySection(1, this)">Quantitative Aptitude</button>
+                    <button class="g-sec-tab" onclick="switchMissedEasySection(2, this)">Reasoning Ability</button>
+                </div>
+                <div class="missed-easy-pills-row" id="missed-easy-pills">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Question Levels Card (Image 3 - Slide 6) -->
+        <section class="guidely-analysis-card" id="question-levels-card">
+            <h2 class="analysis-section-title">Question Levels</h2>
+            <div class="question-levels-tabs" id="question-levels-nav">
+                <button class="q-level-tab active" onclick="switchQuestionLevelTab('All', this)">All</button>
+                <button class="q-level-tab" onclick="switchQuestionLevelTab('Easy', this)">Easy</button>
+                <button class="q-level-tab" onclick="switchQuestionLevelTab('Easy to Moderate', this)">Easy to Moderate</button>
+                <button class="q-level-tab" onclick="switchQuestionLevelTab('Moderate', this)">Moderate</button>
+                <button class="q-level-tab" onclick="switchQuestionLevelTab('Moderate to Hard', this)">Moderate to Hard</button>
+                <button class="q-level-tab" onclick="switchQuestionLevelTab('Hard', this)">Hard</button>
+            </div>
+            <div class="question-levels-grid" id="question-levels-grid">
+                <!-- 100 questions grid populated by JS -->
+            </div>
+        </section>
+
+        <!-- Floating State Selector Modal (Image 1 & 3) -->
+        <div class="floating-state-card" id="floating-state-card">
+            <div class="f-state-header">
+                <div>
+                    <div class="f-state-meta">STEP 1 OF 2</div>
+                    <div class="f-state-title">Select Your State</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="f-state-dots">
+                        <span class="f-dot active"></span>
+                        <span class="f-dot"></span>
                     </div>
+                    <button class="f-state-close" onclick="document.getElementById('floating-state-card').style.display='none'" title="Dismiss">âœ•</button>
+                </div>
+            </div>
+            <div class="f-state-body">
+                <div class="f-state-lbl">YOUR STATE</div>
+                <select class="f-state-select" id="user-state-select">
+                    <option value="">Select a State</option>
+                    <option value="AP">Andhra Pradesh</option>
+                    <option value="DL">Delhi</option>
+                    <option value="GJ">Gujarat</option>
+                    <option value="KA">Karnataka</option>
+                    <option value="MP">Madhya Pradesh</option>
+                    <option value="MH">Maharashtra</option>
+                    <option value="RJ">Rajasthan</option>
+                    <option value="TN">Tamil Nadu</option>
+                    <option value="UP">Uttar Pradesh</option>
+                    <option value="WB">West Bengal</option>
+                </select>
+                <button class="btn-state-next" onclick="saveUserState()">Next â†’</button>
+            </div>
+        </div>
 
-                    <div class="neg-stats-grid">
-                        <div class="neg-stat-card">
-                            <span class="neg-stat-lbl">Gross Score (No Negative Deduction)</span>
-                            <strong class="neg-stat-num text-green" id="chip-gross-score">+0.00</strong>
-                        </div>
-                        <div class="neg-stat-card card-penalty">
-                            <span class="neg-stat-lbl">Total Negative Marks Deducted</span>
-                            <strong class="neg-stat-num text-red" id="chip-penalty">-0.00</strong>
-                        </div>
-                        <div class="neg-stat-card card-net">
-                            <span class="neg-stat-lbl">Net Final Awarded Score</span>
-                            <strong class="neg-stat-num text-primary" id="chip-net-score">0.00</strong>
-                        </div>
-                        <div class="neg-stat-card">
-                            <span class="neg-stat-lbl">Score Deduction Ratio</span>
-                            <strong class="neg-stat-num text-purple" id="chip-loss-ratio">0.0%</strong>
-                        </div>
+        <!-- Footer Actions -->
+        <div class="scorecard-bottom-actions" style="margin-bottom: 40px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">â¬† Back to Top</button>
+            <button class="btn btn-primary" onclick="restartExam()">ðŸ”„ Re-take Test</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 5: GUIDELY SOLUTIONS SCREEN (IMAGE 2) -->
+    <div id="screen-solutions" class="screen">
+        <!-- Blue Top Header Bar -->
+        <header class="sol-top-header">
+            <div class="sol-header-title">SOLUTIONS: SBI PO 2026 Prelims Mock Test - 1</div>
+            <div class="sol-header-actions">
+                <button class="btn-sol-analytics" onclick="showAnalysisFromSolutions()">Analytics</button>
+                <button class="btn-sol-results" onclick="showResultsFromSolutions()">Results</button>
+                <button class="btn-sol-user">KrishChoure</button>
+            </div>
+        </header>
+
+        <!-- Subheader Navigation Bar -->
+        <div class="sol-sub-header">
+            <nav class="sol-section-tabs" id="sol-section-tabs">
+                <!-- Populated dynamically -->
+            </nav>
+            <div class="sol-sub-controls">
+                <div class="sol-reattempt-wrap">
+                    <span>Re-Attempt</span>
+                    <div class="sol-toggle-switch" id="sol-reattempt-toggle" onclick="toggleReattempt(this)">
+                        <div class="sol-toggle-knob"></div>
                     </div>
+                </div>
+                <div>Time: <strong id="sol-q-time">7s</strong></div>
+                <div>Best Time: <strong id="sol-best-time">7 150-180 Sec</strong></div>
+                <select class="sol-lang-select" id="sol-lang-select" onchange="changeSolutionsLanguage(this.value)">
+                    <option value="en">English</option>
+                    <option value="hi">à¤¹à¤¿à¤‚à¤¦à¥€</option>
+                </select>
+            </div>
+        </div>
 
-                    <div class="neg-banner-actions">
-                        <button class="btn-neg-view-all" onclick="filterReviewQuestions('negative')">
-                            🔍 View All Negative Marked Questions (<span id="btn-neg-count">0</span> Questions)
-                        </button>
+        <!-- Question Meta Stats Bar -->
+        <div class="sol-q-meta-bar">
+            <div class="sol-q-left-badges">
+                <div><strong>Q: <span id="sol-q-curr">1</span>/<span id="sol-q-total">100</span></strong></div>
+                <div class="sol-badge">Correct: <strong id="sol-pct-correct">39.10%</strong></div>
+                <div class="sol-badge">Incorrect: <strong id="sol-pct-incorrect">18.78%</strong></div>
+                <div class="sol-badge">Skipped: <strong id="sol-pct-skipped">42.12%</strong></div>
+                <div class="sol-badge">Level: <strong id="sol-level">Easy</strong></div>
+                <div class="sol-badge"><span style="color: #16a34a; font-weight: 700;">+1</span> | <span style="color: #dc2626; font-weight: 700;" id="sol-neg-mark">-0.25</span></div>
+            </div>
+            <div class="sol-q-right-icons">
+                <span title="Bookmark Question">ðŸ”–</span>
+                <span title="Report Question">âš ï¸</span>
+            </div>
+        </div>
+
+        <!-- Solutions Main Split Layout -->
+        <div class="sol-layout">
+            <!-- Left Panel: Question Content & Solution -->
+            <div class="sol-left-panel">
+                <div class="sol-q-content" id="sol-q-text">
+                    <!-- Dynamic Question Text -->
+                </div>
+                <div class="sol-options-list" id="sol-q-options">
+                    <!-- Dynamic Options rendered as sol-opt-row -->
+                </div>
+
+                <!-- Solution Card -->
+                <div class="sol-solution-box" id="sol-box">
+                    <div class="sol-box-title">Solution</div>
+                    <div class="sol-box-ans">Answer: <span id="sol-ans-letter">B</span></div>
+                    <div class="sol-box-body" id="sol-explanation">
+                        <!-- Dynamic Solution Text -->
                     </div>
                 </div>
 
-                <!-- Section-Wise Breakdown Table -->
-                <div class="sc-section-box">
-                    <div class="sc-section-header">
-                        <div>
-                            <h3 class="sc-box-title">Section-wise Marks & Negative Deduction Breakdown</h3>
-                            <p class="sc-subtext">Detailed breakdown of positive marks (+2.00) vs negative penalty (-0.50) across each test section.</p>
-                        </div>
+                <!-- Pagination Buttons -->
+                <div class="sol-nav-footer">
+                    <button class="btn-sol-nav" id="sol-btn-prev" onclick="prevSolutionsQuestion()">&lt; Previous</button>
+                    <button class="btn-sol-nav" id="sol-btn-next" onclick="nextSolutionsQuestion()">Next &gt;</button>
+                </div>
+            </div>
+
+            <!-- Collapse / Expand Toggle Button matching Guidely Design -->
+            <button id="sol-panel-collapse-btn" class="sol-collapse-toggle" onclick="toggleSolRightPanel()" title="Toggle Palette">â€º</button>
+
+            <!-- Right Panel: Section Summary & Question Palette -->
+            <div class="sol-right-panel" id="sol-right-panel">
+                <div class="sol-summary-card">
+                    <h3 class="sol-sec-heading" id="sol-sec-heading">English Language</h3>
+                    <div class="sol-sec-summary-title">Section summary</div>
+                    <div class="sol-summary-item">
+                        <span>Mark</span>
+                        <strong id="sol-sec-mark">-2.5/40</strong>
                     </div>
-                    <div class="table-responsive">
-                        <table class="sc-table">
-                            <thead>
-                                <tr>
-                                    <th>Section Name</th>
-                                    <th>Total Qs</th>
-                                    <th>Attempted</th>
-                                    <th>Correct (+2)</th>
-                                    <th>Incorrect (-0.5)</th>
-                                    <th>Skipped</th>
-                                    <th>Positive Marks</th>
-                                    <th class="th-negative">Negative Deducted</th>
-                                    <th>Net Score</th>
-                                    <th>Accuracy</th>
-                                </tr>
-                            </thead>
-                            <tbody id="sc-section-rows">
-                                <!-- Populated dynamically by JS -->
-                            </tbody>
-                            <tfoot id="sc-section-totals">
-                                <!-- Populated dynamically by JS -->
-                            </tfoot>
-                        </table>
+                    <div class="sol-summary-item">
+                        <span>Attempted</span>
+                        <strong id="sol-sec-attempted">20</strong>
+                    </div>
+                    <div class="sol-summary-item">
+                        <span>Correct</span>
+                        <strong id="sol-sec-correct">2</strong>
+                    </div>
+                    <div class="sol-summary-item">
+                        <span>Incorrect</span>
+                        <strong id="sol-sec-incorrect">18</strong>
+                    </div>
+                    <div class="sol-summary-item">
+                        <span>You</span>
+                        <strong id="sol-sec-time">1m 39s</strong>
                     </div>
                 </div>
 
-                <!-- TEST & QUESTION PAPER REVIEW ("See the test where all negative marking user can see") -->
-                <div class="sc-section-box review-box" id="test-review-section">
-                    <div class="sc-section-header review-header">
-                        <div>
-                            <h3 class="sc-box-title">Test Question Paper & Answer Key Review</h3>
-                            <p class="sc-subtext">Review all questions, verify correct answers, and inspect exact negative marking penalties applied to your test.</p>
-                        </div>
-                        <div class="review-lang-toggle">
-                            <label for="review-language-select">Display Language:</label>
-                            <select id="review-language-select" onchange="changeReviewLanguage(this.value)">
-                                <option value="en">English</option>
-                                <option value="hi">हिंदी</option>
-                            </select>
-                        </div>
+                <div class="sol-palette-scroll">
+                    <div class="sol-palette-grid" id="sol-palette-grid">
+                        <!-- Dynamic Tag Shapes generated by JS -->
                     </div>
-
-                    <!-- Filters Bar -->
-                    <div class="review-filters-bar">
-                        <div class="filter-group">
-                            <span class="filter-label">Filter Questions:</span>
-                            <button class="filter-tab active" data-filter="all" onclick="setReviewFilter('all')">
-                                All Questions (<span id="count-filter-all">100</span>)
-                            </button>
-                            <button class="filter-tab tab-negative" data-filter="negative" onclick="setReviewFilter('negative')">
-                                ❌ Negative Marked (<span id="count-filter-negative">0</span>)
-                            </button>
-                            <button class="filter-tab tab-correct" data-filter="correct" onclick="setReviewFilter('correct')">
-                                ✅ Correct Answers (<span id="count-filter-correct">0</span>)
-                            </button>
-                            <button class="filter-tab tab-skipped" data-filter="skipped" onclick="setReviewFilter('skipped')">
-                                ⚪ Unattempted (<span id="count-filter-skipped">0</span>)
-                            </button>
-                        </div>
-                        <div class="filter-group section-select-group">
-                            <span class="filter-label">Section:</span>
-                            <select id="review-section-filter" onchange="setSectionFilter(this.value)">
-                                <option value="all">All Sections (4)</option>
-                                <option value="0">1. General Intelligence & Reasoning</option>
-                                <option value="1">2. General Awareness</option>
-                                <option value="2">3. Quantitative Aptitude</option>
-                                <option value="3">4. English Comprehension</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Quick Navigator Palette for Review -->
-                    <div class="review-palette-wrap">
-                        <div class="review-palette-header">
-                            <span>Question Quick Jump Palette:</span>
-                            <div class="review-palette-legend">
-                                <span class="r-leg-item"><span class="r-badge-dot correct"></span> Correct (+2.0)</span>
-                                <span class="r-leg-item"><span class="r-badge-dot incorrect"></span> Negative Marked (-0.5)</span>
-                                <span class="r-leg-item"><span class="r-badge-dot skipped"></span> Skipped / Unattempted (0)</span>
-                            </div>
-                        </div>
-                        <div class="review-palette-grid" id="review-palette-grid">
-                            <!-- Question jump buttons generated by JS -->
-                        </div>
-                    </div>
-
-                    <!-- Questions List Container -->
-                    <div class="review-questions-list" id="review-questions-list">
-                        <!-- Questions rendered by JS -->
-                    </div>
-                </div>
-
-                <!-- Footer Actions -->
-                <div class="scorecard-bottom-actions">
-                    <button class="btn btn-secondary" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆ Back to Top</button>
-                    <button class="btn btn-secondary" onclick="printScorecard()">🖨️ Print Scorecard</button>
-                    <button class="btn btn-primary" onclick="restartExam()">🔄 Re-take Test</button>
                 </div>
             </div>
         </div>
@@ -463,7 +704,8 @@
                     </tbody>
                 </table>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-secondary" onclick="closeModal('modal-summary')">Cancel</button>
                 <button class="btn btn-primary" onclick="submitCurrentSection()">Submit section</button>
             </div>
         </div>
