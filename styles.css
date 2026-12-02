@@ -113,91 +113,81 @@ body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; b
 .shape-btn:active { transform: scale(0.95); }
 .shape-btn:hover { filter: brightness(1.05); }
 
-/* Answered: Pentagon Pointing UP (Home shape) */
+/* Answered: Green Pentagon Pointing UP */
 .shape-btn.answered,
 .palette-grid .shape-btn.answered {
     width: 48px;
     height: 42px;
-    clip-path: polygon(50% 0%, 100% 28%, 100% 100%, 0% 100%, 0% 28%);
-    background: linear-gradient(180deg, #78cd14 0%, #5cb802 100%) !important;
+    padding-top: 4px;
+    clip-path: none;
+    background: transparent url('assets/palettes/green.png') center / 100% 100% no-repeat !important;
     color: #ffffff;
     border: none;
     border-radius: 0;
     box-shadow: none;
 }
 
-/* Not Answered: Pentagon Pointing DOWN */
+/* Not Answered: Red Pentagon Pointing DOWN */
 .shape-btn.not-answered,
 .palette-grid .shape-btn.not-answered {
     width: 48px;
     height: 42px;
-    clip-path: polygon(0% 0%, 100% 0%, 100% 72%, 50% 100%, 0% 72%);
-    background: linear-gradient(180deg, #d83d10 0%, #b82b04 100%) !important;
+    padding-bottom: 4px;
+    clip-path: none;
+    background: transparent url('assets/palettes/red.png') center / 100% 100% no-repeat !important;
     color: #ffffff;
     border: none;
     border-radius: 0;
     box-shadow: none;
 }
 
-/* Not Visited: 3D Glossy Silver Metallic Square */
+/* Not Visited: White / Silver Rounded Square */
 .shape-btn.not-visited,
 .palette-grid .shape-btn.not-visited {
-    width: 48px;
-    height: 42px;
-    background: linear-gradient(180deg, #fbfbfb 0%, #ececec 48%, #dadada 50%, #e5e5e5 100%) !important;
+    width: 44px;
+    height: 44px;
+    background: transparent url('assets/palettes/white.png') center / 100% 100% no-repeat !important;
     color: #373737;
-    border: 1px solid #b2babb;
-    border-radius: 4px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.14), inset 0 1px 0 #ffffff;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     clip-path: none;
 }
 
 /* Marked for Review: Purple Circle */
 .shape-btn.marked,
 .palette-grid .shape-btn.marked {
-    width: 42px;
-    height: 42px;
-    background: linear-gradient(180deg, #724987 0%, #5a346e 100%) !important;
-    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    background: transparent url('assets/palettes/violet.png') center / 100% 100% no-repeat !important;
+    border-radius: 0;
     color: #ffffff;
     border: none;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    box-shadow: none;
     clip-path: none;
 }
 
-/* Answered & Marked for Review: Purple Circle with Green Square Badge */
+/* Answered & Marked for Review: Purple Circle with Green Badge */
 .shape-btn.ans-marked,
 .palette-grid .shape-btn.ans-marked {
-    width: 42px;
-    height: 42px;
-    background: linear-gradient(180deg, #724987 0%, #5a346e 100%) !important;
-    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    background: transparent url('assets/palettes/violetmarkedreview.png') center / 100% 100% no-repeat !important;
+    border-radius: 0;
     color: #ffffff;
     border: none;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    box-shadow: none;
     position: relative;
     clip-path: none;
 }
-.shape-btn.ans-marked::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 11px;
-    height: 11px;
-    background: #6ec012;
-    border-radius: 2px;
-    border: 1.5px solid #ffffff;
-}
 
 /* --- MINI SHAPES FOR LEGEND --- */
-.mini-shape { flex: 0 0 24px; width: 24px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-size: 11px; font-weight: 700; user-select: none; }
-.mini-shape.answered { clip-path: polygon(50% 0%, 100% 28%, 100% 100%, 0% 100%, 0% 28%); background: linear-gradient(180deg, #78cd14 0%, #5cb802 100%); color: #ffffff; }
-.mini-shape.not-answered { clip-path: polygon(0% 0%, 100% 0%, 100% 72%, 50% 100%, 0% 72%); background: linear-gradient(180deg, #d83d10 0%, #b82b04 100%); color: #ffffff; }
-.mini-shape.not-visited { width: 22px; height: 20px; background: linear-gradient(180deg, #fbfbfb 0%, #ececec 48%, #dadada 50%, #e5e5e5 100%); border: 1px solid #aeb8ba; border-radius: 3px; box-shadow: 0 1px 2px rgba(0,0,0,0.12), inset 0 1px 0 #fff; color: #333333; }
-.mini-shape.marked { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #724987 0%, #5a346e 100%); color: #ffffff; }
-.mini-shape.ans-marked { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #724987 0%, #5a346e 100%); color: #ffffff; position: relative; }
-.mini-shape.ans-marked::after { content: ''; position: absolute; bottom: -1px; right: -1px; width: 8px; height: 8px; background: #6ec012; border-radius: 1.5px; border: 1px solid #ffffff; }
+.mini-shape { flex: 0 0 26px; width: 26px; height: 24px; display: inline-flex; justify-content: center; align-items: center; font-size: 11px; font-weight: 700; user-select: none; }
+.mini-shape.answered { width: 26px; height: 22px; padding-top: 2px; clip-path: none; background: transparent url('assets/palettes/green.png') center / 100% 100% no-repeat; color: #ffffff; }
+.mini-shape.not-answered { width: 26px; height: 22px; padding-bottom: 2px; clip-path: none; background: transparent url('assets/palettes/red.png') center / 100% 100% no-repeat; color: #ffffff; }
+.mini-shape.not-visited { width: 24px; height: 24px; background: transparent url('assets/palettes/white.png') center / 100% 100% no-repeat; border: none; border-radius: 0; box-shadow: none; color: #333333; }
+.mini-shape.marked { width: 24px; height: 24px; border-radius: 0; background: transparent url('assets/palettes/violet.png') center / 100% 100% no-repeat; color: #ffffff; }
+.mini-shape.ans-marked { width: 24px; height: 24px; border-radius: 0; background: transparent url('assets/palettes/violetmarkedreview.png') center / 100% 100% no-repeat; color: #ffffff; position: relative; }
 
 /* --- PALETTE SECTION & GRID --- */
 .palette-section-title { background: #edf2f5; padding: 9px 8px; text-align: center; font-size: 13.5px; font-weight: 700; border-top: 1px solid #dde5ea; border-bottom: 1px solid #dde5ea; color: #2c3e50; }
@@ -219,8 +209,11 @@ body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; b
 
 @media (max-width: 760px) {
     .right-panel { flex-basis: 220px; width: 220px; }
-    .shape-btn.answered, .shape-btn.not-answered, .shape-btn.not-visited { width: 40px; height: 36px; font-size: 12px; }
-    .shape-btn.marked, .shape-btn.ans-marked { width: 36px; height: 36px; font-size: 12px; }
+    .shape-btn.answered, .palette-grid .shape-btn.answered,
+    .shape-btn.not-answered, .palette-grid .shape-btn.not-answered { width: 42px; height: 36px; font-size: 12px; }
+    .shape-btn.not-visited, .palette-grid .shape-btn.not-visited,
+    .shape-btn.marked, .palette-grid .shape-btn.marked,
+    .shape-btn.ans-marked, .palette-grid .shape-btn.ans-marked { width: 36px; height: 36px; font-size: 12px; }
 }
 @media (max-width: 520px) {
     #mobile-view-toggle { display: inline-flex !important; }
@@ -274,12 +267,12 @@ body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; b
 #modal-final-summary .modal-body { max-height: calc(100vh - 145px); padding: 10px; overflow: auto; }
 .final-summary-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .final-summary-stat { min-height: 70px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border: 1px solid #e2e8eb; border-radius: 10px; background: #fff; box-shadow: 0 2px 7px rgba(0,0,0,.1); font-size: 11px; font-weight: 600; text-align: center; }
-.final-summary-stat strong { min-width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: #63c900; color: white; }
-.final-summary-stat.not-answered strong { background: #d83a08; }
-.final-summary-stat.marked strong,
-.final-summary-stat.ans-marked strong { border-radius: 50%; background: #7b529a; }
-.final-summary-stat.not-visited strong { background: #dfe4e8; color: #333; }
-.final-summary-stat.time strong { background: #f0a400; }
+.final-summary-stat strong { min-width: 30px; height: 28px; padding: 2px 5px 0; display: inline-flex; align-items: center; justify-content: center; background: transparent url('assets/palettes/green.png') center / 100% 100% no-repeat; color: white; }
+.final-summary-stat.not-answered strong { background: transparent url('assets/palettes/red.png') center / 100% 100% no-repeat; padding: 0 5px 2px; }
+.final-summary-stat.marked strong { min-width: 28px; height: 28px; padding: 0 5px; background: transparent url('assets/palettes/violet.png') center / 100% 100% no-repeat; }
+.final-summary-stat.ans-marked strong { min-width: 28px; height: 28px; padding: 0 5px; background: transparent url('assets/palettes/violetmarkedreview.png') center / 100% 100% no-repeat; }
+.final-summary-stat.not-visited strong { min-width: 28px; height: 28px; padding: 0 5px; background: transparent url('assets/palettes/white.png') center / 100% 100% no-repeat; color: #333; }
+.final-summary-stat.time strong { min-width: 28px; height: 28px; padding: 0 5px; border-radius: 4px; background: #f0a400; }
 #modal-final-summary .final-summary-table { min-width: 900px; table-layout: fixed; font-size: 12px; }
 #modal-final-summary .final-summary-table caption { padding: 5px; border-radius: 8px 8px 0 0; background: #2b08a8; color: white; font-weight: 700; }
 #modal-final-summary .final-summary-table th,
