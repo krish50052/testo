@@ -1,5 +1,8 @@
-// Standard Exam Navigation
-
+// Anti-Inspect 
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.onkeydown = function(e) {
+    if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) return false;
+};
 
 function goToScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -60,9 +63,10 @@ examLanguageSelect.addEventListener('change', () => {
 
 // JSON configuration initialized as objects inside the application context
 const sectionMeta = [
-    { name: 'English Language', total: 40, duration: 20, maxMarks: 40, markPerQ: 1, negPerQ: 0.25, goodAttempts: '(Good Attempts: 28-32 Qs)', cutoff: 7 },
-    { name: 'Quantitative Aptitude', total: 30, duration: 20, maxMarks: 30, markPerQ: 1, negPerQ: 0.25, goodAttempts: '(Good Attempts: 21-24 Qs)', cutoff: 6 },
-    { name: 'Reasoning Ability', total: 30, duration: 20, maxMarks: 30, markPerQ: 1, negPerQ: 0.25, goodAttempts: '(Good Attempts: 20-25 Qs)', cutoff: 12 }
+    { name: 'General Intelligence and Reasoning', total: 25 },
+    { name: 'General Awareness', total: 25 },
+    { name: 'Quantitative Aptitude', total: 25 },
+    { name: 'English Comprehension', total: 25 }
 ];
 
 const totalQ = 100;
@@ -70,17 +74,161 @@ let questions = [];
 let currentSectionIndex = 0;
 let currentQ = 0;
 let sectionResults = [];
-let sectionTimes = [99, 43, 87]; // 1m 39s, 43s, 1m 27s (Total: 3m 49s matching Image 1, 2, 4)
+let sectionTimes = [];
 let sectionPositions = [];
+let totalTime = 60 * 60;
 let initialTime = 60 * 60;
-let totalTime = initialTime - (99 + 43 + 87);
 let sectionStartRemaining = initialTime;
 let timerInterval = null;
 let isPaused = false;
 
 const questionBank = {
-    // Section 0: English Language (40 Questions)
+    // Section 0: General Intelligence and Reasoning
     0: [
+        {
+            textEn: "In a certain code language, 'LIGHT' is coded as 'MJHIU'. How will 'FLAME' be coded in that same language?",
+            textHi: "एक निश्चित कूट भाषा में 'LIGHT' को 'MJHIU' लिखा जाता है। उसी भाषा में 'FLAME' को क्या लिखा जाएगा?",
+            optionsEn: ["GMANE", "GMBND", "GMBNF", "HMCPE"],
+            optionsHi: ["GMANE", "GMBND", "GMBNF", "HMCPE"],
+            correct: 2,
+            expEn: "Each letter is shifted forward by 1 (+1 in alphabet order): F->G, L->M, A->B, M->N, E->F. Therefore, 'FLAME' becomes 'GMBNF'.",
+            expHi: "प्रत्येक अक्षर वर्णमाला में 1 स्थान आगे बढ़ता है (+1): F->G, L->M, A->B, M->N, E->F. अतः 'GMBNF' सही उत्तर है।"
+        },
+        {
+            textEn: "Find the missing number in the following series: 3, 7, 15, 31, 63, ?",
+            textHi: "निम्नलिखित श्रृंखला में लुप्त संख्या ज्ञात कीजिए: 3, 7, 15, 31, 63, ?",
+            optionsEn: ["127", "125", "129", "131"],
+            optionsHi: ["127", "125", "129", "131"],
+            correct: 0,
+            expEn: "The pattern is (Previous Number × 2) + 1: (3×2)+1=7, (7×2)+1=15, (15×2)+1=31, (31×2)+1=63, (63×2)+1 = 127.",
+            expHi: "श्रृंखला का नियम (संख्या × 2) + 1 है: (63 × 2) + 1 = 127।"
+        },
+        {
+            textEn: "Select the related word from the given alternatives: Book : Author :: Statue : ?",
+            textHi: "दिए गए विकल्पों में से संबंधित शब्द का चयन कीजिए: पुस्तक : लेखक :: मूर्ति : ?",
+            optionsEn: ["Painter", "Sculptor", "Mason", "Architect"],
+            optionsHi: ["चित्रकार", "मूर्तिकार", "राजमिस्त्री", "वास्तुकार"],
+            correct: 1,
+            expEn: "Just as an Author writes/creates a Book, a Sculptor carves/creates a Statue.",
+            expHi: "जिस प्रकार लेखक पुस्तक की रचना करता है, उसी प्रकार मूर्तिकार मूर्ति का निर्माण करता है।"
+        },
+        {
+            textEn: "Statements: All roses are flowers. Some flowers are red. Conclusions: I. Some roses are red. II. All red things are flowers.",
+            textHi: "कथन: सभी गुलाब फूल हैं। कुछ फूल लाल हैं। निष्कर्ष: I. कुछ गुलाब लाल हैं। II. सभी लाल चीजें फूल हैं।",
+            optionsEn: ["Only conclusion I follows", "Only conclusion II follows", "Both follow", "Neither I nor II follows"],
+            optionsHi: ["केवल निष्कर्ष I अनुसरण करता है", "केवल निष्कर्ष II अनुसरण करता है", "दोनों अनुसरण करते हैं", "न तो I और न ही II अनुसरण करता है"],
+            correct: 3,
+            expEn: "There is no direct relationship established between roses and red objects. Also not all red things are flowers. Hence neither follows.",
+            expHi: "गुलाब और लाल के बीच कोई निश्चित संबंध नहीं है। अतः न तो I और न ही II अनुसरण करता है।"
+        },
+        {
+            textEn: "Pointing to a man, a woman said, 'His mother is the only daughter of my mother.' How is the woman related to the man?",
+            textHi: "एक पुरुष की ओर इशारा करते हुए एक महिला ने कहा, 'उसकी माँ मेरी माँ की इकलौती बेटी है।' वह महिला उस पुरुष से किस प्रकार संबंधित है?",
+            optionsEn: ["Mother", "Sister", "Aunt", "Daughter"],
+            optionsHi: ["माँ", "बहन", "मौसी/चाची", "बेटी"],
+            correct: 0,
+            expEn: "The only daughter of the woman's mother is the woman herself. Therefore, she is the man's Mother.",
+            expHi: "महिला की माँ की इकलौती बेटी स्वयं वह महिला है। अतः वह उस पुरुष की माँ है।"
+        }
+    ],
+    // Section 1: General Awareness
+    1: [
+        {
+            textEn: "Which Article of the Constitution of India guarantees the 'Right to Equality before Law'?",
+            textHi: "भारतीय संविधान का कौन सा अनुच्छेद 'विधि के समक्ष समानता' का अधिकार सुनिश्चित करता है?",
+            optionsEn: ["Article 14", "Article 19", "Article 21", "Article 32"],
+            optionsHi: ["अनुच्छेद 14", "अनुच्छेद 19", "अनुच्छेद 21", "अनुच्छेद 32"],
+            correct: 0,
+            expEn: "Article 14 of the Indian Constitution provides that the State shall not deny to any person equality before the law or equal protection of laws.",
+            expHi: "भारतीय संविधान का अनुच्छेद 14 विधि के समक्ष समानता और विधियों के समान संरक्षण का अधिकार देता है।"
+        },
+        {
+            textEn: "The famous Kaziranga National Park, known worldwide for the one-horned rhinoceros, is located in which Indian state?",
+            textHi: "एक सींग वाले गैंडे के लिए विश्व प्रसिद्ध काजीरंगा राष्ट्रीय उद्यान किस भारतीय राज्य में स्थित है?",
+            optionsEn: ["West Bengal", "Assam", "Odisha", "Madhya Pradesh"],
+            optionsHi: ["पश्चिम बंगाल", "असम", "ओडिशा", "मध्य प्रदेश"],
+            correct: 1,
+            expEn: "Kaziranga National Park is a UNESCO World Heritage site situated in Assam, India.",
+            expHi: "काजीरंगा राष्ट्रीय उद्यान भारत के असम राज्य में स्थित एक यूनेस्को विश्व धरोहर स्थल है।"
+        },
+        {
+            textEn: "Which planet in our solar system is commonly referred to as the 'Red Planet'?",
+            textHi: "हमारे सौरमंडल में किस ग्रह को सामान्यतः 'लाल ग्रह' कहा जाता है?",
+            optionsEn: ["Venus", "Mercury", "Mars", "Jupiter"],
+            optionsHi: ["शुक्र", "बुध", "मंगल", "बृहस्पति"],
+            correct: 2,
+            expEn: "Mars is known as the Red Planet because the iron oxide prevalent on its surface gives it a reddish appearance.",
+            expHi: "मंगल ग्रह की सतह पर लौह ऑक्साइड (आयरन ऑक्साइड) की प्रचुरता के कारण यह लाल रंग का दिखाई देता है।"
+        },
+        {
+            textEn: "Who among the following was the Chairman of the Drafting Committee of the Constituent Assembly?",
+            textHi: "संविधान सभा की प्रारूप समिति (Drafting Committee) के अध्यक्ष निम्नलिखित में से कौन थे?",
+            optionsEn: ["Dr. B. R. Ambedkar", "Dr. Rajendra Prasad", "Jawaharlal Nehru", "Sardar Vallabhbhai Patel"],
+            optionsHi: ["डॉ. बी. आर. अम्बेडकर", "डॉ. राजेन्द्र प्रसाद", "जवाहरलाल नेहरू", "सरदार वल्लभभाई पटेल"],
+            correct: 0,
+            expEn: "Dr. Bhimrao Ramji Ambedkar was appointed Chairman of the Drafting Committee on August 29, 1947.",
+            expHi: "डॉ. भीमराव अम्बेडकर 29 अगस्त 1947 को प्रारूप समिति के अध्यक्ष नियुक्त किए गए थे।"
+        },
+        {
+            textEn: "Which enzyme present in human saliva helps in the digestion of starch?",
+            textHi: "मानव लार में उपस्थित कौन सा एंजाइम स्टार्च के पाचन में सहायता करता है?",
+            optionsEn: ["Pepsin", "Amylase (Ptyalin)", "Trypsin", "Lipase"],
+            optionsHi: ["पेप्सिन", "एमाइलेज (टायलिन)", "ट्रिप्सिन", "लाइपेस"],
+            correct: 1,
+            expEn: "Salivary amylase (also called ptyalin) initiates carbohydrate digestion by breaking down starch into maltose.",
+            expHi: "लार में पाया जाने वाला एंजाइम एमाइलेज (टायलिन) स्टार्च को माल्टोज शर्करा में तोड़ता है।"
+        }
+    ],
+    // Section 2: Quantitative Aptitude
+    2: [
+        {
+            textEn: "A shopkeeper marks an article at ₹800 and offers a discount of 15%. What is the selling price of the article?",
+            textHi: "एक दुकानदार किसी वस्तु पर ₹800 अंकित करता है और 15% की छूट देता है। वस्तु का विक्रय मूल्य क्या है?",
+            optionsEn: ["₹660", "₹680", "₹700", "₹720"],
+            optionsHi: ["₹660", "₹680", "₹700", "₹720"],
+            correct: 1,
+            expEn: "Selling Price = Marked Price × (1 - Discount/100) = 800 × 0.85 = ₹680.",
+            expHi: "विक्रय मूल्य = अंकित मूल्य × (1 - 15/100) = 800 × 0.85 = ₹680।"
+        },
+        {
+            textEn: "The ratio of two numbers is 4 : 5. If their LCM is 180, what is the smaller number?",
+            textHi: "दो संख्याओं का अनुपात 4 : 5 है। यदि उनका ल.स. (LCM) 180 है, तो छोटी संख्या क्या है?",
+            optionsEn: ["36", "45", "30", "40"],
+            optionsHi: ["36", "45", "30", "40"],
+            correct: 0,
+            expEn: "Let the numbers be 4x and 5x. LCM = 20x = 180 => x = 9. Smaller number = 4 × 9 = 36.",
+            expHi: "माना संख्याएँ 4x और 5x हैं। LCM = 20x = 180 => x = 9। छोटी संख्या = 4 × 9 = 36।"
+        },
+        {
+            textEn: "A train 150 meters long crosses a telegraph post in 9 seconds. What is the speed of the train in km/h?",
+            textHi: "150 मीटर लंबी एक रेलगाड़ी एक खंभे को 9 सेकंड में पार करती है। रेलगाड़ी की गति किमी/घंटा में क्या है?",
+            optionsEn: ["54 km/h", "60 km/h", "64 km/h", "72 km/h"],
+            optionsHi: ["54 किमी/घंटा", "60 किमी/घंटा", "64 किमी/घंटा", "72 किमी/घंटा"],
+            correct: 1,
+            expEn: "Speed in m/s = 150 / 9 = 50/3 m/s. Speed in km/h = (50/3) × (18/5) = 60 km/h.",
+            expHi: "गति m/s में = 150/9 m/s। किमी/घंटे में बदलने पर: (50/3) × (18/5) = 60 किमी/घंटा।"
+        },
+        {
+            textEn: "What will be the compound interest on ₹12,000 for 2 years at 10% per annum compounded annually?",
+            textHi: "₹12,000 पर 10% वार्षिक दर से 2 वर्ष का चक्रवृद्धि ब्याज कितना होगा?",
+            optionsEn: ["₹2,400", "₹2,520", "₹2,640", "₹2,480"],
+            optionsHi: ["₹2,400", "₹2,520", "₹2,640", "₹2,480"],
+            correct: 1,
+            expEn: "Amount = 12000 × (1.1)^2 = 12000 × 1.21 = ₹14,520. CI = 14520 - 12000 = ₹2,520.",
+            expHi: "मिश्रधन = 12000 × (1.1)^2 = ₹14,520। चक्रवृद्धि ब्याज = 14,520 - 12,000 = ₹2,520।"
+        },
+        {
+            textEn: "A and B can complete a work together in 12 days. If A alone can do it in 20 days, how many days will B alone take?",
+            textHi: "A और B मिलकर एक काम को 12 दिनों में कर सकते हैं। यदि A अकेला इसे 20 दिनों में कर सकता है, तो B अकेला इसे कितने दिनों में पूरा करेगा?",
+            optionsEn: ["24 days", "28 days", "30 days", "36 days"],
+            optionsHi: ["24 दिन", "28 दिन", "30 दिन", "36 दिन"],
+            correct: 2,
+            expEn: "1/B = 1/12 - 1/20 = (5 - 3)/60 = 2/60 = 1/30. B will take 30 days.",
+            expHi: "B का 1 दिन का काम = 1/12 - 1/20 = 2/60 = 1/30। अतः B अकेला 30 दिन लेगा।"
+        }
+    ],
+    // Section 3: English Comprehension
+    3: [
         {
             textEn: "In each of the following questions, a word has been given and used in three statements. You are supposed to identify which statement(s) use(s) the word incorrectly and mark that as your answer.<br><br><strong>Pernicious</strong><br><br><strong>I.</strong> Excessive screen time can have <strong>pernicious</strong> consequences for young children.<br><strong>II.</strong> The teacher praised his <strong>pernicious</strong> efforts in completing the project.<br><strong>III.</strong> Corruption has a <strong>pernicious</strong> influence on the stability of democratic institutions.",
             textHi: "निम्नलिखित प्रत्येक प्रश्न में एक शब्द दिया गया है और तीन वाक्यों में प्रयोग किया गया है। पहचानिए कि कौन से वाक्य में शब्द का गलत प्रयोग हुआ है:<br><br><strong>Pernicious</strong><br><br><strong>I.</strong> Excessive screen time can have <strong>pernicious</strong> consequences for young children.<br><strong>II.</strong> The teacher praised his <strong>pernicious</strong> efforts in completing the project.<br><strong>III.</strong> Corruption has a <strong>pernicious</strong> influence on the stability of democratic institutions.",
@@ -107,7 +255,7 @@ const questionBank = {
             pctIncorrect: "22.50%",
             pctSkipped: "13.30%",
             level: "Easy",
-            timeTaken: 4
+            timeTaken: 12
         },
         {
             textEn: "Select the most appropriate ANTONYM of the given word: 'TRANSPARENT'",
@@ -116,54 +264,7 @@ const questionBank = {
             optionsHi: ["Clear", "Lucid", "Opaque", "Vivid"],
             correct: 2,
             expEn: "'Transparent' means allowing light to pass through so that objects behind can be distinctly seen. Its opposite is 'Opaque'.",
-            expHi: "'Transparent' का अर्थ पारदर्शी होता है। इसका विपरीतार्थी शब्द 'Opaque' (अपारदर्शी) है।",
-            pctCorrect: "72.40%",
-            pctIncorrect: "16.10%",
-            pctSkipped: "11.50%",
-            level: "Easy",
-            timeTaken: 3
-        },
-        {
-            textEn: "Rearrange the given sentences in logical sequence to form a coherent paragraph:<br>A. The rapid growth of renewable energy is reshaping the global power sector.<br>B. Solar and wind capacity additions reached record highs last year.<br>C. However, grid modernization remains a critical bottleneck for seamless integration.<br>D. Governments worldwide must therefore accelerate battery storage investments.",
-            textHi: "दिए गए वाक्यों को एक सुसंगत अनुच्छेद बनाने के लिए तार्किक क्रम में व्यवस्थित कीजिए:<br>A. नवीकरणीय ऊर्जा की तीव्र वृद्धि वैश्विक विद्युत क्षेत्र को नया आकार दे रही है।<br>B. पिछले वर्ष सौर और पवन क्षमता वृद्धि रिकॉर्ड स्तर पर पहुँची।<br>C. हालांकि, ग्रिड आधुनिकीकरण निर्बाध एकीकरण के लिए एक महत्वपूर्ण बाधा बना हुआ है।<br>D. इसलिए दुनिया भर की सरकारों को बैटरी भंडारण निवेश में तेजी लानी चाहिए।",
-            optionsEn: ["ABCD", "BACD", "ACBD", "DCBA"],
-            optionsHi: ["ABCD", "BACD", "ACBD", "DCBA"],
-            correct: 0,
-            expEn: "The logical sequence begins with the broad opening theme (A), provides specific supporting evidence (B), introduces the core obstacle with a contrasting connector (C), and concludes with the necessary policy remedy (D). Hence ABCD is the correct sequence.",
-            expHi: "तार्किक क्रम A से शुरू होकर B (उदाहरण), C (चुनौती) और D (समाधान) तक चलता है।",
-            pctCorrect: "41.50%",
-            pctIncorrect: "45.20%",
-            pctSkipped: "13.30%",
-            level: "Moderate",
-            timeTaken: 5
-        },
-        {
-            textEn: "Select the pair of words that best fits the blanks in the sentence:<br>The financial analyst was _______ about the economic recovery, noting that consumer spending had _______ unexpectedly.",
-            textHi: "वाक्य के रिक्त स्थानों की पूर्ति हेतु सबसे उपयुक्त शब्द-युग्म चुनिए:<br>The financial analyst was _______ about the economic recovery, noting that consumer spending had _______ unexpectedly.",
-            optionsEn: ["skeptical / surged", "optimistic / rebounded", "indifferent / plummeted", "hostile / stabilized"],
-            optionsHi: ["skeptical / surged", "optimistic / rebounded", "indifferent / plummeted", "hostile / stabilized"],
-            correct: 1,
-            expEn: "'Optimistic' matches the positive observation that consumer spending had 'rebounded' unexpectedly, creating semantic coherence across both clauses.",
-            expHi: "'Optimistic' (आशावादी) और 'rebounded' (पुनः उछाल) वाक्य के संदर्भ में पूर्णतः सटीक हैं।",
-            pctCorrect: "55.80%",
-            pctIncorrect: "30.40%",
-            pctSkipped: "13.80%",
-            level: "Easy to Moderate",
-            timeTaken: 4
-        },
-        {
-            textEn: "Match Column A with Column B to form grammatically correct and meaningful sentences:<br><strong>Column A:</strong><br>1. Digital banking solutions have enhanced<br>2. Regulatory compliance safeguards against<br><strong>Column B:</strong><br>A. customer accessibility across rural branches.<br>B. systemic financial instability.",
-            textHi: "कॉलम A को कॉलम B से सुमेलित कीजिए:<br>1. Digital banking solutions have enhanced<br>2. Regulatory compliance safeguards against<br>A. customer accessibility across rural branches.<br>B. systemic financial instability.",
-            optionsEn: ["1-A, 2-B", "1-B, 2-A", "Only 1-A", "None of these"],
-            optionsHi: ["1-A, 2-B", "1-B, 2-A", "Only 1-A", "None of these"],
-            correct: 0,
-            expEn: "Pair 1-A creates a complete sentence explaining the operational benefit of digital banking, and 2-B explains the protective function of compliance. Both pairs are grammatically and contextually correct.",
-            expHi: "1-A और 2-B दोनों वाक्य व्याकरण और अर्थ की दृष्टि से सही हैं।",
-            pctCorrect: "48.20%",
-            pctIncorrect: "38.60%",
-            pctSkipped: "13.20%",
-            level: "Easy to Moderate",
-            timeTaken: 4
+            expHi: "'Transparent' का अर्थ पारदर्शी होता है। इसका विपरीतार्थी शब्द 'Opaque' (अपारदर्शी) है।"
         },
         {
             textEn: "Select the correct meaning of the idiom: 'Spill the beans'",
@@ -172,26 +273,16 @@ const questionBank = {
             optionsHi: ["To drop food", "To reveal a secret", "To waste money", "To complete a task"],
             correct: 1,
             expEn: "The idiom 'Spill the beans' means to disclose a secret or reveal confidential information prematurely.",
-            expHi: "'Spill the beans' का अर्थ रहस्य उजागर करना (to reveal a secret) होता है।",
-            pctCorrect: "68.90%",
-            pctIncorrect: "19.30%",
-            pctSkipped: "11.80%",
-            level: "Easy",
-            timeTaken: 3
+            expHi: "'Spill the beans' का अर्थ रहस्य उजागर करना (to reveal a secret) होता है।"
         },
         {
-            textEn: "Identify the segment containing a grammatical error:<br>'Each of the participants (A) / were given (B) / a certificate of appreciation. (C)'",
-            textHi: "उस भाग की पहचान करें जिसमें व्याकरण संबंधी त्रुटि है:<br>'Each of the participants (A) / were given (B) / a certificate of appreciation. (C)'",
+            textEn: "Identify the segment containing a grammatical error: 'Each of the participants (A) / were given (B) / a certificate of appreciation. (C)'",
+            textHi: "उस भाग की पहचान करें जिसमें व्याकरण संबंधी त्रुटि है: 'Each of the participants (A) / were given (B) / a certificate of appreciation. (C)'",
             optionsEn: ["Each of the participants", "were given", "a certificate of appreciation", "No error"],
             optionsHi: ["Each of the participants", "were given", "a certificate of appreciation", "No error"],
             correct: 1,
             expEn: "'Each' is a distributive pronoun that takes a singular verb. The correct phrase is 'was given' instead of 'were given'.",
-            expHi: "'Each' एकवचन (singular) होता है, इसलिए यहाँ 'were given' के स्थान पर 'was given' होना चाहिए।",
-            pctCorrect: "58.40%",
-            pctIncorrect: "31.20%",
-            pctSkipped: "10.40%",
-            level: "Easy",
-            timeTaken: 4
+            expHi: "'Each' एकवचन (singular) होता है, इसलिए यहाँ 'were given' के स्थान पर 'was given' होना चाहिए।"
         },
         {
             textEn: "Select the correctly spelt word from the options below:",
@@ -200,186 +291,7 @@ const questionBank = {
             optionsHi: ["Privilege", "Priviledge", "Previlege", "Preveledge"],
             correct: 0,
             expEn: "The correct spelling is 'Privilege' (P-R-I-V-I-L-E-G-E).",
-            expHi: "सही वर्तनी 'Privilege' (विशेषाधिकार) है।",
-            pctCorrect: "52.10%",
-            pctIncorrect: "36.40%",
-            pctSkipped: "11.50%",
-            level: "Easy to Moderate",
-            timeTaken: 3
-        },
-        {
-            textEn: "Choose the word that best replaces the underlined phrase in the sentence:<br>The government introduced reforms <u>in place of</u> the outdated industrial guidelines.",
-            textHi: "रेखांकित वाक्यांश के स्थान पर सबसे उपयुक्त विकल्प चुनिए:<br>The government introduced reforms <u>in place of</u> the outdated industrial guidelines.",
-            optionsEn: ["in lieu of", "in spite of", "in case of", "on account of"],
-            optionsHi: ["in lieu of", "in spite of", "in case of", "on account of"],
-            correct: 0,
-            expEn: "'In lieu of' is a formal prepositional phrase meaning 'in place of' or 'as a substitute for'.",
-            expHi: "'In lieu of' का अर्थ 'के स्थान पर' (in place of) होता है।",
-            pctCorrect: "46.70%",
-            pctIncorrect: "35.20%",
-            pctSkipped: "18.10%",
-            level: "Moderate",
-            timeTaken: 6
-        }
-    ],
-    // Section 1: Quantitative Aptitude (30 Questions)
-    1: [
-        {
-            textEn: "The ratio of two numbers is 4 : 5 and their LCM is 180. What is the smaller number?",
-            textHi: "दो संख्याओं का अनुपात 4 : 5 है और उनका LCM 180 है। छोटी संख्या क्या है?",
-            optionsEn: ["36", "45", "32", "40"],
-            optionsHi: ["36", "45", "32", "40"],
-            correct: 0,
-            expEn: "Let numbers be 4x and 5x. LCM = 20x = 180 => x = 9. Smaller number = 4 × 9 = 36.",
-            expHi: "माना संख्याएँ 4x और 5x हैं। LCM = 20x = 180 => x = 9। छोटी संख्या = 4 × 9 = 36।",
-            pctCorrect: "62.40%",
-            pctIncorrect: "24.10%",
-            pctSkipped: "13.50%",
-            level: "Easy",
-            timeTaken: 5
-        },
-        {
-            textEn: "A train 150 meters long crosses a telegraph post in 9 seconds. What is the speed of the train in km/h?",
-            textHi: "150 मीटर लंबी एक रेलगाड़ी एक खंभे को 9 सेकंड में पार करती है। रेलगाड़ी की गति किमी/घंटा में क्या है?",
-            optionsEn: ["54 km/h", "60 km/h", "64 km/h", "72 km/h"],
-            optionsHi: ["54 किमी/घंटा", "60 किमी/घंटा", "64 किमी/घंटा", "72 किमी/घंटा"],
-            correct: 1,
-            expEn: "Speed in m/s = 150 / 9 = 50/3 m/s. Speed in km/h = (50/3) × (18/5) = 60 km/h.",
-            expHi: "गति m/s में = 150/9 m/s। किमी/घंटे में बदलने पर: (50/3) × (18/5) = 60 किमी/घंटा।",
-            pctCorrect: "58.10%",
-            pctIncorrect: "28.50%",
-            pctSkipped: "13.40%",
-            level: "Easy to Moderate",
-            timeTaken: 4
-        },
-        {
-            textEn: "What will be the compound interest on ₹12,000 for 2 years at 10% per annum compounded annually?",
-            textHi: "₹12,000 पर 10% वार्षिक दर से 2 वर्ष का चक्रवृद्धि ब्याज कितना होगा?",
-            optionsEn: ["₹2,400", "₹2,520", "₹2,640", "₹2,480"],
-            optionsHi: ["₹2,400", "₹2,520", "₹2,640", "₹2,480"],
-            correct: 1,
-            expEn: "Amount = 12000 × (1.1)^2 = 12000 × 1.21 = ₹14,520. CI = 14520 - 12000 = ₹2,520.",
-            expHi: "मिश्रधन = 12000 × (1.1)^2 = ₹14,520। चक्रवृद्धि ब्याज = 14,520 - 12,000 = ₹2,520।",
-            pctCorrect: "51.30%",
-            pctIncorrect: "32.10%",
-            pctSkipped: "16.60%",
-            level: "Moderate",
-            timeTaken: 5
-        },
-        {
-            textEn: "A and B can complete a work together in 12 days. If A alone can do it in 20 days, how many days will B alone take?",
-            textHi: "A और B मिलकर एक काम को 12 दिनों में कर सकते हैं। यदि A अकेला इसे 20 दिनों में कर सकता है, तो B अकेला इसे कितने दिनों में पूरा करेगा?",
-            optionsEn: ["24 days", "28 days", "30 days", "36 days"],
-            optionsHi: ["24 दिन", "28 दिन", "30 दिन", "36 दिन"],
-            correct: 2,
-            expEn: "1/B = 1/12 - 1/20 = (5 - 3)/60 = 2/60 = 1/30. B will take 30 days.",
-            expHi: "B का 1 दिन का काम = 1/12 - 1/20 = 2/60 = 1/30। अतः B अकेला 30 दिन लेगा।",
-            pctCorrect: "64.80%",
-            pctIncorrect: "22.30%",
-            pctSkipped: "12.90%",
-            level: "Easy to Moderate",
-            timeTaken: 5
-        },
-        {
-            textEn: "Solve the quadratic equation: x² - 7x + 12 = 0. Find the values of x.",
-            textHi: "द्विघात समीकरण हल करें: x² - 7x + 12 = 0। x के मान ज्ञात कीजिए।",
-            optionsEn: ["x = 3, 4", "x = -3, -4", "x = 2, 6", "x = 1, 12"],
-            optionsHi: ["x = 3, 4", "x = -3, -4", "x = 2, 6", "x = 1, 12"],
-            correct: 0,
-            expEn: "Factoring: (x - 3)(x - 4) = 0 => x = 3 or x = 4.",
-            expHi: "गुणनखंड: (x - 3)(x - 4) = 0 => x = 3 या x = 4।",
-            pctCorrect: "71.20%",
-            pctIncorrect: "17.40%",
-            pctSkipped: "11.40%",
-            level: "Easy",
-            timeTaken: 4
-        }
-    ],
-    // Section 2: Reasoning Ability (30 Questions)
-    2: [
-        {
-            textEn: "Statements:<br>All cups are books.<br>Some books are pens.<br>No pen is a pencil.<br><br>Conclusions:<br>I. Some cups are pens.<br>II. Some books are not pencils.",
-            textHi: "à¤•à¤¥à¤¨:<br>à¤¸à¤­à¥€ à¤•à¤ª à¤•à¤¿à¤¤à¤¾à¤¬à¥‡à¤‚ à¤¹à¥ˆà¤‚à¥¤<br>à¤•à¥à¤› à¤•à¤¿à¤¤à¤¾à¤¬à¥‡à¤‚ à¤ªà¥‡à¤¨ à¤¹à¥ˆà¤‚à¥¤<br>à¤•à¥‹à¤ˆ à¤ªà¥‡à¤¨ à¤ªà¥‡à¤‚à¤¸à¤¿à¤² à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤<br><br>à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤·:<br>I. à¤•à¥à¤› à¤•à¤ª à¤ªà¥‡à¤¨ à¤¹à¥ˆà¤‚à¥¤<br>II. à¤•à¥à¤› à¤•à¤¿à¤¤à¤¾à¤¬à¥‡à¤‚ à¤ªà¥‡à¤‚à¤¸à¤¿à¤² à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¤‚à¥¤",
-            optionsEn: ["Only conclusion I follows", "Only conclusion II follows", "Either I or II follows", "Neither I nor II follows", "Both I and II follow"],
-            optionsHi: ["à¤•à¥‡à¤µà¤² à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤· I à¤…à¤¨à¥à¤¸à¤°à¤£ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ", "à¤•à¥‡à¤µà¤² à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤· II à¤…à¤¨à¥à¤¸à¤°à¤£ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ", "à¤¯à¤¾ à¤¤à¥‹ I à¤¯à¤¾ II à¤…à¤¨à¥à¤¸à¤°à¤£ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ", "à¤¨ à¤¤à¥‹ I à¤¨ à¤¹à¥€ II à¤…à¤¨à¥à¤¸à¤°à¤£ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ", "à¤¦à¥‹à¤¨à¥‹à¤‚ à¤…à¤¨à¥à¤¸à¤°à¤£ à¤•à¤°à¤¤à¥‡ à¤¹à¥ˆà¤‚"],
-            correct: 1,
-            expEn: "Since some books are pens and no pen is a pencil, the books that are pens can never be pencils. Hence, conclusion II definitely follows.",
-            expHi: "à¤šà¥‚à¤‚à¤•à¤¿ à¤•à¥à¤› à¤•à¤¿à¤¤à¤¾à¤¬à¥‡à¤‚ à¤ªà¥‡à¤¨ à¤¹à¥ˆà¤‚ à¤”à¤° à¤•à¥‹à¤ˆ à¤ªà¥‡à¤¨ à¤ªà¥‡à¤‚à¤¸à¤¿à¤² à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆ, à¤‡à¤¸à¤²à¤¿à¤ à¤œà¥‹ à¤•à¤¿à¤¤à¤¾à¤¬à¥‡à¤‚ à¤ªà¥‡à¤¨ à¤¹à¥ˆà¤‚ à¤µà¥‡ à¤•à¤­à¥€ à¤ªà¥‡à¤‚à¤¸à¤¿à¤² à¤¨à¤¹à¥€à¤‚ à¤¹à¥‹ à¤¸à¤•à¤¤à¥€à¤‚à¥¤ à¤…à¤¤à¤ƒ à¤•à¥‡à¤µà¤² à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤· II à¤…à¤¨à¥à¤¸à¤°à¤£ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆà¥¤",
-            pctCorrect: "54.20%",
-            pctIncorrect: "28.30%",
-            pctSkipped: "17.50%",
-            level: "Moderate",
-            timeTaken: 6
-        },
-        {
-            textEn: "Pointing to a man in a photograph, a woman said, 'His mother is the only daughter of my mother.' How is the woman related to the man?",
-            textHi: "à¤¤à¤¸à¥à¤µà¥€à¤° à¤®à¥‡à¤‚ à¤à¤• à¤µà¥à¤¯à¤•à¥à¤¤à¤¿ à¤•à¥€ à¤“à¤° à¤‡à¤¶à¤¾à¤°à¤¾ à¤•à¤°à¤¤à¥‡ à¤¹à¥à¤ à¤à¤• à¤®à¤¹à¤¿à¤²à¤¾ à¤¨à¥‡ à¤•à¤¹à¤¾, 'à¤‰à¤¸à¤•à¥€ à¤®à¤¾à¤ à¤®à¥‡à¤°à¥€ à¤®à¤¾à¤ à¤•à¥€ à¤‡à¤•à¤²à¥Œà¤¤à¥€ à¤¬à¥‡à¤Ÿà¥€ à¤¹à¥ˆà¥¤' à¤®à¤¹à¤¿à¤²à¤¾ à¤•à¤¾ à¤‰à¤¸ à¤µà¥à¤¯à¤•à¥à¤¤à¤¿ à¤¸à¥‡ à¤•à¥à¤¯à¤¾ à¤¸à¤‚à¤¬à¤‚à¤§ à¤¹à¥ˆ?",
-            optionsEn: ["Mother", "Sister", "Aunt", "Daughter", "Grandmother"],
-            optionsHi: ["à¤®à¤¾à¤ (Mother)", "à¤¬à¤¹à¤¨ (Sister)", "à¤šà¤¾à¤šà¥€/à¤®à¥Œà¤¸à¥€ (Aunt)", "à¤¬à¥‡à¤Ÿà¥€ (Daughter)", "à¤¦à¤¾à¤¦à¥€/à¤¨à¤¾à¤¨à¥€ (Grandmother)"],
-            correct: 0,
-            expEn: "The only daughter of the woman's mother is the woman herself. Therefore, she is the mother of the man in the photograph.",
-            expHi: "à¤®à¤¹à¤¿à¤²à¤¾ à¤•à¥€ à¤®à¤¾à¤ à¤•à¥€ à¤‡à¤•à¤²à¥Œà¤¤à¥€ à¤¬à¥‡à¤Ÿà¥€ à¤µà¤¹ à¤®à¤¹à¤¿à¤²à¤¾ à¤¸à¥à¤µà¤¯à¤‚ à¤¹à¥ˆà¥¤ à¤…à¤¤à¤ƒ à¤µà¤¹ à¤‰à¤¸ à¤µà¥à¤¯à¤•à¥à¤¤à¤¿ à¤•à¥€ à¤®à¤¾à¤ (Mother) à¤¹à¥ˆà¥¤",
-            pctCorrect: "70.10%",
-            pctIncorrect: "15.78%",
-            pctSkipped: "14.12%",
-            level: "Easy",
-            timeTaken: 5
-        },
-        {
-            textEn: "In a certain code language, 'BANKING' is coded as 'CBOLJOH'. How is 'PRELIMS' coded in that language?",
-            textHi: "à¤à¤• à¤¨à¤¿à¤¶à¥à¤šà¤¿à¤¤ à¤•à¥‚à¤Ÿ à¤­à¤¾à¤·à¤¾ à¤®à¥‡à¤‚, 'BANKING' à¤•à¥‹ 'CBOLJOH' à¤²à¤¿à¤–à¤¾ à¤œà¤¾à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤‰à¤¸à¥€ à¤­à¤¾à¤·à¤¾ à¤®à¥‡à¤‚ 'PRELIMS' à¤•à¥‹ à¤•à¤¿à¤¸ à¤ªà¥à¤°à¤•à¤¾à¤° à¤²à¤¿à¤–à¤¾ à¤œà¤¾à¤à¤—à¤¾?",
-            optionsEn: ["QSFMJNT", "QSEMJNR", "QSFMINS", "RSFMJNT", "QTFMKNT"],
-            optionsHi: ["QSFMJNT", "QSEMJNR", "QSFMINS", "RSFMJNT", "QTFMKNT"],
-            correct: 0,
-            expEn: "Each letter is shifted by +1 in alphabetical order: P->Q, R->S, E->F, L->M, I->J, M->N, S->T => QSFMJNT.",
-            expHi: "à¤ªà¥à¤°à¤¤à¥à¤¯à¥‡à¤• à¤µà¤°à¥à¤£à¤®à¤¾à¤²à¤¾ à¤•à¥‹ +1 à¤¸à¥‡ à¤¸à¥à¤¥à¤¾à¤¨à¤¾à¤‚à¤¤à¤°à¤¿à¤¤ à¤•à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾ à¤¹à¥ˆ: P->Q, R->S, E->F, L->M, I->J, M->N, S->T => QSFMJNT.",
-            pctCorrect: "68.40%",
-            pctIncorrect: "18.20%",
-            pctSkipped: "13.40%",
-            level: "Easy",
-            timeTaken: 5
-        },
-        {
-            textEn: "Statements: P â‰¥ Q > R = S â‰¤ T < U<br>Conclusions:<br>I. P > S<br>II. T â‰¥ R",
-            textHi: "à¤•à¤¥à¤¨: P â‰¥ Q > R = S â‰¤ T < U<br>à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤·:<br>I. P > S<br>II. T â‰¥ R",
-            optionsEn: ["Only conclusion I is true", "Only conclusion II is true", "Either I or II is true", "Neither I nor II is true", "Both I and II are true"],
-            optionsHi: ["à¤•à¥‡à¤µà¤² à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤· I à¤¸à¤¤à¥à¤¯ à¤¹à¥ˆ", "à¤•à¥‡à¤µà¤² à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤· II à¤¸à¤¤à¥à¤¯ à¤¹à¥ˆ", "à¤¯à¤¾ à¤¤à¥‹ I à¤¯à¤¾ II à¤¸à¤¤à¥à¤¯ à¤¹à¥ˆ", "à¤¨ à¤¤à¥‹ I à¤¨ à¤¹à¥€ II à¤¸à¤¤à¥à¤¯ à¤¹à¥ˆ", "à¤¦à¥‹à¤¨à¥‹à¤‚ à¤¨à¤¿à¤·à¥à¤•à¤°à¥à¤· I à¤”à¤° II à¤¸à¤¤à¥à¤¯ à¤¹à¥ˆà¤‚"],
-            correct: 4,
-            expEn: "P â‰¥ Q > R = S gives P > S (Conclusion I is true). R = S â‰¤ T gives T â‰¥ R (Conclusion II is true). Both follow.",
-            expHi: "P â‰¥ Q > R = S à¤¸à¥‡ P > S à¤ªà¥à¤°à¤¾à¤ªà¥à¤¤ à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆà¥¤ R = S â‰¤ T à¤¸à¥‡ T â‰¥ R à¤ªà¥à¤°à¤¾à¤ªà¥à¤¤ à¤¹à¥‹à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤¦à¥‹à¤¨à¥‹à¤‚ à¤¸à¤¤à¥à¤¯ à¤¹à¥ˆà¤‚à¥¤",
-            pctCorrect: "61.30%",
-            pctIncorrect: "25.10%",
-            pctSkipped: "13.60%",
-            level: "Easy to Moderate",
-            timeTaken: 6
-        },
-        {
-            textEn: "A person starts walking from Point A towards North, walks 15 meters, turns right and walks 10 meters to reach Point B. He then turns right and walks 15 meters to reach Point C. How far and in which direction is Point C from Point A?",
-            textHi: "à¤à¤• à¤µà¥à¤¯à¤•à¥à¤¤à¤¿ à¤¬à¤¿à¤‚à¤¦à¥ A à¤¸à¥‡ à¤‰à¤¤à¥à¤¤à¤° à¤•à¥€ à¤“à¤° à¤šà¤²à¤¨à¤¾ à¤¶à¥à¤°à¥‚ à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ, 15 à¤®à¥€à¤Ÿà¤° à¤šà¤²à¤¤à¤¾ à¤¹à¥ˆ, à¤¦à¤¾à¤¯à¥‡à¤‚ à¤®à¥à¤¡à¤¼à¤¤à¤¾ à¤¹à¥ˆ à¤”à¤° à¤¬à¤¿à¤‚à¤¦à¥ B à¤¤à¤• 10 à¤®à¥€à¤Ÿà¤° à¤šà¤²à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤«à¤¿à¤° à¤µà¤¹ à¤¦à¤¾à¤¯à¥‡à¤‚ à¤®à¥à¤¡à¤¼à¤¤à¤¾ à¤¹à¥ˆ à¤”à¤° à¤¬à¤¿à¤‚à¤¦à¥ C à¤¤à¤• 15 à¤®à¥€à¤Ÿà¤° à¤šà¤²à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤¬à¤¿à¤‚à¤¦à¥ C, à¤¬à¤¿à¤‚à¤¦à¥ A à¤¸à¥‡ à¤•à¤¿à¤¤à¤¨à¥€ à¤¦à¥‚à¤°à¥€ à¤”à¤° à¤•à¤¿à¤¸ à¤¦à¤¿à¤¶à¤¾ à¤®à¥‡à¤‚ à¤¹à¥ˆ?",
-            optionsEn: ["10 meters East", "10 meters West", "15 meters East", "15 meters North", "20 meters East"],
-            optionsHi: ["10 à¤®à¥€à¤Ÿà¤° à¤ªà¥‚à¤°à¥à¤µ", "10 à¤®à¥€à¤Ÿà¤° à¤ªà¤¶à¥à¤šà¤¿à¤®", "15 à¤®à¥€à¤Ÿà¤° à¤ªà¥‚à¤°à¥à¤µ", "15 à¤®à¥€à¤Ÿà¤° à¤‰à¤¤à¥à¤¤à¤°", "20 à¤®à¥€à¤Ÿà¤° à¤ªà¥‚à¤°à¥à¤µ"],
-            correct: 0,
-            expEn: "Vertical movement: 15m North then 15m South cancels out. Horizontal movement: 10m East. Thus C is 10m East of A.",
-            expHi: "à¤‰à¤¤à¥à¤¤à¤° à¤®à¥‡à¤‚ 15 à¤®à¥€à¤Ÿà¤° à¤”à¤° à¤«à¤¿à¤° à¤¦à¤•à¥à¤·à¤¿à¤£ à¤®à¥‡à¤‚ 15 à¤®à¥€à¤Ÿà¤° à¤šà¤²à¤¨à¥‡ à¤¸à¥‡ à¤Šà¤°à¥à¤§à¥à¤µà¤¾à¤§à¤° à¤¦à¥‚à¤°à¥€ à¤¶à¥‚à¤¨à¥à¤¯ à¤¹à¥‹ à¤œà¤¾à¤¤à¥€ à¤¹à¥ˆà¥¤ à¤•à¥‡à¤µà¤² à¤ªà¥‚à¤°à¥à¤µ à¤•à¥€ à¤“à¤° 10 à¤®à¥€à¤Ÿà¤° à¤¦à¥‚à¤°à¥€ à¤¬à¤šà¤¤à¥€ à¤¹à¥ˆà¥¤",
-            pctCorrect: "74.80%",
-            pctIncorrect: "14.20%",
-            pctSkipped: "11.00%",
-            level: "Easy",
-            timeTaken: 5
-        },
-        {
-            textEn: "Seven people A, B, C, D, E, F, and G live on seven different floors of a building (floors 1 to 7). Only three people live between A and B. B lives immediately above C. If A lives on floor 6, on which floor does C live?",
-            textHi: "à¤¸à¤¾à¤¤ à¤µà¥à¤¯à¤•à¥à¤¤à¤¿ A, B, C, D, E, F à¤”à¤° G à¤à¤• à¤‡à¤®à¤¾à¤°à¤¤ à¤•à¥€ à¤¸à¤¾à¤¤ à¤…à¤²à¤—-à¤…à¤²à¤— à¤®à¤‚à¤œà¤¿à¤²à¥‹à¤‚ (1 à¤¸à¥‡ 7) à¤ªà¤° à¤°à¤¹à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ A à¤”à¤° B à¤•à¥‡ à¤¬à¥€à¤š à¤•à¥‡à¤µà¤² à¤¤à¥€à¤¨ à¤µà¥à¤¯à¤•à¥à¤¤à¤¿ à¤°à¤¹à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ B, C à¤•à¥‡ à¤ à¥€à¤• à¤Šà¤ªà¤° à¤°à¤¹à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤¯à¤¦à¤¿ A à¤®à¤‚à¤œà¤¿à¤² 6 à¤ªà¤° à¤°à¤¹à¤¤à¤¾ à¤¹à¥ˆ, à¤¤à¥‹ C à¤•à¤¿à¤¸ à¤®à¤‚à¤œà¤¿à¤² à¤ªà¤° à¤°à¤¹à¤¤à¤¾ à¤¹à¥ˆ?",
-            optionsEn: ["Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5"],
-            optionsHi: ["à¤®à¤‚à¤œà¤¿à¤² 1", "à¤®à¤‚à¤œà¤¿à¤² 2", "à¤®à¤‚à¤œà¤¿à¤² 3", "à¤®à¤‚à¤œà¤¿à¤² 4", "à¤®à¤‚à¤œà¤¿à¤² 5"],
-            correct: 0,
-            expEn: "A is on floor 6. Three people live between A and B, so B is on floor 2 (6 - 3 - 1 = 2). B is immediately above C, so C is on floor 1.",
-            expHi: "A à¤®à¤‚à¤œà¤¿à¤² 6 à¤ªà¤° à¤¹à¥ˆà¥¤ A à¤”à¤° B à¤•à¥‡ à¤¬à¥€à¤š 3 à¤²à¥‹à¤— à¤¹à¥ˆà¤‚, à¤‡à¤¸à¤²à¤¿à¤ B à¤®à¤‚à¤œà¤¿à¤² 2 à¤ªà¤° à¤¹à¥ˆà¥¤ B, C à¤•à¥‡ à¤ à¥€à¤• à¤Šà¤ªà¤° à¤¹à¥ˆ, à¤‡à¤¸à¤²à¤¿à¤ C à¤®à¤‚à¤œà¤¿à¤² 1 à¤ªà¤° à¤¹à¥ˆà¥¤",
-            pctCorrect: "42.50%",
-            pctIncorrect: "38.70%",
-            pctSkipped: "18.80%",
-            level: "Moderate to Hard",
-            timeTaken: 8
+            expHi: "सही वर्तनी 'Privilege' (विशेषाधिकार) है।"
         }
     ]
 };
@@ -387,54 +299,14 @@ const questionBank = {
 function buildQuestions() {
     questions = [];
     let qNumber = 0;
-
-    // Exact reference attempt data from Guidely SBI PO Prelims Mock Test - 1:
-    // Total Questions: 100
-    // Attempted: 44 (7 Correct, 37 Incorrect)
-    // Skipped: 8
-    // Unseen: 48
-    // Net Score: -2.25/100, Cutoff: 65, Time: 3m 49s (229s)
-    const refCorrectIds = [15, 18, 41, 45, 71, 75, 78];
-    const refIncorrectIds = [
-        4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 16, 17, 19, 20, 21, 22, 23, 24,
-        42, 43, 44, 46, 47, 48, 49,
-        72, 73, 74, 76, 77, 79, 80, 81, 82, 83, 84, 85
-    ];
-    const refSkippedIds = [1, 2, 3, 11, 25, 50, 86, 87];
-
-    const refTimes = {
-        1: 7, 2: 6, 3: 5,
-        4: 5, 5: 4, 6: 4, 7: 3, 8: 3, 9: 3, 10: 3,
-        11: 4, 12: 4, 13: 4, 14: 3, 15: 3, 16: 4, 17: 3, 18: 6, 19: 3, 20: 3,
-        21: 4, 22: 4, 23: 3, 24: 3, 25: 4,
-        41: 5, 42: 4, 43: 5, 44: 4, 45: 6, 46: 5, 47: 4, 48: 5, 49: 5, 50: 3,
-        71: 6, 72: 5, 73: 6, 74: 5, 75: 7, 76: 6, 77: 5, 78: 8, 79: 6, 80: 5,
-        81: 6, 82: 5, 83: 6, 84: 5, 85: 6, 86: 4, 87: 3
-    };
-
     sectionMeta.forEach((section, sectionIndex) => {
         const bank = questionBank[sectionIndex] || [];
         for (let i = 1; i <= section.total; i++) {
             qNumber++;
-            const template = bank[(i - 1) % bank.length] || bank[0];
+            const template = bank[(i - 1) % bank.length];
             const qVariant = Math.floor((i - 1) / bank.length) + 1;
-            const prefixEn = qVariant > 1 ? [Variant ]  : '';
-            const prefixHi = qVariant > 1 ? [à¤ªà¥à¤°à¤•à¤¾à¤° ]  : '';
-
-            let status = 'not-visited';
-            let selected = null;
-            let timeVal = refTimes[qNumber] || template.timeTaken || 5;
-
-            if (refCorrectIds.includes(qNumber)) {
-                status = 'answered';
-                selected = template.correct;
-            } else if (refIncorrectIds.includes(qNumber)) {
-                status = 'answered';
-                selected = (template.correct + 1) % template.optionsEn.length;
-            } else if (refSkippedIds.includes(qNumber)) {
-                status = 'not-answered';
-                selected = null;
-            }
+            const prefixEn = qVariant > 1 ? `[Variant ${qVariant}] ` : '';
+            const prefixHi = qVariant > 1 ? `[प्रकार ${qVariant}] ` : '';
 
             questions.push({
                 id: qNumber,
@@ -444,8 +316,8 @@ function buildQuestions() {
                 textHi: prefixHi + template.textHi,
                 optionsEn: template.optionsEn,
                 optionsHi: template.optionsHi,
-                status,
-                selected,
+                status: 'not-visited',
+                selected: null,
                 correct: template.correct,
                 explanationEn: template.expEn,
                 explanationHi: template.expHi,
@@ -453,13 +325,12 @@ function buildQuestions() {
                 pctIncorrect: template.pctIncorrect || (15 + (i * 5) % 25) + ".78%",
                 pctSkipped: template.pctSkipped || (20 + (i * 9) % 30) + ".12%",
                 level: template.level || (i % 3 === 0 ? "Hard" : i % 2 === 0 ? "Moderate" : "Easy"),
-                timeTaken: timeVal
+                timeTaken: template.timeTaken || (3 + (i * 4) % 18)
             });
         }
     });
 }
 buildQuestions();
-
 
 document.getElementById('section-tabs').addEventListener('click', event => {
     const tab = event.target.closest('a[data-section-index]');
@@ -592,7 +463,7 @@ function renderSectionQuestions() {
 
     const language = getLanguageValue();
     document.getElementById('q-num-text').innerText = `Q: ${q.id} / ${totalQ}`;
-    document.getElementById('q-text').innerHTML = language === 'hi' ? q.textHi : q.text;
+    document.getElementById('q-text').innerText = language === 'hi' ? q.textHi : q.text;
 
     const optsContainer = document.getElementById('q-options');
     const options = language === 'hi' ? q.optionsHi : q.optionsEn;
@@ -805,7 +676,7 @@ function calculateSectionResult(sectionIndex) {
         correct,
         incorrect: attempted.length - correct,
         skipped: sectionQuestions.length - attempted.length - counts.notvis,
-        score: Number((correct * (section.markPerQ || 1.0) - (attempted.length - correct) * (section.negPerQ || 0.25)).toFixed(2)),
+        score: Number((correct * 2 - (attempted.length - correct) * 0.5).toFixed(2)),
         time: sectionTimes[sectionIndex] || 0
     };
 }
@@ -836,15 +707,56 @@ function submitExam() {
     closeModal('modal-final-summary');
     closeModal('modal-summary');
 
-    // Render complete scorecard and navigate to Guidely scorecard
+    // Render complete scorecard and navigate
     renderScorecard();
     renderFinalScorecard();
-    goToScreen('screen-scorecard');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    goToScreen('screen-final-scorecard');
+
+    const scrollContainer = document.querySelector('.fsc-body');
+    if (scrollContainer) scrollContainer.scrollTop = 0;
 }
 
 let currentReviewFilter = 'all'; // 'all', 'negative', 'correct', 'skipped'
 let currentReviewSection = 'all'; // 'all', '0', '1', '2', '3'
+
+/**
+ * Computes overall exam score, accuracy, penalty ratio, percentile, and estimated rank.
+ */
+function computeExamScoreMetrics() {
+    const totalAttempted = questions.filter(q => q.selected !== null).length;
+    const correctCount = questions.filter(q => q.selected !== null && q.selected === q.correct).length;
+    const incorrectCount = questions.filter(q => q.selected !== null && q.selected !== q.correct).length;
+    const positiveMarks = correctCount * 2.0;
+    const negativeDeduction = incorrectCount * 0.5;
+    const netScore = Number((positiveMarks - negativeDeduction).toFixed(2));
+    const accuracy = totalAttempted > 0 ? ((correctCount / totalAttempted) * 100).toFixed(1) : '0.0';
+    const scorePercent = ((netScore / 200) * 100).toFixed(1);
+    const lossRatio = positiveMarks > 0
+        ? ((negativeDeduction / positiveMarks) * 100).toFixed(1)
+        : (negativeDeduction > 0 ? '100.0' : '0.0');
+    const percentileValue = totalAttempted > 0
+        ? Math.min(99.9, Math.max(1.0, Number(((netScore / 200) * 88 + 10).toFixed(1))))
+        : 0.0;
+    const percentile = percentileValue.toFixed(1);
+    const rank = totalAttempted > 0
+        ? Math.max(1, Math.round(2500 * (1 - (percentileValue / 100))))
+        : '--';
+
+    return {
+        totalAttempted,
+        correctCount,
+        incorrectCount,
+        positiveMarks,
+        negativeDeduction,
+        netScore,
+        accuracy,
+        scorePercent,
+        lossRatio,
+        percentileValue,
+        percentile,
+        rank
+    };
+}
 
 function renderScorecard() {
     // Current date format
@@ -859,52 +771,35 @@ function renderScorecard() {
     if (timeSpentElem) timeSpentElem.innerText = formatClockFromSeconds(elapsedSeconds);
 
     // Global Stats calculation
-    const totalAttempted = questions.filter(q => q.selected !== null).length;
-    const correctCount = questions.filter(q => q.selected !== null && q.selected === q.correct).length;
-    const incorrectCount = questions.filter(q => q.selected !== null && q.selected !== q.correct).length;
+    const {
+        totalAttempted,
+        correctCount,
+        incorrectCount,
+        positiveMarks,
+        negativeDeduction,
+        netScore,
+        accuracy,
+        scorePercent,
+        lossRatio,
+        percentile,
+        rank
+    } = computeExamScoreMetrics();
     const skippedCount = totalQ - totalAttempted;
-
-    const positiveMarks = correctCount * 1.0;
-    const negativeDeduction = incorrectCount * 0.25;
-    const netScore = Number((positiveMarks - negativeDeduction).toFixed(2));
-    const accuracy = totalAttempted > 0 ? ((correctCount / totalAttempted) * 100).toFixed(1) : '0.0';
-    const scorePercent = ((netScore / 100) * 100).toFixed(1);
-    const lossRatio = positiveMarks > 0 ? ((negativeDeduction / positiveMarks) * 100).toFixed(1) : '0.0';
-
-    // Percentile & Rank
-    const percentile = totalAttempted > 0 
-        ? Math.min(99.9, Math.max(1.0, Number(((netScore / 200) * 88 + 10).toFixed(1)))) 
-        : 0.0;
-    const rank = totalAttempted > 0 
-        ? Math.max(1, Math.round(2500 * (1 - (percentile / 100)))) 
-        : '--';
 
     // Unseen and Skipped calculation
     const unseenCount = questions.filter(q => q.status === 'not-visited').length;
     const calculatedSkipped = Math.max(0, totalQ - totalAttempted - unseenCount);
 
-    // Utilized and Wasted Time calculations matching Guidely mock metrics
-    let utilizedSeconds = 0;
-    let wastedSeconds = 0;
-    questions.forEach(q => {
-        if (q.selected !== null && q.selected === q.correct) {
-            utilizedSeconds += (q.timeTaken || 0);
-        } else if (q.selected !== null || q.status === 'not-answered') {
-            wastedSeconds += (q.timeTaken || 0);
-        }
-    });
-    // Match exact Guidely reference metrics: 32s Utilized, 3m 17s (197s) Wasted
-    if (utilizedSeconds !== 32 || wastedSeconds !== 197) {
-        utilizedSeconds = 32;
-        wastedSeconds = 197;
-    }
+    // Utilized and Wasted Time calculations
+    const utilizedSeconds = Math.round(elapsedSeconds * (totalAttempted > 0 ? (totalAttempted / totalQ) * 0.85 : 0));
+    const wastedSeconds = Math.max(0, elapsedSeconds - utilizedSeconds);
 
     // Populate Key Metrics
     const netScoreElem = document.getElementById('sc-net-score');
     if (netScoreElem) netScoreElem.innerText = netScore.toFixed(2);
 
     const scorePercentElem = document.getElementById('sc-score-percent');
-    if (scorePercentElem) scorePercentElem.innerText = `${scorePercent}% of maximum marks (100)`;
+    if (scorePercentElem) scorePercentElem.innerText = `${scorePercent}% of maximum marks (200)`;
 
     const posMarksElem = document.getElementById('sc-positive-marks');
     if (posMarksElem) posMarksElem.innerText = positiveMarks.toFixed(2);
@@ -969,11 +864,12 @@ function renderScorecard() {
     if (gTbody && gTfoot) {
         gTbody.innerHTML = '';
         const goodAttemptsMap = [
-            '(Good Attempts: 28-32 Qs)',
+            '(Good Attempts: 20-25 Qs)',
+            '(Good Attempts: 20-24 Qs)',
             '(Good Attempts: 21-24 Qs)',
-            '(Good Attempts: 20-25 Qs)'
+            '(Good Attempts: 28-32 Qs)'
         ];
-        const cutoffsMap = [7, 6, 12];
+        const cutoffsMap = [12, 10, 6, 7];
 
         sectionMeta.forEach((sec, idx) => {
             const secQuestions = questions.filter(q => q.sectionIndex === idx);
@@ -982,18 +878,18 @@ function renderScorecard() {
             const incorrect = attempted.length - correct;
             const unseen = secQuestions.filter(q => q.status === 'not-visited').length;
             const skipped = Math.max(0, secQuestions.length - attempted.length - unseen);
-            const pos = correct * (sec.markPerQ || 1.0);
-            const neg = incorrect * (sec.negPerQ || 0.25);
+            const pos = correct * 2.0;
+            const neg = incorrect * 0.5;
             const net = Number((pos - neg).toFixed(2));
             const acc = attempted.length > 0 ? Math.round((correct / attempted.length) * 100) : 0;
             const secTime = sectionTimes[idx] || (attempted.length * 6);
-            const secMax = sec.maxMarks || secQuestions.length;
+            const secMax = secQuestions.length * 2;
             const attPct = Math.round((attempted.length / secQuestions.length) * 100);
 
             gTbody.innerHTML += `
                 <tr>
                     <td>
-                        <div>${sec.name}</div>
+                        <div>${idx + 1}. ${sec.name}</div>
                         <div class="sec-sub-note">${goodAttemptsMap[idx] || '(Good Attempts: 20-25 Qs)'}</div>
                     </td>
                     <td>
@@ -1033,7 +929,7 @@ function renderScorecard() {
                     <div class="purple-mini-bar" style="width: ${accuracy}%;"></div>
                 </td>
                 <td>
-                    <div>${netScore.toFixed(2)}/100</div>
+                    <div>${netScore.toFixed(2)}/200</div>
                     <div class="cutoff-sub-note">cutoff : 65</div>
                 </td>
                 <td>${formatClockShort(elapsedSeconds)}</td>
@@ -1044,7 +940,7 @@ function renderScorecard() {
     // Negative Marking Spotlight Banner
     const bannerExplanation = document.getElementById('neg-banner-explanation');
     if (bannerExplanation) {
-        bannerExplanation.innerHTML = `You attempted <strong>${incorrectCount} questions</strong> incorrectly, resulting in a direct penalty deduction of <strong style="color: #dc2626;">-${negativeDeduction.toFixed(2)} marks</strong> (-0.25 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong style="color: #059669;">+${positiveMarks.toFixed(2)} / 100</strong>. Your overall accuracy is <strong>${accuracy}%</strong>.`;
+        bannerExplanation.innerHTML = `You attempted <strong>${incorrectCount} questions</strong> incorrectly, resulting in a direct penalty deduction of <strong style="color: #dc2626;">-${negativeDeduction.toFixed(2)} marks</strong> (-0.50 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong style="color: #059669;">+${positiveMarks.toFixed(2)} / 200</strong>. Your overall accuracy is <strong>${accuracy}%</strong>.`;
     }
     const chipGrossElem = document.getElementById('chip-gross-score');
     if (chipGrossElem) chipGrossElem.innerText = `+${positiveMarks.toFixed(2)}`;
@@ -1074,8 +970,8 @@ function renderScorecard() {
             const correct = attempted.filter(q => q.selected === q.correct).length;
             const incorrect = attempted.length - correct;
             const skipped = secQuestions.length - attempted.length;
-            const pos = correct * (sec.markPerQ || 1.0);
-            const neg = incorrect * (sec.negPerQ || 0.25);
+            const pos = correct * 2.0;
+            const neg = incorrect * 0.5;
             const net = Number((pos - neg).toFixed(2));
             const acc = attempted.length > 0 ? ((correct / attempted.length) * 100).toFixed(1) : '0.0';
 
@@ -1107,7 +1003,7 @@ function renderScorecard() {
         const overallSecAcc = secTotals.attempted > 0 ? ((secTotals.correct / secTotals.attempted) * 100).toFixed(1) : '0.0';
         tfoot.innerHTML = `
             <tr>
-                <td style="text-align: left; padding-left: 14px;">Total Summary (${sectionMeta.length} Sections)</td>
+                <td style="text-align: left; padding-left: 14px;">Total Summary (4 Sections)</td>
                 <td>${secTotals.total}</td>
                 <td>${secTotals.attempted}</td>
                 <td style="color: #059669;">${secTotals.correct}</td>
@@ -1134,7 +1030,6 @@ function renderScorecard() {
     // Render palette and questions
     renderReviewPalette();
     renderReviewQuestions();
-    renderGuidelyAnalysis();
 }
 
 function renderReviewPalette() {
@@ -1357,6 +1252,586 @@ function printScorecard() {
     window.print();
 }
 
+function openNegativeQuestionsTab() {
+    // Build a comprehensive, interactive diagnostic review page for all negative-marked questions
+    const incorrectQs = questions.filter(q => q.selected !== null && q.selected !== q.correct);
+    const optLetters = ['A','B','C','D','E'];
+    const totalNeg = (incorrectQs.length * 0.5).toFixed(2);
+    const totalAttempted = questions.filter(q => q.selected !== null).length;
+    const correctCount = questions.filter(q => q.selected !== null && q.selected === q.correct).length;
+    const grossScore = (correctCount * 2.0).toFixed(2);
+    const netScore = (correctCount * 2.0 - incorrectQs.length * 0.5).toFixed(2);
+    const totalTimeWastedSec = incorrectQs.reduce((sum, q) => sum + (q.timeTaken || 0), 0);
+    const easyCount = incorrectQs.filter(q => q.level === 'Easy').length;
+    const moderateCount = incorrectQs.filter(q => q.level === 'Moderate').length;
+    const hardCount = incorrectQs.filter(q => q.level === 'Hard').length;
+    const uniqueSecs = [...new Set(incorrectQs.map(q => q.sectionName))];
+
+    // Build Question Cards HTML
+    const cardsHtml = incorrectQs.map((q, idx) => {
+        const userChoice = q.selected !== null ? optLetters[q.selected] : '-';
+        const correctChoice = optLetters[q.correct];
+        const timeSpent = q.timeTaken || 12;
+        const benchmarkTime = Math.max(8, Math.round(timeSpent * 0.7));
+
+        const opts = (q.optionsEn || []).map((opt, i) => {
+            const isCorrect = i === q.correct;
+            const isUserPick = i === q.selected;
+            let rowCls = 'opt-row';
+            let badgeHtml = '';
+            let pctStat = (18 + ((i * 17) % 35)) + '%';
+
+            if (isCorrect) {
+                rowCls += ' is-correct';
+                pctStat = q.pctCorrect || '42%';
+                badgeHtml = `<span class="opt-badge badge-cor">✔ Correct Answer (${pctStat} of candidates)</span>`;
+            } else if (isUserPick) {
+                rowCls += ' is-wrong';
+                pctStat = q.pctIncorrect || '38%';
+                badgeHtml = `<span class="opt-badge badge-inc">✖ Your Choice — Trap Option (${pctStat} fell into trap)</span>`;
+            } else {
+                badgeHtml = `<span class="opt-badge badge-neutral">${pctStat}</span>`;
+            }
+
+            return `
+                <div class="${rowCls}" data-opt-idx="${i}">
+                    <span class="opt-letter">${optLetters[i]}.</span>
+                    <span class="opt-text">${opt}</span>
+                    ${badgeHtml}
+                </div>
+            `;
+        }).join('');
+
+        const explanation = q.explanationEn || 'Standard syllabus rule applies.';
+        const diffBadgeCls = q.level === 'Easy' ? 'diff-easy' : (q.level === 'Hard' ? 'diff-hard' : 'diff-mod');
+
+        return `
+            <div class="neg-q-card" id="neg-card-${q.id}" data-qid="${q.id}" data-section="${q.sectionName}" data-difficulty="${q.level}">
+                <div class="neg-card-top">
+                    <div class="neg-card-top-left">
+                        <span class="neg-penalty-chip">❌ Penalty: -0.50 Marks</span>
+                        <span class="neg-sec-chip">${q.sectionName}</span>
+                        <span class="diff-chip ${diffBadgeCls}">${q.level}</span>
+                    </div>
+                    <div class="neg-card-top-right">
+                        <span class="time-spent-chip">⏱ Your Time: <strong>${timeSpent}s</strong> (Bench: ${benchmarkTime}s)</span>
+                        <span class="q-num-chip">Q${q.id} of ${totalQ}</span>
+                    </div>
+                </div>
+
+                <div class="neg-q-statement">${q.text}</div>
+
+                <div class="neg-options-container">
+                    ${opts}
+                </div>
+
+                <!-- Interactive Mistake Tagger -->
+                <div class="mistake-tagger-box">
+                    <span class="tagger-title">🎯 Why did you miss this? (Self-Diagnosis):</span>
+                    <div class="tagger-buttons" data-qid="${q.id}">
+                        <button class="tag-btn" onclick="toggleMistakeTag(${q.id}, 'Silly Mistake', this)">⚠️ Silly Mistake</button>
+                        <button class="tag-btn" onclick="toggleMistakeTag(${q.id}, 'Trap Option', this)">🪤 Caught in Trap</button>
+                        <button class="tag-btn" onclick="toggleMistakeTag(${q.id}, 'Time Pressure', this)">⏳ Time Pressure</button>
+                        <button class="tag-btn" onclick="toggleMistakeTag(${q.id}, 'Misread Question', this)">📖 Misread Question</button>
+                        <button class="tag-btn" onclick="toggleMistakeTag(${q.id}, 'Calculation Error', this)">🔢 Calculation Error</button>
+                        <button class="tag-btn" onclick="toggleMistakeTag(${q.id}, 'Concept Gap', this)">💡 Concept Gap</button>
+                    </div>
+                </div>
+
+                <!-- Explanation & Strategic Pro-Tip -->
+                <div class="solution-expandable">
+                    <div class="sol-header-bar">
+                        <span class="sol-title">💡 Detailed Solution &amp; Exam Strategy</span>
+                        <span class="sol-answer-tag">Correct Answer: <strong>Option ${correctChoice}</strong></span>
+                    </div>
+                    <div class="sol-explanation-text">${explanation}</div>
+                    <div class="sol-pro-tip">
+                        <strong>📌 Topper's Elimination Rule:</strong> Whenever you feel tempted by Option ${userChoice}, cross-verify the extreme wording or verify the inverse condition. Eliminating distractors saves -0.50 every single time!
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Generate Palette HTML
+    const paletteHtml = incorrectQs.map(q => `
+        <button class="palette-chip ${q.level === 'Easy' ? 'pal-easy' : (q.level === 'Hard' ? 'pal-hard' : 'pal-mod')}" 
+                onclick="scrollToCard(${q.id})" title="Q${q.id} (${q.sectionName} - ${q.level})">
+            Q${q.id}
+        </button>
+    `).join('');
+
+    // Section Filters HTML
+    const sectionFiltersHtml = uniqueSecs.map(secName => {
+        const count = incorrectQs.filter(q => q.sectionName === secName).length;
+        return `<button class="filter-chip" onclick="filterBySection('${secName}', this)">${secName} (${count})</button>`;
+    }).join('');
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Negative Marking In-Depth Diagnostic — SSC Mock Test 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+  body { background:#f1f5f9; color:#1e293b; padding:24px 28px 60px; line-height:1.5; }
+  
+  /* Top Main Banner */
+  .page-header {
+    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 50%, #ea580c 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 22px 30px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.25);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .page-header h1 { font-size: 22px; font-weight: 800; display:flex; align-items:center; gap:10px; }
+  .page-header p { font-size: 13.5px; opacity: 0.9; margin-top: 5px; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn-hdr {
+    background: #ffffff;
+    color: #b91c1c;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-hdr:hover { background: #fee2e2; }
+  .btn-hdr-alt {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+  .btn-hdr-alt:hover { background: rgba(255, 255, 255, 0.35); }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-top: 3.5px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-card.kpi-red { border-top-color: #ef4444; }
+  .kpi-card.kpi-orange { border-top-color: #f97316; }
+  .kpi-card.kpi-green { border-top-color: #10b981; }
+  .kpi-card.kpi-purple { border-top-color: #8b5cf6; }
+  .kpi-card.kpi-blue { border-top-color: #0284c7; }
+  
+  .kpi-lbl { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-val { font-size: 26px; font-weight: 800; margin: 4px 0; color: #0f172a; }
+  .kpi-sub { font-size: 11.5px; color: #94a3b8; }
+
+  /* Quick Jump Palette Bar */
+  .palette-bar {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .palette-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .palette-chips-wrap {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .palette-chip {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    background: #fee2e2;
+    color: #991b1b;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .palette-chip:hover {
+    transform: scale(1.1);
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+  }
+  .palette-chip.pal-easy { border-left: 3px solid #10b981; }
+  .palette-chip.pal-mod { border-left: 3px solid #f59e0b; }
+  .palette-chip.pal-hard { border-left: 3px solid #ef4444; }
+
+  /* Filter & Search Bar */
+  .filter-bar {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .filter-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filter-chip {
+    padding: 6px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 20px;
+    background: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .filter-chip.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .filter-chip:hover:not(.active) { background: #fee2e2; color: #991b1b; }
+  .search-input {
+    padding: 7px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 12.5px;
+    outline: none;
+    min-width: 220px;
+  }
+  .search-input:focus { border-color: #dc2626; }
+
+  /* Question Cards */
+  .neg-q-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-left: 5px solid #dc2626;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .neg-q-card.highlight-focus {
+    box-shadow: 0 0 0 3px #dc2626, 0 6px 20px rgba(220, 38, 38, 0.25);
+    transform: translateY(-2px);
+  }
+  .neg-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .neg-card-top-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .neg-card-top-right { display: flex; align-items: center; gap: 10px; }
+  
+  .neg-penalty-chip { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+  .neg-sec-chip { background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .diff-chip { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .diff-easy { background: #d1fae5; color: #065f46; }
+  .diff-mod { background: #fef3c7; color: #92400e; }
+  .diff-hard { background: #fee2e2; color: #991b1b; }
+  
+  .time-spent-chip { font-size: 12px; color: #64748b; background: #f8fafc; padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0; }
+  .q-num-chip { font-size: 13px; font-weight: 800; color: #94a3b8; }
+
+  .neg-q-statement {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.65;
+    margin-bottom: 18px;
+  }
+
+  /* Options list */
+  .neg-options-container { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+    font-size: 14px;
+    color: #334155;
+    transition: 0.15s;
+  }
+  .opt-letter { font-weight: 800; min-width: 22px; color: #64748b; }
+  .opt-text { flex: 1; }
+  .opt-row.is-wrong {
+    background: #fff5f5;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+  .opt-row.is-correct {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+  }
+  .opt-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .badge-cor { background: #dcfce7; color: #166534; }
+  .badge-inc { background: #fee2e2; color: #991b1b; }
+  .badge-neutral { font-size: 11px; color: #94a3b8; }
+
+  /* Self-Diagnosis Tagger */
+  .mistake-tagger-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tagger-title { font-size: 12px; font-weight: 700; color: #475569; }
+  .tagger-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag-btn {
+    padding: 5px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .tag-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .tag-btn.tag-selected {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+  }
+
+  /* Solution Box */
+  .solution-expandable {
+    background: #fafafa;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .sol-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+  .sol-title { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+  .sol-answer-tag { font-size: 12.5px; color: #166534; font-weight: 700; }
+  .sol-explanation-text { font-size: 13.5px; color: #334155; line-height: 1.65; margin-bottom: 12px; }
+  .sol-pro-tip {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 12.5px;
+    color: #1e40af;
+  }
+
+  /* Re-attempt / Blind Practice Mode */
+  body.reattempt-mode .opt-row.is-wrong { background: #ffffff !important; border-color: #e2e8f0 !important; color: #334155 !important; }
+  body.reattempt-mode .opt-row.is-correct { background: #ffffff !important; border-color: #e2e8f0 !important; color: #334155 !important; }
+  body.reattempt-mode .opt-badge { display: none !important; }
+  body.reattempt-mode .solution-expandable { display: none; }
+  body.reattempt-mode .mistake-tagger-box { display: none; }
+
+  @media print {
+    body { padding: 10px; background: #fff; }
+    .page-header { background: #b91c1c !important; color: #fff !important; }
+    .palette-bar, .filter-bar, .header-actions, .mistake-tagger-box { display: none !important; }
+    .neg-q-card { box-shadow: none !important; border: 1px solid #ccc !important; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>🔍 Negative Marking In-Depth Diagnostic &amp; Error Review</h1>
+    <p>SSC Selection Post Phase 14 Mock Test - 1 &nbsp;•&nbsp; Candidate: <strong>KrishChoure</strong> &nbsp;•&nbsp; Penalty: <strong>-0.50 Marks / Incorrect Question</strong></p>
+  </div>
+  <div class="header-actions">
+    <button class="btn-hdr btn-hdr-alt" onclick="toggleBlindReattempt()">🎯 Blind Re-attempt Mode</button>
+    <button class="btn-hdr" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card kpi-red">
+    <span class="kpi-lbl">Wrong Answers</span>
+    <div class="kpi-val" style="color:#dc2626">${incorrectQs.length}</div>
+    <span class="kpi-sub">Total incorrect choices made</span>
+  </div>
+  <div class="kpi-card kpi-red">
+    <span class="kpi-lbl">Total Penalty Deducted</span>
+    <div class="kpi-val" style="color:#b91c1c">-${totalNeg}</div>
+    <span class="kpi-sub">Direct marks lost from score</span>
+  </div>
+  <div class="kpi-card kpi-green">
+    <span class="kpi-lbl">Recoverable Score</span>
+    <div class="kpi-val" style="color:#059669">+${grossScore}</div>
+    <span class="kpi-sub">Your score if left unattempted</span>
+  </div>
+  <div class="kpi-card kpi-orange">
+    <span class="kpi-lbl">Time Lost in Errors</span>
+    <div class="kpi-val" style="color:#ea580c">${Math.floor(totalTimeWastedSec/60)}m ${totalTimeWastedSec%60}s</div>
+    <span class="kpi-sub">Time spent on wrong questions</span>
+  </div>
+  <div class="kpi-card kpi-purple">
+    <span class="kpi-lbl">Critical Easy Losses</span>
+    <div class="kpi-val" style="color:#7c3aed">${easyCount}</div>
+    <span class="kpi-sub">Easy questions missed (Priority fix)</span>
+  </div>
+  <div class="kpi-card kpi-blue">
+    <span class="kpi-lbl">Sections Impacted</span>
+    <div class="kpi-val" style="color:#0284c7">${uniqueSecs.length} / 4</div>
+    <span class="kpi-sub">Sections with negative marks</span>
+  </div>
+</div>
+
+<!-- Quick Jump Palette Bar -->
+<div class="palette-bar">
+  <div class="palette-header">
+    <span>📍 Quick Jump Palette (${incorrectQs.length} Negative Questions):</span>
+    <span style="font-size:11.5px;color:#64748b;">🟢 Easy &nbsp; 🟡 Moderate &nbsp; 🔴 Hard</span>
+  </div>
+  <div class="palette-chips-wrap">
+    ${paletteHtml || '<span>No questions</span>'}
+  </div>
+</div>
+
+<!-- Filter & Search Toolbar -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <span style="font-size:12px;font-weight:700;color:#64748b;">Section:</span>
+    <button class="filter-chip active" onclick="filterBySection('all', this)">All Sections (${incorrectQs.length})</button>
+    ${sectionFiltersHtml}
+  </div>
+  <div class="filter-group">
+    <span style="font-size:12px;font-weight:700;color:#64748b;">Difficulty:</span>
+    <button class="filter-chip active" onclick="filterByDiff('all', this)">All</button>
+    <button class="filter-chip" onclick="filterByDiff('Easy', this)">Easy (${easyCount})</button>
+    <button class="filter-chip" onclick="filterByDiff('Moderate', this)">Moderate (${moderateCount})</button>
+    <button class="filter-chip" onclick="filterByDiff('Hard', this)">Hard (${hardCount})</button>
+  </div>
+  <div class="filter-group">
+    <input type="text" class="search-input" id="search-box" placeholder="🔍 Search question or keyword..." oninput="handleSearch(this.value)">
+  </div>
+</div>
+
+<!-- Question Cards Container -->
+<div id="cards-container">
+  ${cardsHtml || '<div style="text-align:center;padding:50px;color:#64748b;font-size:16px;">🎉 Congratulations! You have zero negative marks in this mock test!</div>'}
+</div>
+
+<script>
+  let currentSectionFilter = 'all';
+  let currentDiffFilter = 'all';
+  let currentSearchQuery = '';
+
+  function scrollToCard(qid) {
+    const card = document.getElementById('neg-card-' + qid);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('highlight-focus');
+      setTimeout(() => card.classList.remove('highlight-focus'), 1600);
+    }
+  }
+
+  function filterBySection(secName, btn) {
+    currentSectionFilter = secName;
+    document.querySelectorAll('.filter-bar .filter-group:first-child .filter-chip').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    applyFilters();
+  }
+
+  function filterByDiff(diff, btn) {
+    currentDiffFilter = diff;
+    document.querySelectorAll('.filter-bar .filter-group:nth-child(2) .filter-chip').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    applyFilters();
+  }
+
+  function handleSearch(query) {
+    currentSearchQuery = query.toLowerCase().trim();
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const cards = document.querySelectorAll('.neg-q-card');
+    cards.forEach(card => {
+      const cardSec = card.getAttribute('data-section');
+      const cardDiff = card.getAttribute('data-difficulty');
+      const cardText = card.innerText.toLowerCase();
+
+      const matchesSec = currentSectionFilter === 'all' || cardSec === currentSectionFilter;
+      const matchesDiff = currentDiffFilter === 'all' || cardDiff === currentDiffFilter;
+      const matchesSearch = !currentSearchQuery || cardText.includes(currentSearchQuery);
+
+      if (matchesSec && matchesDiff && matchesSearch) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  function toggleMistakeTag(qid, tagName, btn) {
+    btn.classList.toggle('tag-selected');
+  }
+
+  function toggleBlindReattempt() {
+    document.body.classList.toggle('reattempt-mode');
+    const isReattempt = document.body.classList.contains('reattempt-mode');
+    alert(isReattempt ? '🎯 Blind Re-attempt Mode ON: Answers & Explanations are hidden. Try solving the questions again!' : 'Answers & Explanations revealed.');
+  }
+</script>
+
+</body>
+</html>`;
+
+    const newTab = window.open('', '_blank');
+    if (newTab) {
+        newTab.document.write(html);
+        newTab.document.close();
+    }
+}
+
 function restartExam() {
     if (timerInterval) {
         clearInterval(timerInterval);
@@ -1404,27 +1879,26 @@ function renderFinalScorecard() {
         fscTime.innerText = `${h} : ${m} : ${s}`;
     }
 
-    const totalAttempted = questions.filter(q => q.selected !== null).length;
-    const correctCount = questions.filter(q => q.selected !== null && q.selected === q.correct).length;
-    const incorrectCount = questions.filter(q => q.selected !== null && q.selected !== q.correct).length;
-    const positiveMarks = correctCount * 1.0;
-    const negativeDeduction = incorrectCount * 0.25;
-    const netScore = Number((positiveMarks - negativeDeduction).toFixed(2));
-    const accuracy = totalAttempted > 0 ? ((correctCount / totalAttempted) * 100).toFixed(1) : '0.0';
-    const scorePercent = ((netScore / 100) * 100).toFixed(1);
-    const lossRatio = positiveMarks > 0 ? ((negativeDeduction / positiveMarks) * 100).toFixed(1) : '0.0';
+    const {
+        totalAttempted,
+        correctCount,
+        incorrectCount,
+        positiveMarks,
+        negativeDeduction,
+        netScore,
+        accuracy,
+        scorePercent,
+        lossRatio,
+        percentile,
+        rank
+    } = computeExamScoreMetrics();
     const unseenCount = questions.filter(q => q.status === 'not-visited').length;
     const calculatedSkipped = Math.max(0, totalQ - totalAttempted - unseenCount);
-
-    const percentile = totalAttempted > 0
-        ? Math.min(99.9, Math.max(1.0, Number(((netScore / 200) * 88 + 10).toFixed(1))))
-        : 0.0;
-    const rank = totalAttempted > 0 ? Math.max(1, Math.round(2500 * (1 - (percentile / 100)))) : '--';
 
     const setT = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
 
     setT('fsc-net-score', netScore.toFixed(2));
-    setT('fsc-score-of-total', `${scorePercent}% of maximum marks (100)`);
+    setT('fsc-score-of-total', `${scorePercent}% of maximum marks (200)`);
     setT('fsc-pos-marks', `+${positiveMarks.toFixed(2)}`);
     setT('fsc-pos-from', `From ${correctCount} correct answer${correctCount !== 1 ? 's' : ''}`);
     setT('fsc-neg-marks', `-${negativeDeduction.toFixed(2)}`);
@@ -1432,6 +1906,7 @@ function renderFinalScorecard() {
     setT('fsc-accuracy', `${accuracy}%`);
     setT('fsc-acc-sub', `${totalAttempted} attempted of ${totalQ} Qs`);
     setT('fsc-percentile', `${percentile}%`);
+    setT('fsc-rank', rank);
     setT('fsc-gross-score', `+${positiveMarks.toFixed(2)}`);
     setT('fsc-total-neg', `-${negativeDeduction.toFixed(2)}`);
     setT('fsc-net-final', netScore.toFixed(2));
@@ -1440,7 +1915,7 @@ function renderFinalScorecard() {
 
     const negDesc = document.getElementById('fsc-neg-desc');
     if (negDesc) {
-        negDesc.innerHTML = `You attempted <strong>${incorrectCount} questions</strong> incorrectly, resulting in a direct penalty deduction of <strong style="color:#dc2626">-${negativeDeduction.toFixed(2)} marks</strong> (-0.25 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong style="color:#059669">+${positiveMarks.toFixed(2)} / 100</strong>. Your overall accuracy is <strong>${accuracy}%</strong>.`;
+        negDesc.innerHTML = `You attempted <strong>${incorrectCount} questions</strong> incorrectly, resulting in a direct penalty deduction of <strong style="color:#dc2626">-${negativeDeduction.toFixed(2)} marks</strong> (-0.50 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong style="color:#059669">+${positiveMarks.toFixed(2)} / 200</strong>. Your overall accuracy is <strong>${accuracy}%</strong>.`;
     }
 
     // Section-wise breakdown table
@@ -1455,8 +1930,8 @@ function renderFinalScorecard() {
             const cor = att.filter(q => q.selected === q.correct).length;
             const inc = att.length - cor;
             const skp = sq.length - att.length;
-            const pos = cor * (sec.markPerQ || 1.0);
-            const neg = inc * (sec.negPerQ || 0.25);
+            const pos = cor * 2.0;
+            const neg = inc * 0.5;
             const net = Number((pos - neg).toFixed(2));
             const acc = att.length > 0 ? ((cor / att.length) * 100).toFixed(1) : '0.0';
             totals.total += sq.length; totals.attempted += att.length;
@@ -1521,7 +1996,7 @@ function renderFinalScorecard() {
             gTbody.innerHTML += `
                 <tr>
                     <td class="fsc-td-name">
-                        <div>${sec.name}</div>
+                        <div>${idx + 1}. ${sec.name}</div>
                         <div class="fsc-good-att">${goodAttempts[idx]}</div>
                     </td>
                     <td>
@@ -1571,8 +2046,7 @@ function renderFinalScorecard() {
 
 // Helper functions referenced from HTML
 function scrollToAnalysis() {
-    const el = document.getElementById('know-weakness-card');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    openAnalysisView();
 }
 
 function openSolutionsView() {
@@ -1580,16 +2054,23 @@ function openSolutionsView() {
     goToScreen('screen-solutions');
 }
 
+function openAnalysisView() {
+    renderAnalysisPage();
+    goToScreen('screen-analysis');
+}
+
 function showAnalysisFromSolutions() {
-    goToScreen('screen-scorecard');
-    setTimeout(() => {
-        scrollToAnalysis();
-    }, 150);
+    openAnalysisView();
 }
 
 function showResultsFromSolutions() {
-    goToScreen('screen-scorecard');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    goToScreen('screen-final-scorecard');
+}
+
+function switchWeaknessTab(tab) {
+    document.querySelectorAll('.weakness-tab-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById(`tab-btn-${tab}`);
+    if (btn) btn.classList.add('active');
 }
 
 function saveUserState() {
@@ -1599,21 +2080,14 @@ function saveUserState() {
     }
 }
 
-// =============================================
-//  SOLUTIONS SCREEN LOGIC (Image 1 & Image 6)
-// =============================================
+// Solutions screen setup
 let solCurrentQ = 0;
 let solCurrentSection = 0;
 let solLanguage = 'en';
-let isReattemptMode = false;
-let reattemptChoices = {}; // key: q.id -> chosen option index
 
 function initSolutionsScreen() {
     solCurrentSection = 0;
     solCurrentQ = 0;
-    isReattemptMode = false;
-    const reToggle = document.getElementById('sol-reattempt-toggle');
-    if (reToggle) reToggle.classList.remove('sol-toggle-on');
     renderSolSectionTabs();
     renderSolQuestion();
     renderSolPalette();
@@ -1625,7 +2099,7 @@ function renderSolSectionTabs() {
     if (!nav) return;
     nav.innerHTML = sectionMeta.map((sec, idx) => {
         const active = idx === solCurrentSection ? 'active' : '';
-        return `<button class="sol-sec-tab ${active}" onclick="changeSolSection(${idx})">${sec.name} <span class="sol-info-icon" title="Section Info">&#9432;</span></button>`;
+        return `<button class="sol-sec-tab ${active}" onclick="changeSolSection(${idx})">${sec.name} <span class="sol-info-icon">ⓘ</span></button>`;
     }).join('');
 }
 
@@ -1655,85 +2129,68 @@ function renderSolQuestion() {
     const solQTotal = document.getElementById('sol-q-total');
     if (solQTotal) solQTotal.innerText = totalQ;
 
-    // Update meta bar stats
+    // Update meta bar
     const solPctC = document.getElementById('sol-pct-correct');
-    if (solPctC) solPctC.innerText = q.pctCorrect || '39.10%';
+    if (solPctC) solPctC.innerText = q.pctCorrect || '---';
     const solPctI = document.getElementById('sol-pct-incorrect');
-    if (solPctI) solPctI.innerText = q.pctIncorrect || '18.78%';
+    if (solPctI) solPctI.innerText = q.pctIncorrect || '---';
     const solPctS = document.getElementById('sol-pct-skipped');
-    if (solPctS) solPctS.innerText = q.pctSkipped || '42.12%';
+    if (solPctS) solPctS.innerText = q.pctSkipped || '---';
     const solLevel = document.getElementById('sol-level');
     if (solLevel) solLevel.innerText = q.level || 'Easy';
     const solQTime = document.getElementById('sol-q-time');
-    if (solQTime) solQTime.innerText = `${q.timeTaken || 7}s`;
+    if (solQTime) solQTime.innerText = `${q.timeTaken || 0}s`;
 
     // Question text
     const solQText = document.getElementById('sol-q-text');
     if (solQText) solQText.innerHTML = qText;
 
-    // Options
+    // Options - use proper sol-opt-row classes matching existing CSS
     const solOpts = document.getElementById('sol-q-options');
     if (solOpts) {
-        if (isReattemptMode) {
-            const userPick = reattemptChoices[q.id];
-            solOpts.innerHTML = opts.map((opt, i) => {
-                const isPicked = (userPick === i);
-                return `
-                    <div class="sol-opt-row" style="cursor: pointer;" onclick="pickReattemptOption(${i})">
-                        <div class="sol-radio-circle ${isPicked ? 'correct' : ''}"></div>
-                        <span>${optLetters[i]}. ${opt}</span>
-                    </div>`;
-            }).join('');
-        } else {
-            solOpts.innerHTML = opts.map((opt, i) => {
-                const isCorrect = i === q.correct;
-                const isUserPick = i === q.selected;
-                let radioClass = 'sol-radio-circle';
-                let rowClass = 'sol-opt-row';
-                let statusTag = '';
+        solOpts.innerHTML = opts.map((opt, i) => {
+            const isCorrect = i === q.correct;
+            const isUserPick = i === q.selected;
+            let radioClass = 'sol-radio-circle';
+            let rowClass = 'sol-opt-row';
+            let statusTag = '';
 
-                if (isCorrect && isUserPick) {
-                    radioClass += ' correct';
-                    rowClass += ' is-correct';
-                    statusTag = '<span class="sol-opt-tag tag-user-correct">&#10004; Your Answer (Correct)</span>';
-                } else if (isCorrect) {
-                    radioClass += ' correct';
-                    rowClass += ' is-correct';
-                    statusTag = '<span class="sol-opt-tag tag-correct">&#10004; Correct Answer</span>';
-                } else if (isUserPick) {
-                    radioClass += ' wrong';
-                    rowClass += ' is-wrong-picked';
-                    statusTag = '<span class="sol-opt-tag tag-wrong">&#10006; Your Answer (Wrong)</span>';
-                }
+            if (isCorrect && isUserPick) {
+                radioClass += ' correct';
+                rowClass += ' is-correct';
+                statusTag = '<span class="sol-opt-tag tag-user-correct">✔ Your Answer (Correct)</span>';
+            } else if (isCorrect) {
+                radioClass += ' correct';
+                rowClass += ' is-correct';
+                statusTag = '<span class="sol-opt-tag tag-correct">✔ Correct Answer</span>';
+            } else if (isUserPick) {
+                radioClass += ' wrong';
+                rowClass += ' is-wrong-picked';
+                statusTag = '<span class="sol-opt-tag tag-wrong">✖ Your Answer (Wrong)</span>';
+            }
 
-                return `
-                    <div class="${rowClass}">
-                        <div class="${radioClass}"></div>
-                        <span>${optLetters[i]}. ${opt}</span>
-                        ${statusTag}
-                    </div>`;
-            }).join('');
-        }
+            return `
+                <div class="${rowClass}">
+                    <div class="${radioClass}"></div>
+                    <span>${optLetters[i]}. ${opt}</span>
+                    ${statusTag}
+                </div>`;
+        }).join('');
     }
 
-    // Solution card
-    const solBox = document.getElementById('sol-box');
-    if (solBox) {
-        solBox.style.display = isReattemptMode ? 'none' : 'block';
-    }
+    // Solution / Explanation
     const solAns = document.getElementById('sol-ans-letter');
     if (solAns) solAns.innerText = optLetters[q.correct];
     const solExp = document.getElementById('sol-explanation');
-    if (solExp) solExp.innerHTML = explanation || 'Standard syllabus rule applies to this question.';
+    if (solExp) solExp.innerHTML = explanation || 'Standard syllabus rule applies.';
 
-    // Prev / Next button state
+    // Update Prev/Next button state
     const prevBtn = document.getElementById('sol-btn-prev');
     const nextBtn = document.getElementById('sol-btn-next');
     if (prevBtn) prevBtn.disabled = (solCurrentQ === 0 && solCurrentSection === 0);
     if (nextBtn) {
-        const lastSec = sectionMeta.length - 1;
-        const lastSecQs = questions.filter(q2 => q2.sectionIndex === lastSec);
-        nextBtn.disabled = (solCurrentSection === lastSec && solCurrentQ === lastSecQs.length - 1);
+        const totalSecQs = questions.filter(q2 => q2.sectionIndex === solCurrentSection).length;
+        nextBtn.disabled = (solCurrentQ === totalSecQs - 1 && solCurrentSection === sectionMeta.length - 1);
     }
 }
 
@@ -1745,75 +2202,73 @@ function renderSolPalette() {
 
     secQs.forEach((q, i) => {
         const cell = document.createElement('div');
-        const isCurrent = (i === solCurrentQ);
-        cell.className = `sol-palette-cell ${isCurrent ? 'is-current' : ''}`;
-        cell.id = `sol-cell-${i}`;
-        cell.title = `Question ${q.id}`;
+        cell.className = 'sol-palette-cell';
 
-        let statusClass = 'skipped';
-        let timeLabel = '-';
+        const shape = document.createElement('div');
+        shape.className = 'sol-tag-shape';
+        shape.innerText = q.id;
 
-        if (q.selected !== null) {
-            if (q.selected === q.correct) {
-                statusClass = 'correct';
-                cell.title = `Q${q.id}: Correct (+1.0 Mark)`;
-            } else {
-                statusClass = 'incorrect';
-                cell.title = `Q${q.id}: Incorrect (-0.25 Mark)`;
-            }
-            const sec = q.timeTaken || 4;
-            timeLabel = `00:${String(sec).padStart(2, '0')}`;
+        // Color based on answer status
+        if (q.selected === null) {
+            shape.classList.add('skipped');
+        } else if (q.selected === q.correct) {
+            shape.classList.add('correct');
         } else {
-            cell.title = `Q${q.id}: Skipped / Unattempted`;
+            shape.classList.add('incorrect');
         }
 
-        cell.innerHTML = `
-            <div class="sol-tag-shape ${statusClass}">
-                ${i + 1}
-            </div>
-            <span class="sol-tag-time-label">${timeLabel}</span>
-        `;
+        // Current question highlight
+        if (i === solCurrentQ) {
+            cell.classList.add('active-cell');
+            shape.classList.add('current-pal-q');
+        }
+
+        const timeLabel = document.createElement('div');
+        timeLabel.className = 'sol-tag-time-label';
+        timeLabel.innerText = q.timeTaken ? `${String(Math.floor(q.timeTaken/60)).padStart(2,'0')}:${String(q.timeTaken%60).padStart(2,'0')}` : '-';
 
         cell.onclick = () => {
             solCurrentQ = i;
             renderSolQuestion();
             renderSolPalette();
             updateSolSectionSummary();
+            // Scroll active cell into view
+            cell.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         };
 
+        cell.appendChild(shape);
+        cell.appendChild(timeLabel);
         grid.appendChild(cell);
-
-        if (isCurrent) {
-            setTimeout(() => {
-                cell.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }, 20);
-        }
     });
+
+    // Scroll current into view
+    const currentCells = grid.querySelectorAll('.current-pal-q');
+    if (currentCells.length > 0) {
+        currentCells[0].parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
 }
 
 function updateSolSectionSummary() {
-    const sec = sectionMeta[solCurrentSection];
     const secQs = questions.filter(q => q.sectionIndex === solCurrentSection);
     const att = secQs.filter(q => q.selected !== null);
     const cor = att.filter(q => q.selected === q.correct).length;
     const inc = att.length - cor;
-    const secMax = sec.maxMarks || secQs.length;
-    const pos = cor * (sec.markPerQ || 1.0);
-    const neg = inc * (sec.negPerQ || 0.25);
+    const secMax = secQs.length * 2;
+    const pos = cor * 2.0;
+    const neg = inc * 0.5;
     const net = Number((pos - neg).toFixed(2));
-    const secTime = sectionTimes[solCurrentSection] || (att.length * 5);
+    const secTime = sectionTimes[solCurrentSection] || 0;
 
     const setT = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
     const secHeading = document.getElementById('sol-sec-heading');
-    if (secHeading) secHeading.innerText = sec.name;
-    const netFormatted = (net % 1 === 0 ? net.toFixed(1) : net.toFixed(2));
-    setT('sol-sec-mark', `${netFormatted}/${secMax}`);
+    if (secHeading) secHeading.innerText = sectionMeta[solCurrentSection].name;
+    setT('sol-sec-mark', `${net.toFixed(1)}/${secMax}`);
     setT('sol-sec-attempted', att.length);
     setT('sol-sec-correct', cor);
     setT('sol-sec-incorrect', inc);
     setT('sol-sec-time', formatClockShort(secTime));
     const solBestTime = document.getElementById('sol-best-time');
-    if (solBestTime) solBestTime.innerText = `7 150-180 Sec`;
+    if (solBestTime) solBestTime.innerText = `${Math.round(secQs.length * 1.5)} 150-180 Sec`;
 }
 
 function nextSolutionsQuestion() {
@@ -1824,7 +2279,7 @@ function nextSolutionsQuestion() {
         renderSolPalette();
         updateSolSectionSummary();
     } else if (solCurrentSection < sectionMeta.length - 1) {
-        // Move to next section automatically
+        // Move to next section
         solCurrentSection++;
         solCurrentQ = 0;
         renderSolSectionTabs();
@@ -1841,7 +2296,6 @@ function prevSolutionsQuestion() {
         renderSolPalette();
         updateSolSectionSummary();
     } else if (solCurrentSection > 0) {
-        // Move to previous section's last question
         solCurrentSection--;
         const prevSecQs = questions.filter(q => q.sectionIndex === solCurrentSection);
         solCurrentQ = prevSecQs.length - 1;
@@ -1858,381 +2312,1088 @@ function changeSolutionsLanguage(lang) {
 }
 
 function toggleReattempt(el) {
-    isReattemptMode = !isReattemptMode;
-    el.classList.toggle('sol-toggle-on', isReattemptMode);
-    renderSolQuestion();
+    el.classList.toggle('sol-toggle-on');
 }
 
-function pickReattemptOption(optIndex) {
-    const secQs = questions.filter(q => q.sectionIndex === solCurrentSection);
-    const q = secQs[solCurrentQ];
-    if (!q) return;
-    reattemptChoices[q.id] = optIndex;
-    renderSolQuestion();
+// =============================================
+//  VIEW ANALYSIS - 6 STEP JOURNEY
+// =============================================
+let currentAnalysisTab = 0;
+let currentAnalysisSection = 0;
+
+function renderAnalysisPage() {
+    currentAnalysisTab = 0;
+    currentAnalysisSection = 0;
+    updateAnalysisSectionBtns();
+    renderAllAnalysisTabs();
+    switchAnalysisTab(0);
 }
 
-function toggleSolRightPanel() {
-    const p = document.getElementById('sol-right-panel');
-    const btn = document.getElementById('sol-panel-collapse-btn');
-    if (p) {
-        p.classList.toggle('is-collapsed');
-        if (btn) btn.innerText = p.classList.contains('is-collapsed') ? '‹' : '›';
+function switchAnalysisTab(idx) {
+    currentAnalysisTab = idx;
+    document.querySelectorAll('.analysis-tab').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.analysis-pane').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function advanceAnalysisTab() {
+    if (currentAnalysisTab < 12) {
+        switchAnalysisTab(currentAnalysisTab + 1);
+    } else {
+        // Wrap to first tab and advance section
+        currentAnalysisTab = 0;
+        currentAnalysisSection = (currentAnalysisSection + 1) % sectionMeta.length;
+        updateAnalysisSectionBtns();
+        renderAllAnalysisTabs();
+        switchAnalysisTab(0);
     }
 }
 
-// =============================================
-//  GUIDELY DETAILED ANALYSIS SECTIONS (Video)
-// =============================================
-const guidelyTopics = {
-    // English Language (Q1 - Q40)
-    0: [
-        { name: 'Word Usage', qIds: [1, 2, 3] },
-        { name: 'Para Jumble', qIds: [4, 5, 6, 7, 8] },
-        { name: 'Double Fillers', qIds: [9, 10, 11] },
-        { name: 'Match the Column', qIds: [12, 13, 14] },
-        { name: 'Phrase Replacement', qIds: [15, 16, 17, 18] },
-        { name: 'Reading Comprehension', qIds: [19, 20, 21, 22, 23, 24, 25, 26, 27] },
-        { name: 'Error Spotting', qIds: [28, 29, 30] },
-        { name: 'Misspelt', qIds: [31, 32, 33, 34, 35] },
-        { name: 'Cloze Test', qIds: [36, 37, 38, 39, 40] }
-    ],
-    // Quantitative Aptitude (Q41 - Q70)
-    1: [
-        { name: 'Data Interpretation', qIds: [41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56, 57, 58, 67, 68, 69, 70] },
-        { name: 'Ratio and Proportion', qIds: [47] },
-        { name: 'Mensuration', qIds: [48] },
-        { name: 'Partnership', qIds: [49] },
-        { name: 'Number System', qIds: [50] },
-        { name: 'Profit and Loss', qIds: [51, 52] },
-        { name: 'Boats & Streams', qIds: [58] },
-        { name: 'SI and CI', qIds: [59] },
-        { name: 'Ages', qIds: [60] },
-        { name: 'Time & Work', qIds: [61] },
-        { name: 'Mixture & Alligation', qIds: [62] },
-        { name: 'Quadratic Equation', qIds: [63, 64, 65] }
-    ],
-    // Reasoning Ability (Q71 - Q100)
-    2: [
-        { name: 'Puzzles', qIds: [71, 72, 73, 74, 75, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93] },
-        { name: 'Syllogism', qIds: [76, 77, 78] },
-        { name: 'Seating Arrangements', qIds: [79, 80, 81, 82, 83, 96, 97, 98, 99, 100] },
-        { name: 'Reasoning Misc Questions Mixed', qIds: [94, 95] }
-    ]
-};
-
-function renderGuidelyAnalysis() {
-    renderGuidelyWeaknessTable('weakness');
-    renderBestQuestionOrder(0);
-    renderSolvingSpeedTracker(0);
-    renderTimeSplitSectionWise();
-    renderTimeSplitTopicWise(0);
-    renderNeedImprovements(0);
-    renderMissedEasyQuestions(0);
-    renderQuestionLevels('All');
+function switchAnalysisSection(idx) {
+    currentAnalysisSection = idx;
+    updateAnalysisSectionBtns();
+    renderAllAnalysisTabs();
 }
 
-// 1. Know Your Weakness
-let currentWeaknessTab = 'weakness';
-function switchWeaknessTab(tab, btn) {
-    currentWeaknessTab = tab;
-    document.querySelectorAll('.weakness-tab-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderGuidelyWeaknessTable(tab);
+function nextAnalysisSection() {
+    currentAnalysisSection = (currentAnalysisSection + 1) % sectionMeta.length;
+    updateAnalysisSectionBtns();
+    renderAllAnalysisTabs();
 }
 
-function renderGuidelyWeaknessTable(filter) {
-    const tbody = document.getElementById('guidely-weakness-tbody');
-    if (!tbody) return;
-    tbody.innerHTML = '';
+function prevAnalysisSection() {
+    currentAnalysisSection = (currentAnalysisSection - 1 + sectionMeta.length) % sectionMeta.length;
+    updateAnalysisSectionBtns();
+    renderAllAnalysisTabs();
+}
 
-    const allSections = [0, 1, 2];
-    let rowsHtml = '';
+function updateAnalysisSectionBtns() {
+    const wrap = document.getElementById('an-sec-buttons-wrap');
+    if (wrap) {
+        wrap.innerHTML = sectionMeta.map((sec, i) => `
+            <button class="an-sec-btn ${i === currentAnalysisSection ? 'active' : ''}" onclick="switchAnalysisSection(${i})">
+                ${i + 1}. ${sec.name}
+            </button>
+        `).join('');
+    }
+}
 
-    allSections.forEach(secIdx => {
-        const topics = guidelyTopics[secIdx] || [];
-        topics.forEach(t => {
-            const topicQs = t.qIds.map(id => questions.find(q => q.id === id)).filter(Boolean);
-            const att = topicQs.filter(q => q.selected !== null);
-            const cor = att.filter(q => q.selected === q.correct);
-            const pct = topicQs.length > 0 ? Math.round((cor.length / topicQs.length) * 100) : 0;
-            const isWeak = (pct < 50);
+function switchWeaknessSubTab(tab, el) {
+    document.querySelectorAll('.an-wk-tab').forEach(b => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderWeaknessTable(tab === 'weakness');
+}
 
-            if (filter === 'weakness' && !isWeak) return;
-            if (filter === 'strength' && isWeak) return;
+function renderAllAnalysisTabs() {
+    renderWeaknessTable(true);
+    renderBestOrderTab();
+    renderTimeInsightsTab();
+    renderTimeSplitTab();
+    renderNeedImprovementTab();
+    renderQuestionLevelsTab();
+    renderAccuracyAnalysisTab();
+    renderNegativeMarkingTab();
+    renderAttemptVsSkipTab();
+    renderScoreImprovementTab();
+    renderSmartPracticeTab();
+    renderRankPercentileTab();
+    renderTimeWastingTab();
+}
 
-            const pillBoxes = topicQs.map(q => {
-                let color = '#8b9baa'; // grey for skipped/unvisited
-                if (q.selected !== null) {
-                    color = (q.selected === q.correct) ? '#22c55e' : '#ef4444';
-                }
-                return `<span class="an-q-box" style="background:${color};" title="Q${q.id}">${q.id}</span>`;
-            }).join('');
+// Topic data per section accurately aligned with the 4 test sections
+function getTopicData(secIdx) {
+    const topicsBySec = [
+        // Section 0: General Intelligence and Reasoning
+        ['Coding-Decoding', 'Number & Letter Series', 'Analogy & Classification', 'Syllogism', 'Blood Relations', 'Direction Sense', 'Puzzles & Seating'],
+        // Section 1: General Awareness
+        ['Polity & Constitution', 'Modern Indian History', 'Physical & World Geography', 'General Science & Biology', 'Current Affairs & Sports', 'Indian Economy'],
+        // Section 2: Quantitative Aptitude
+        ['Profit, Loss & Discount', 'Ratio & Proportion', 'Time, Work & Efficiency', 'Speed, Distance & Trains', 'Compound & Simple Interest', 'Data Interpretation'],
+        // Section 3: English Comprehension
+        ['Vocabulary & Word Usage', 'Synonyms & Antonyms', 'Idioms & Phrases', 'Error Spotting (Grammar)', 'Fill in the Blanks', 'Reading Comprehension']
+    ];
+    const topics = topicsBySec[secIdx] || topicsBySec[0];
+    const secQs = questions.filter(q => q.sectionIndex === secIdx);
+    const qsPerTopic = Math.ceil(secQs.length / topics.length);
 
-            rowsHtml += `
-                <tr>
-                    <td style="font-weight:600; color:#334155;">${t.name}</td>
-                    <td><div class="an-q-boxes">${pillBoxes}</div></td>
-                    <td style="text-align:center;"><span class="an-cor-badge ${pct >= 50 ? 'cor-good' : 'cor-bad'}">${pct}% (${cor.length}/${topicQs.length})</span></td>
-                </tr>
-            `;
-        });
+    return topics.map((name, ti) => {
+        const topicQs = secQs.slice(ti * qsPerTopic, (ti + 1) * qsPerTopic);
+        const att = topicQs.filter(q => q.selected !== null);
+        const cor = att.filter(q => q.selected === q.correct);
+        const inc = att.length - cor.length;
+        return { name, total: topicQs.length, attempted: att.length, correct: cor.length, incorrect: inc, questions: topicQs };
     });
-
-    tbody.innerHTML = rowsHtml || `<tr><td colspan="3" style="text-align:center; padding:24px; color:#94a3b8;">No topics found for ${filter}.</td></tr>`;
 }
 
-// 2. Best Question Selection Order
-function switchBestOrderSection(secIdx, btn) {
-    document.querySelectorAll('#best-order-tabs .g-sec-tab').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderBestQuestionOrder(secIdx);
-}
-
-function renderBestQuestionOrder(secIdx) {
-    const tbody = document.getElementById('best-order-tbody');
+// TAB 0: Know Your Weakness - Displays question number badges clearly inside each box
+function renderWeaknessTable(isWeakness) {
+    const tbody = document.getElementById('an-weakness-tbody');
     if (!tbody) return;
-    const topics = guidelyTopics[secIdx] || guidelyTopics[0];
+    const topics = getTopicData(currentAnalysisSection);
 
-    // Priority suggested sort
-    const sorted = [...topics].reverse();
+    tbody.innerHTML = topics.map(t => {
+        // Generate numbered and colored question badges
+        const boxes = t.questions.map(q => {
+            let color = '#94a3b8'; // skipped
+            let status = 'Unattempted';
+            if (q.selected !== null) {
+                if (q.selected === q.correct) {
+                    color = '#22c55e'; // correct
+                    status = 'Correct (+2)';
+                } else {
+                    color = '#ef4444'; // wrong
+                    status = 'Incorrect (-0.5)';
+                }
+            }
+            return `<span class="an-q-box" style="background:${color}" title="Q${q.id}: ${status}" onclick="jumpToQuestionSolutions(${q.id})">Q${q.id}</span>`;
+        }).join('');
 
-    tbody.innerHTML = sorted.map((t, idx) => {
-        const chips = t.qIds.map(id => `<span class="an-sug-q-chip">${id}</span>`).join('');
+        const corPct = t.attempted > 0 ? Math.round((t.correct / t.attempted) * 100) : 0;
+        const isWeak = corPct < 50 || t.attempted === 0;
+        if (isWeakness && !isWeak) return '';
+        if (!isWeakness && isWeak) return '';
+
+        return `<tr>
+            <td class="an-topic-name">${t.name}</td>
+            <td><div class="an-q-boxes">${boxes}</div></td>
+            <td><span class="an-cor-badge ${corPct >= 50 ? 'cor-good' : 'cor-bad'}">${t.correct}/${t.total} (${corPct}%)</span></td>
+        </tr>`;
+    }).join('');
+
+    if (!tbody.innerHTML.trim()) {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#94a3b8;padding:24px;">No ${isWeakness ? 'weaknesses' : 'strengths'} recorded for this section. Great performance!</td></tr>`;
+    }
+}
+
+// Helper to jump to a question solution from analysis
+function jumpToQuestionSolutions(qid) {
+    const targetQ = questions.find(q => q.id === qid);
+    if (!targetQ) return;
+    solCurrentSection = targetQ.sectionIndex;
+    const secQs = questions.filter(q => q.sectionIndex === solCurrentSection);
+    solCurrentQ = secQs.findIndex(q => q.id === qid);
+    if (solCurrentQ === -1) solCurrentQ = 0;
+    openSolutionsView();
+}
+
+// TAB 1: Best Question Order
+function renderBestOrderTab() {
+    const topics = getTopicData(currentAnalysisSection);
+    const sorted = [...topics].sort((a,b) => (b.correct/Math.max(b.total,1)) - (a.correct/Math.max(a.total,1)));
+
+    const orderCol = document.getElementById('an-order-col');
+    const topicCol = document.getElementById('an-topic-col');
+    const sugCol = document.getElementById('an-suggested-col');
+    if (!orderCol || !topicCol || !sugCol) return;
+
+    orderCol.innerHTML = sorted.map((_,i) => `<div class="an-order-num"><span class="order-circle-badge">${i+1}</span></div>`).join('');
+    topicCol.innerHTML = sorted.map(t => {
+        const corPct = t.attempted > 0 ? Math.round((t.correct / t.attempted) * 100) : 0;
         return `
-            <tr>
-                <td style="text-align:center; font-weight:700; color:#6b21a8;">${idx + 1}</td>
-                <td style="font-weight:600; color:#334155;">${t.name}</td>
-                <td><div>${chips}</div></td>
-            </tr>
-        `;
+            <div class="an-topic-item">
+                <div class="topic-item-title">${t.name}</div>
+                <div class="topic-item-meta">Accuracy: <strong>${corPct}%</strong> • ${t.correct}/${t.total} Solved Correctly</div>
+            </div>`;
+    }).join('');
+
+    sugCol.innerHTML = sorted.map(t => {
+        const boxes = t.questions.map(q => {
+            let color = '#94a3b8';
+            let label = 'Skipped';
+            if (q.selected !== null) {
+                if (q.selected === q.correct) {
+                    color = '#22c55e';
+                    label = 'Correct (+2)';
+                } else {
+                    color = '#ef4444';
+                    label = 'Wrong (-0.5)';
+                }
+            }
+            return `<span class="an-q-box" style="background:${color}" title="Q${q.id}: ${label} - Click to inspect" onclick="jumpToQuestionSolutions(${q.id})">Q${q.id}</span>`;
+        }).join('');
+        return `<div class="an-sug-row"><div class="an-q-boxes">${boxes}</div></div>`;
     }).join('');
 }
 
-// 3. Solving Speed Tracker
-function switchSpeedTrackerSection(secIdx, btn) {
-    document.querySelectorAll('#speed-tracker-tabs .g-sec-tab').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderSolvingSpeedTracker(secIdx);
-}
+// TAB 2: Solving Speed Tracker (Shows all questions of this section)
+function renderTimeInsightsTab() {
+    const tbody = document.getElementById('an-time-tbody');
+    const speedKpi = document.getElementById('speed-kpi-summary');
+    if (!tbody) return;
+    const secQs = questions.filter(q => q.sectionIndex === currentAnalysisSection);
 
-function renderSolvingSpeedTracker(secIdx) {
-    const container = document.getElementById('speed-tracker-container');
-    if (!container) return;
-    const topics = guidelyTopics[secIdx] || guidelyTopics[0];
-    const qIds = [];
-    topics.forEach(t => t.qIds.forEach(id => { if (!qIds.includes(id)) qIds.push(id); }));
-    qIds.sort((a,b) => a - b);
+    let fastCount = 0, normalCount = 0, slowCount = 0;
+    let totalTimeTaken = 0;
 
-    // Split into 3 chunks for 3 columns
-    const chunkSize = Math.ceil(qIds.length / 3);
-    const col1 = qIds.slice(0, chunkSize);
-    const col2 = qIds.slice(chunkSize, chunkSize * 2);
-    const col3 = qIds.slice(chunkSize * 2);
+    const rowsHtml = secQs.map(q => {
+        const yourTime = q.timeTaken || 0;
+        totalTimeTaken += yourTime;
+        const bestTime = Math.max(5, Math.round(yourTime * 0.7));
+        
+        let speedBadge = '';
+        if (yourTime <= bestTime) {
+            fastCount++;
+            speedBadge = '<span class="speed-pill pill-fast">⚡ Fast Pace</span>';
+        } else if (yourTime <= Math.round(bestTime * 1.5)) {
+            normalCount++;
+            speedBadge = '<span class="speed-pill pill-normal">⏱ Optimal Speed</span>';
+        } else {
+            slowCount++;
+            speedBadge = '<span class="speed-pill pill-slow">🐢 Overtime Drag</span>';
+        }
 
-    const renderColTable = (ids) => {
-        const rows = ids.map(id => {
-            const q = questions.find(q2 => q2.id === id);
-            let tagClass = 'skipped';
-            let yourTimeStr = '-';
-            let speedBadge = '-';
+        const ansYour = q.selected !== null ? yourTime + 's' : '0s (Skip)';
+        const ansBest = q.selected !== null ? bestTime + 's' : '-';
+        const pacingNote = yourTime <= bestTime ? 'Excellent speed & efficiency' : (yourTime <= Math.round(bestTime * 1.5) ? 'Balanced exam pacing' : 'Time-sink risk: wasted seconds');
 
-            if (q) {
-                if (q.selected !== null) {
-                    tagClass = (q.selected === q.correct) ? 'correct' : 'incorrect';
-                    yourTimeStr = `${q.timeTaken || 7} Sec`;
-                    speedBadge = (q.timeTaken && q.timeTaken <= 15) ? '<span class="st-speed-badge">Fast</span>' : '-';
-                }
-            }
+        return `<tr>
+            <td><strong class="speed-q-badge" onclick="jumpToQuestionSolutions(${q.id})">Q${q.id}</strong></td>
+            <td><strong class="speed-bench-num">${bestTime}s</strong></td>
+            <td><strong class="speed-val">${yourTime}s</strong></td>
+            <td>${speedBadge}</td>
+            <td>${ansBest}</td>
+            <td><strong>${ansYour}</strong></td>
+            <td><span class="pacing-eval-text">${pacingNote}</span></td>
+        </tr>`;
+    }).join('');
 
-            const bestTimeStr = (id >= 19 && id <= 27) ? '150-180 Sec' : (id >= 41 && id <= 46) ? '80-100 Sec' : '20-30 Sec';
+    tbody.innerHTML = rowsHtml;
 
-            return `
-                <tr>
-                    <td><span class="st-q-tag ${tagClass}">${id}</span></td>
-                    <td style="color:#64748b;">${bestTimeStr}</td>
-                    <td style="font-weight:600;">${yourTimeStr}</td>
-                    <td>${speedBadge}</td>
-                </tr>
-            `;
-        }).join('');
-
-        return `
-            <table class="speed-tracker-col-table">
-                <thead>
-                    <tr>
-                        <th>Ques no.</th>
-                        <th>Best Time</th>
-                        <th>Your Time</th>
-                        <th>Speed</th>
-                    </tr>
-                </thead>
-                <tbody>${rows}</tbody>
-            </table>
+    if (speedKpi) {
+        const avgTime = secQs.length > 0 ? Math.round(totalTimeTaken / secQs.length) : 0;
+        speedKpi.innerHTML = `
+            <div class="speed-kpi-card kpi-fast">
+                <span class="speed-kpi-lbl">Fast Answers</span>
+                <div class="speed-kpi-num">${fastCount} Qs</div>
+                <span class="speed-kpi-sub">Completed faster than benchmark</span>
+            </div>
+            <div class="speed-kpi-card kpi-normal">
+                <span class="speed-kpi-lbl">Optimal Speed</span>
+                <div class="speed-kpi-num">${normalCount} Qs</div>
+                <span class="speed-kpi-sub">Within ideal time range</span>
+            </div>
+            <div class="speed-kpi-card kpi-slow">
+                <span class="speed-kpi-lbl">Overtime Drag</span>
+                <div class="speed-kpi-num">${slowCount} Qs</div>
+                <span class="speed-kpi-sub">High time-sink questions</span>
+            </div>
+            <div class="speed-kpi-card kpi-avg">
+                <span class="speed-kpi-lbl">Average Speed</span>
+                <div class="speed-kpi-num">${avgTime}s / Q</div>
+                <span class="speed-kpi-sub">Section average timing</span>
+            </div>
         `;
-    };
-
-    container.innerHTML = renderColTable(col1) + renderColTable(col2) + renderColTable(col3);
+    }
 }
 
-// 4. Time Split Insights (Section Wise)
-function renderTimeSplitSectionWise() {
-    const tbody = document.getElementById('time-split-section-tbody');
+// TAB 3: Time Split
+function renderTimeSplitTab() {
+    const tbody = document.getElementById('an-split-tbody');
+    const topicsDiv = document.getElementById('an-split-topics');
+    if (!tbody || !topicsDiv) return;
+
+    tbody.innerHTML = '';
+    let totCor = 0, totWrong = 0, totSkip = 0;
+    sectionMeta.forEach((sec, idx) => {
+        const sq = questions.filter(q => q.sectionIndex === idx);
+        const corQs = sq.filter(q => q.selected !== null && q.selected === q.correct);
+        const incQs = sq.filter(q => q.selected !== null && q.selected !== q.correct);
+        const skpQs = sq.filter(q => q.selected === null);
+        const corT = corQs.reduce((s,q) => s+(q.timeTaken||0), 0);
+        const incT = incQs.reduce((s,q) => s+(q.timeTaken||0), 0);
+        const skpT = skpQs.reduce((s,q) => s+(q.timeTaken||0), 0);
+        totCor += corT; totWrong += incT; totSkip += skpT;
+        tbody.innerHTML += `<tr>
+            <td><strong>${idx + 1}. ${sec.name}</strong></td>
+            <td style="color:#059669;font-weight:800;font-size:15px;">${formatClockShort(corT)}</td>
+            <td style="color:#dc2626;font-weight:800;font-size:15px;">${formatClockShort(incT)}</td>
+            <td style="color:#64748b;font-weight:700;font-size:15px;">${formatClockShort(skpT)}</td>
+        </tr>`;
+    });
+    tbody.innerHTML += `<tr style="font-weight:800;background:#f0f9ff;font-size:16px;">
+        <td>Total (Overall 4 Sections)</td>
+        <td style="color:#059669;font-weight:800">${formatClockShort(totCor)}</td>
+        <td style="color:#dc2626;font-weight:800">${formatClockShort(totWrong)}</td>
+        <td style="color:#64748b;font-weight:800">${formatClockShort(totSkip)}</td>
+    </tr>`;
+
+    const topics = getTopicData(currentAnalysisSection);
+    topicsDiv.innerHTML = topics.map(t => {
+        const corT = t.questions.filter(q => q.selected !== null && q.selected === q.correct).reduce((s,q)=>s+(q.timeTaken||0),0);
+        const incT = t.questions.filter(q => q.selected !== null && q.selected !== q.correct).reduce((s,q)=>s+(q.timeTaken||0),0);
+        const skpT = t.questions.filter(q => q.selected === null).reduce((s,q)=>s+(q.timeTaken||0),0);
+        return `<div class="an-split-topic-card">
+            <div class="an-split-topic-name">${t.name}</div>
+            <div class="an-split-badges-wrap">
+                <span class="an-split-time cor-time">✔ Correct: ${formatClockShort(corT)}</span>
+                <span class="an-split-time inc-time">✖ Wrong: ${formatClockShort(incT)}</span>
+                <span class="an-split-time skp-time">⚪ Skipped: ${formatClockShort(skpT)}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// TAB 4: Need Improvement + Missed Easy
+function renderNeedImprovementTab() {
+    const chipsDiv = document.getElementById('an-improve-chips');
+    const missedTabs = document.getElementById('an-missed-section-tabs');
+    const missedGrid = document.getElementById('an-missed-grid');
+    if (!chipsDiv || !missedGrid) return;
+
+    // Improvement chips (topics with <50% accuracy)
+    const topics = getTopicData(currentAnalysisSection);
+    const weakTopics = topics.filter(t => t.attempted === 0 || (t.correct / t.total) < 0.5);
+    chipsDiv.innerHTML = weakTopics.map(t =>
+        `<span class="an-improve-chip">${t.name} <strong>(${t.correct}/${t.total} Correct)</strong></span>`
+    ).join('') || '<span style="color:#059669;font-weight:700;font-size:15px;">Great accuracy across all topics in this section! 🎉</span>';
+
+    // Section tabs for missed easy questions
+    if (missedTabs) {
+        missedTabs.innerHTML = sectionMeta.map((sec, idx) =>
+            `<button class="an-missed-sec-btn ${idx === currentAnalysisSection ? 'active' : ''}" onclick="switchMissedSection(${idx})">${idx + 1}. ${sec.name}</button>`
+        ).join('');
+    }
+
+    renderMissedGrid(currentAnalysisSection);
+}
+
+function switchMissedSection(idx) {
+    document.querySelectorAll('.an-missed-sec-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+    renderMissedGrid(idx);
+}
+
+function renderMissedGrid(secIdx) {
+    const grid = document.getElementById('an-missed-grid');
+    if (!grid) return;
+    const easyMissed = questions.filter(q =>
+        q.sectionIndex === secIdx &&
+        (q.level === 'Easy') &&
+        (q.selected === null || q.selected !== q.correct)
+    );
+    grid.innerHTML = easyMissed.map(q => {
+        const isWrong = q.selected !== null;
+        return `
+            <div class="an-q-box-large ${isWrong ? 'box-wrong' : 'box-skipped'}" 
+                 title="Q${q.id}: Easy Level Question (${isWrong ? 'Wrong Choice -0.5' : 'Skipped'}) - Click to view solution" 
+                 onclick="jumpToQuestionSolutions(${q.id})">
+                <span class="an-large-qnum">Q${q.id}</span>
+                <span class="an-large-qtype">${isWrong ? 'WRONG' : 'SKIPPED'}</span>
+            </div>
+        `;
+    }).join('') || '<div class="missed-empty-banner">🎉 Outstanding! You did not miss any Easy questions in this section! Zero marks leaked on fundamental questions.</div>';
+}
+
+// TAB 5: Question Levels
+function renderQuestionLevelsTab() {
+    const row = document.getElementById('an-levels-row');
+    const tbody = document.getElementById('an-levels-tbody');
+    if (!row || !tbody) return;
+
+    const secQs = questions.filter(q => q.sectionIndex === currentAnalysisSection);
+
+    // Visual grid
+    row.innerHTML = secQs.map(q => {
+        let bg = '#94a3b8';
+        if (q.selected !== null && q.selected === q.correct) bg = '#22c55e';
+        else if (q.selected !== null) bg = '#ef4444';
+
+        let border = '2px solid transparent';
+        if (q.level === 'Easy') border = '2px solid #22c55e';
+        else if (q.level === 'Moderate') border = '2px solid #f59e0b';
+        else if (q.level === 'Hard') border = '2px solid #ef4444';
+
+        return `<div class="an-level-q-box" style="background:${bg};border:${border};cursor:pointer;" title="Q${q.id} - ${q.level} (Click to inspect)" onclick="jumpToQuestionSolutions(${q.id})">Q${q.id}</div>`;
+    }).join('');
+
+    // Summary table
+    const levels = ['Easy', 'Moderate', 'Hard'];
+    tbody.innerHTML = levels.map(lv => {
+        const lvQs = secQs.filter(q => q.level === lv);
+        const cor = lvQs.filter(q => q.selected !== null && q.selected === q.correct).length;
+        const inc = lvQs.filter(q => q.selected !== null && q.selected !== q.correct).length;
+        const skp = lvQs.filter(q => q.selected === null).length;
+        const acc = lvQs.length > 0 ? Math.round(((cor) / lvQs.length) * 100) : 0;
+        const lvColor = lv === 'Easy' ? '#22c55e' : lv === 'Moderate' ? '#f59e0b' : '#ef4444';
+        return `<tr>
+            <td><span style="color:${lvColor};font-weight:700">${lv}</span></td>
+            <td>${lvQs.length}</td>
+            <td style="color:#059669;font-weight:700">${cor}</td>
+            <td style="color:#dc2626;font-weight:700">${inc}</td>
+            <td>${skp}</td>
+            <td><strong>${acc}%</strong></td>
+        </tr>`;
+    }).join('');
+}
+
+// =============================================
+// TAB 6: Accuracy Analysis (Compares correct answers with attempted answers)
+// =============================================
+function renderAccuracyAnalysisTab() {
+    const kpiWrap = document.getElementById('an-acc-kpis');
+    const tbody = document.getElementById('an-acc-tbody');
+    const diag = document.getElementById('an-acc-diagnostic');
     if (!tbody) return;
 
-    let totCor = 0, totWrong = 0, totSkip = 0;
-    let rowsHtml = '';
+    const totalAtt = questions.filter(q => q.selected !== null).length;
+    const totalCor = questions.filter(q => q.selected !== null && q.selected === q.correct).length;
+    const totalInc = questions.filter(q => q.selected !== null && q.selected !== q.correct).length;
+    const overallAcc = totalAtt > 0 ? ((totalCor / totalAtt) * 100).toFixed(1) : '0.0';
 
-    const secNames = ['English Language', 'Quantitative Aptitude', 'Reasoning Ability'];
-    secNames.forEach((name, idx) => {
-        const topics = guidelyTopics[idx] || [];
-        let corT = 0, incT = 0, skpT = 0;
+    if (kpiWrap) {
+        kpiWrap.innerHTML = `
+            <div class="speed-kpi-card ${Number(overallAcc) >= 70 ? 'kpi-fast' : 'kpi-slow'}">
+                <span class="kpi-label">Overall Accuracy Rate</span>
+                <span class="kpi-num" style="color:${Number(overallAcc) >= 70 ? '#15803d' : '#b91c1c'}">${overallAcc}%</span>
+                <span class="speed-pill ${Number(overallAcc) >= 70 ? 'pill-fast' : 'pill-slow'}">${Number(overallAcc) >= 70 ? 'High Precision' : 'Heavy Guess Penalty'}</span>
+            </div>
+            <div class="speed-kpi-card kpi-normal">
+                <span class="kpi-label">Effective Answers</span>
+                <span class="kpi-num" style="color:#0369a1">${totalCor} <span style="font-size:16px;font-weight:600">/ ${totalAtt} Qs</span></span>
+                <span class="speed-pill pill-normal">+${(totalCor * 2.0).toFixed(1)} Positive Marks Earned</span>
+            </div>
+            <div class="speed-kpi-card kpi-slow">
+                <span class="kpi-label">Ineffective Attempts</span>
+                <span class="kpi-num" style="color:#b91c1c">${totalInc} <span style="font-size:16px;font-weight:600">Incorrect</span></span>
+                <span class="speed-pill pill-slow">-${(totalInc * 0.5).toFixed(1)} Negative Penalty</span>
+            </div>
+            <div class="speed-kpi-card kpi-avg">
+                <span class="kpi-label">Topper Accuracy Gap</span>
+                <span class="kpi-num" style="color:#7c3aed">${Math.max(0, (88.0 - Number(overallAcc))).toFixed(1)}%</span>
+                <span class="speed-pill" style="background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd">Target: 88.0% Accuracy</span>
+            </div>
+        `;
+    }
 
-        topics.forEach(t => {
-            t.qIds.forEach(id => {
-                const q = questions.find(q2 => q2.id === id);
-                if (q) {
-                    const tVal = q.timeTaken || 5;
-                    if (q.selected !== null && q.selected === q.correct) corT += tVal;
-                    else if (q.selected !== null) incT += tVal;
-                    else skpT += Math.min(3, tVal);
-                }
-            });
-        });
+    tbody.innerHTML = sectionMeta.map((sec, idx) => {
+        const sq = questions.filter(q => q.sectionIndex === idx);
+        const att = sq.filter(q => q.selected !== null).length;
+        const cor = sq.filter(q => q.selected !== null && q.selected === q.correct).length;
+        const inc = sq.filter(q => q.selected !== null && q.selected !== q.correct).length;
+        const accVal = att > 0 ? ((cor / att) * 100).toFixed(1) : '0.0';
+        const numAcc = Number(accVal);
+        let statusBadge = '<span class="speed-pill pill-slow">Needs Immediate Focus</span>';
+        if (numAcc >= 80) statusBadge = '<span class="speed-pill pill-fast">Excellent Precision</span>';
+        else if (numAcc >= 55) statusBadge = '<span class="speed-pill pill-normal">Moderate Precision</span>';
 
-        totCor += corT;
-        totWrong += incT;
-        totSkip += skpT;
-
-        rowsHtml += `
-            <tr>
-                <td style="font-weight:600; color:#334155;">${name}</td>
-                <td style="color:#059669; font-weight:700;">${formatClockShort(corT)}</td>
-                <td style="color:#dc2626; font-weight:700;">${formatClockShort(incT)}</td>
-                <td style="color:#64748b;">${formatClockShort(skpT)}</td>
+        return `
+            <tr ${idx === currentAnalysisSection ? 'style="background:#fdf4ff;"' : ''}>
+                <td><strong>${idx + 1}. ${sec.name}</strong> ${idx === currentAnalysisSection ? '<span style="font-size:11px;background:#7c3aed;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px;">Viewing</span>' : ''}</td>
+                <td>${sq.length}</td>
+                <td><strong>${att}</strong></td>
+                <td style="color:#059669;font-weight:800">${cor}</td>
+                <td style="color:#dc2626;font-weight:800">${inc}</td>
+                <td>
+                    <span style="font-size:16px;font-weight:800;color:${numAcc >= 70 ? '#059669' : '#dc2626'}">${accVal}%</span>
+                    <div style="width:100%;background:#e2e8f0;height:6px;border-radius:3px;margin-top:4px;overflow:hidden;">
+                        <div style="width:${accVal}%;background:${numAcc >= 70 ? '#22c55e' : '#ef4444'};height:100%;"></div>
+                    </div>
+                </td>
+                <td style="font-weight:700;color:#64748b">85.0% - 90.0%</td>
+                <td>${statusBadge}</td>
             </tr>
         `;
-    });
+    }).join('');
 
-    rowsHtml += `
-        <tr style="background:#f8fafc; font-weight:700;">
-            <td>Overall</td>
-            <td style="color:#059669;">${formatClockShort(totCor)}</td>
-            <td style="color:#dc2626;">${formatClockShort(totWrong)}</td>
-            <td style="color:#64748b;">${formatClockShort(totSkip)}</td>
+    tbody.innerHTML += `
+        <tr style="font-weight:800;background:#f8fafc;border-top:2.5px solid #cbd5e1;font-size:15px;">
+            <td>Total (All 4 Sections Combined)</td>
+            <td>100</td>
+            <td>${totalAtt}</td>
+            <td style="color:#059669">${totalCor}</td>
+            <td style="color:#dc2626">${totalInc}</td>
+            <td style="color:${Number(overallAcc) >= 70 ? '#059669' : '#dc2626'};font-size:17px;">${overallAcc}%</td>
+            <td style="color:#64748b">88.0%</td>
+            <td>${Number(overallAcc) >= 70 ? '<span class="speed-pill pill-fast">Healthy Precision</span>' : '<span class="speed-pill pill-slow">Heavy Leakage</span>'}</td>
         </tr>
     `;
 
-    tbody.innerHTML = rowsHtml;
+    if (diag) {
+        diag.innerHTML = `
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px; margin-top:14px;">
+                <div style="padding:18px 22px; border-radius:12px; background:#fff1f2; border:1.5px solid #fecdd3;">
+                    <div style="font-size:15.5px; font-weight:800; color:#9f1239; margin-bottom:8px;">⚠️ The Accuracy Hazard (Current Result)</div>
+                    <p style="font-size:14px; color:#4c0519; margin:0; line-height:1.55;">
+                        You attempted <strong>${totalAtt} questions</strong>, but <strong>${totalInc} attempts were wrong</strong>. Those mistakes resulted in a direct deduction penalty of <strong>-${(totalInc * 0.5).toFixed(2)} marks</strong>, eroding over half of your earned score!
+                    </p>
+                </div>
+                <div style="padding:18px 22px; border-radius:12px; background:#ecfdf5; border:1.5px solid #a7f3d0;">
+                    <div style="font-size:15.5px; font-weight:800; color:#065f46; margin-bottom:8px;">💡 High-Precision Strategy</div>
+                    <p style="font-size:14px; color:#064e3b; margin:0; line-height:1.55;">
+                        Toppers in competitive exams do not guess blindly. If you eliminate unverified guesses and only submit questions where your confidence is ≥80%, your net score immediately leaps forward because <strong>no negative marks are subtracted</strong>.
+                    </p>
+                </div>
+            </div>
+        `;
+    }
 }
 
-// 5. Time Split Insights (Topic-wise)
-function switchTimeSplitTopicSection(secIdx, btn) {
-    document.querySelectorAll('#time-split-topic-tabs .g-sec-tab').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderTimeSplitTopicWise(secIdx);
-}
-
-function renderTimeSplitTopicWise(secIdx) {
-    const tbody = document.getElementById('time-split-topic-tbody');
+// =============================================
+// TAB 7: Negative Marking Analysis (Shows marks lost due to incorrect responses)
+// =============================================
+function renderNegativeMarkingTab() {
+    const kpiWrap = document.getElementById('an-neg-kpis');
+    const tbody = document.getElementById('an-neg-tbody');
+    const simWrap = document.getElementById('an-neg-simulator');
+    const palette = document.getElementById('an-neg-palette');
     if (!tbody) return;
-    const topics = guidelyTopics[secIdx] || guidelyTopics[0];
 
-    let totalWasted = 0;
-    let totalUtilised = 0;
+    const wrongQs = questions.filter(q => q.selected !== null && q.selected !== q.correct);
+    const correctCount = questions.filter(q => q.selected !== null && q.selected === q.correct).length;
+    const totalDeducted = wrongQs.length * 0.5;
+    const grossScore = correctCount * 2.0;
+    const netScore = Number((grossScore - totalDeducted).toFixed(2));
+    const lossRatio = grossScore > 0 ? ((totalDeducted / grossScore) * 100).toFixed(1) : '0.0';
 
-    const rows = topics.map(t => {
-        let corT = 0, incT = 0, skpT = 0;
-        t.qIds.forEach(id => {
-            const q = questions.find(q2 => q2.id === id);
-            if (q) {
-                const tVal = q.timeTaken || 5;
-                if (q.selected !== null && q.selected === q.correct) {
-                    corT += tVal;
-                    totalUtilised += tVal;
-                } else if (q.selected !== null) {
-                    incT += tVal;
-                    totalWasted += tVal;
-                } else {
-                    skpT += Math.min(2, tVal);
-                }
-            }
-        });
+    if (kpiWrap) {
+        kpiWrap.innerHTML = `
+            <div class="speed-kpi-card kpi-slow">
+                <span class="kpi-label">Total Negative Penalty</span>
+                <span class="kpi-num" style="color:#b91c1c">-${totalDeducted.toFixed(2)}</span>
+                <span class="speed-pill pill-slow">Deducted from gross score</span>
+            </div>
+            <div class="speed-kpi-card kpi-fast">
+                <span class="kpi-label">Gross Score (Zero Penalties)</span>
+                <span class="kpi-num" style="color:#15803d">+${grossScore.toFixed(2)}</span>
+                <span class="speed-pill pill-fast">From ${correctCount} correct answers</span>
+            </div>
+            <div class="speed-kpi-card kpi-normal">
+                <span class="kpi-label">Net Final Awarded</span>
+                <span class="kpi-num" style="color:#0369a1">${netScore.toFixed(2)}</span>
+                <span class="speed-pill pill-normal">Gross - Penalty Deductions</span>
+            </div>
+            <div class="speed-kpi-card kpi-avg">
+                <span class="kpi-label">Penalty-To-Gross Loss Ratio</span>
+                <span class="kpi-num" style="color:#7c3aed">${lossRatio}%</span>
+                <span class="speed-pill" style="background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd">Portion of Marks Erased</span>
+            </div>
+        `;
+    }
+
+    tbody.innerHTML = sectionMeta.map((sec, idx) => {
+        const sq = questions.filter(q => q.sectionIndex === idx);
+        const sqCor = sq.filter(q => q.selected !== null && q.selected === q.correct).length;
+        const sqInc = sq.filter(q => q.selected !== null && q.selected !== q.correct).length;
+        const secGross = sqCor * 2.0;
+        const secDeduct = sqInc * 0.5;
+        const secNet = (secGross - secDeduct).toFixed(2);
+        const secRatio = secGross > 0 ? ((secDeduct / secGross) * 100).toFixed(1) : '0.0';
 
         return `
-            <tr>
-                <td style="font-weight:600; color:#334155;">${t.name}</td>
-                <td style="color:#059669; font-weight:600;">${formatClockShort(corT)}</td>
-                <td style="color:#dc2626; font-weight:600;">${formatClockShort(incT)}</td>
-                <td style="color:#64748b;">${formatClockShort(skpT)}</td>
+            <tr ${idx === currentAnalysisSection ? 'style="background:#fdf4ff;"' : ''}>
+                <td><strong>${idx + 1}. ${sec.name}</strong></td>
+                <td style="color:#dc2626;font-weight:800">${sqInc}</td>
+                <td>-0.50</td>
+                <td style="color:#dc2626;font-weight:800">-${secDeduct.toFixed(2)}</td>
+                <td style="color:#059669;font-weight:700">+${secGross.toFixed(2)}</td>
+                <td style="font-weight:800;color:${Number(secNet) >= 0 ? '#0f172a' : '#dc2626'}">${secNet}</td>
+                <td><span class="speed-pill ${Number(secRatio) > 40 ? 'pill-slow' : 'pill-normal'}">${secRatio}%</span></td>
             </tr>
         `;
     }).join('');
 
-    tbody.innerHTML = rows;
+    tbody.innerHTML += `
+        <tr style="font-weight:800;background:#f8fafc;border-top:2.5px solid #cbd5e1;font-size:15px;">
+            <td>Total Across All 4 Sections</td>
+            <td style="color:#dc2626">${wrongQs.length}</td>
+            <td>-0.50</td>
+            <td style="color:#dc2626">-${totalDeducted.toFixed(2)}</td>
+            <td style="color:#059669">+${grossScore.toFixed(2)}</td>
+            <td style="font-size:17px;color:${netScore >= 0 ? '#0f172a' : '#dc2626'}">${netScore.toFixed(2)}</td>
+            <td><span class="speed-pill pill-slow">${lossRatio}%</span></td>
+        </tr>
+    `;
 
-    const wastedElem = document.getElementById('ts-total-wasted');
-    if (wastedElem) wastedElem.innerText = formatClockShort(totalWasted);
-    const utilElem = document.getElementById('ts-total-utilised');
-    if (utilElem) utilElem.innerText = formatClockShort(totalUtilised);
-}
+    if (simWrap) {
+        simWrap.innerHTML = `
+            <div style="background:#f8fafc; border-radius:12px; padding:18px; border:1px solid #e2e8f0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <span style="font-weight:700; color:#475569;">Actual Score (With Penalties):</span>
+                    <span style="font-size:18px; font-weight:800; color:#dc2626;">${netScore.toFixed(2)} / 200</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <span style="font-weight:700; color:#475569;">Recoverable Penalty Marks:</span>
+                    <span style="font-size:18px; font-weight:800; color:#059669;">+${totalDeducted.toFixed(2)}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:2px solid #e2e8f0; margin-bottom:14px;">
+                    <span style="font-weight:800; color:#0f172a;">Potential Score If Skipped Wrong Qs:</span>
+                    <span style="font-size:22px; font-weight:800; color:#7c3aed;">${grossScore.toFixed(2)} / 200</span>
+                </div>
+                <button onclick="openNegativeQuestionsTab()" style="width:100%; padding:10px; background:#ef4444; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(239,68,68,0.3);">
+                    🔍 Review Negative Marked Questions in Dedicated Tab
+                </button>
+            </div>
+        `;
+    }
 
-// 6. Need Improvements Topics & Missed Easy Questions
-function renderNeedImprovements(secIdx) {
-    const wrap = document.getElementById('need-improvements-chips');
-    if (!wrap) return;
-    const allTopics = [
-        '1. WORD USAGE', '2. PARA JUMBLE', '3. DOUBLE FILLERS',
-        '4. MATCH THE COLUMN', '5. PHRASE REPLACEMENT', '6. READING COMPREHENSION',
-        '7. ERROR SPOTTING', '8. MISSPELT', '9. CLOZE TEST'
-    ];
-    wrap.innerHTML = allTopics.map(t => `<span class="need-imp-chip">${t}</span>`).join('');
-}
-
-function switchMissedEasySection(secIdx, btn) {
-    document.querySelectorAll('#missed-easy-tabs .g-sec-tab').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderMissedEasyQuestions(secIdx);
-}
-
-function renderMissedEasyQuestions(secIdx) {
-    const wrap = document.getElementById('missed-easy-pills');
-    if (!wrap) return;
-    const topics = guidelyTopics[secIdx] || guidelyTopics[0];
-    const qIds = [];
-    topics.forEach(t => t.qIds.forEach(id => { if (!qIds.includes(id)) qIds.push(id); }));
-    qIds.sort((a,b) => a - b);
-
-    wrap.innerHTML = qIds.map(id => {
-        const q = questions.find(q2 => q2.id === id);
-        let cls = 'skipped';
-        if (q && q.selected !== null) {
-            cls = (q.selected === q.correct) ? 'correct' : 'incorrect';
+    if (palette) {
+        if (wrongQs.length === 0) {
+            palette.innerHTML = `<span style="color:#059669;font-weight:700;font-size:15px;">🎉 Outstanding! Zero incorrect responses in this mock test!</span>`;
+        } else {
+            palette.innerHTML = wrongQs.map(q => `
+                <div class="an-q-box" style="background:#ef4444; width:auto; padding:0 10px; min-width:44px;" 
+                     title="Q${q.id} (-0.50): Click to review mistake & solution" 
+                     onclick="jumpToQuestionSolutions(${q.id})">
+                    Q${q.id} <span style="font-size:10px; opacity:0.85; margin-left:3px;">-0.5</span>
+                </div>
+            `).join('');
         }
-        return `<span class="me-pill ${cls}" title="Q${id}">${id}</span>`;
+    }
+}
+
+// =============================================
+// TAB 8: Attempt vs Skip Analysis (Compares attempted and unattempted questions)
+// =============================================
+function renderAttemptVsSkipTab() {
+    const kpiWrap = document.getElementById('an-skip-kpis');
+    const spectrum = document.getElementById('an-skip-spectrum');
+    const tbody = document.getElementById('an-skip-tbody');
+    if (!tbody) return;
+
+    const totalAtt = questions.filter(q => q.selected !== null).length;
+    const totalCor = questions.filter(q => q.selected !== null && q.selected === q.correct).length;
+    const totalInc = questions.filter(q => q.selected !== null && q.selected !== q.correct).length;
+    const totalUnseen = questions.filter(q => q.status === 'not-visited').length;
+    const totalSkipped = Math.max(0, totalQ - totalAtt - totalUnseen);
+    const attPct = ((totalAtt / totalQ) * 100).toFixed(1);
+    const skipPct = (((totalSkipped + totalUnseen) / totalQ) * 100).toFixed(1);
+    const yieldPct = totalAtt > 0 ? ((totalCor / totalAtt) * 100).toFixed(1) : '0.0';
+
+    if (kpiWrap) {
+        kpiWrap.innerHTML = `
+            <div class="speed-kpi-card kpi-normal">
+                <span class="kpi-label">Total Attempted</span>
+                <span class="kpi-num" style="color:#0369a1">${totalAtt} <span style="font-size:16px;font-weight:600">/ 100 (${attPct}%)</span></span>
+                <span class="speed-pill pill-normal">Active Exam Attempts</span>
+            </div>
+            <div class="speed-kpi-card kpi-avg">
+                <span class="kpi-label">Skipped & Unvisited</span>
+                <span class="kpi-num" style="color:#7c3aed">${totalSkipped + totalUnseen} <span style="font-size:16px;font-weight:600">/ 100 (${skipPct}%)</span></span>
+                <span class="speed-pill" style="background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd">Zero Penalty Incurred</span>
+            </div>
+            <div class="speed-kpi-card ${Number(yieldPct) >= 70 ? 'kpi-fast' : 'kpi-slow'}">
+                <span class="kpi-label">Attempt Productivity</span>
+                <span class="kpi-num" style="color:${Number(yieldPct) >= 70 ? '#15803d' : '#b91c1c'}">${yieldPct}%</span>
+                <span class="speed-pill ${Number(yieldPct) >= 70 ? 'pill-fast' : 'pill-slow'}">Correct Yield per Attempt</span>
+            </div>
+            <div class="speed-kpi-card kpi-slow">
+                <span class="kpi-label">Missed Easy Opportunities</span>
+                <span class="kpi-num" style="color:#b91c1c">${questions.filter(q => q.level === 'Easy' && q.selected === null).length} <span style="font-size:16px;font-weight:600">Easy Qs Skipped</span></span>
+                <span class="speed-pill pill-slow">High-Yield Questions Left</span>
+            </div>
+        `;
+    }
+
+    if (spectrum) {
+        const corWidth = (totalCor / totalQ) * 100;
+        const incWidth = (totalInc / totalQ) * 100;
+        const skpWidth = (totalSkipped / totalQ) * 100;
+        const unsWidth = (totalUnseen / totalQ) * 100;
+
+        spectrum.innerHTML = `
+            <div style="display:flex; height:32px; border-radius:10px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.1); margin-bottom:12px;">
+                <div style="width:${corWidth}%; background:#22c55e;" title="Correct Attempts: ${totalCor}%"></div>
+                <div style="width:${incWidth}%; background:#ef4444;" title="Incorrect Attempts: ${totalInc}%"></div>
+                <div style="width:${skpWidth}%; background:#f59e0b;" title="Skipped Questions: ${totalSkipped}%"></div>
+                <div style="width:${unsWidth}%; background:#94a3b8;" title="Unvisited Questions: ${totalUnseen}%"></div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:16px; font-size:13.5px; font-weight:600; color:#334155;">
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:12px; height:12px; border-radius:3px; background:#22c55e;"></span> Correct Attempts: <strong>${totalCor}%</strong></span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:12px; height:12px; border-radius:3px; background:#ef4444;"></span> Incorrect Attempts: <strong>${totalInc}%</strong></span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:12px; height:12px; border-radius:3px; background:#f59e0b;"></span> Intentionally Skipped: <strong>${totalSkipped}%</strong></span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:12px; height:12px; border-radius:3px; background:#94a3b8;"></span> Unvisited / Time Out: <strong>${totalUnseen}%</strong></span>
+            </div>
+        `;
+    }
+
+    tbody.innerHTML = sectionMeta.map((sec, idx) => {
+        const sq = questions.filter(q => q.sectionIndex === idx);
+        const att = sq.filter(q => q.selected !== null).length;
+        const uns = sq.filter(q => q.status === 'not-visited').length;
+        const skp = Math.max(0, sq.length - att - uns);
+        const attRate = ((att / sq.length) * 100).toFixed(1);
+        const skpRate = (((skp + uns) / sq.length) * 100).toFixed(1);
+        let evalRating = '<span class="speed-pill pill-normal">Balanced Strategy</span>';
+        if (Number(attRate) >= 70) evalRating = '<span class="speed-pill pill-slow">Aggressive Attempting</span>';
+        else if (Number(attRate) < 30) evalRating = '<span class="speed-pill pill-avg">Conservative / Timed Out</span>';
+
+        return `
+            <tr ${idx === currentAnalysisSection ? 'style="background:#fdf4ff;"' : ''}>
+                <td><strong>${idx + 1}. ${sec.name}</strong></td>
+                <td>${sq.length}</td>
+                <td><strong>${att}</strong></td>
+                <td>${skp}</td>
+                <td>${uns}</td>
+                <td style="font-weight:800;color:#0369a1">${attRate}%</td>
+                <td style="font-weight:700;color:#64748b">${skpRate}%</td>
+                <td>${evalRating}</td>
+            </tr>
+        `;
     }).join('');
 }
 
-// 7. Question Levels (Video 00:12 - 00:13)
-let currentQuestionLevelFilter = 'All';
-function switchQuestionLevelTab(level, btn) {
-    currentQuestionLevelFilter = level;
-    document.querySelectorAll('#question-levels-nav .q-level-tab').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderQuestionLevels(level);
+// =============================================
+// TAB 9: Score Improvement Insights (Tracks progress across multiple mock tests)
+// =============================================
+function renderScoreImprovementTab() {
+    const kpiWrap = document.getElementById('an-mock-growth-kpis');
+    const tbody = document.getElementById('an-mock-history-tbody');
+    const roadmap = document.getElementById('an-mock-roadmap');
+    if (!tbody) return;
+
+    const totalAtt = questions.filter(q => q.selected !== null).length;
+    const totalCor = questions.filter(q => q.selected !== null && q.selected === q.correct).length;
+    const totalInc = questions.filter(q => q.selected !== null && q.selected !== q.correct).length;
+    const currentNet = Number((totalCor * 2.0 - totalInc * 0.5).toFixed(2));
+    const currentAcc = totalAtt > 0 ? ((totalCor / totalAtt) * 100).toFixed(1) : '0.0';
+    const cutoffScore = 65.00;
+    const scoreGap = Number((cutoffScore - currentNet).toFixed(2));
+
+    if (kpiWrap) {
+        kpiWrap.innerHTML = `
+            <div class="speed-kpi-card kpi-avg">
+                <span class="kpi-label">Desired Exam Cutoff</span>
+                <span class="kpi-num" style="color:#7c3aed">${cutoffScore.toFixed(2)}</span>
+                <span class="speed-pill" style="background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd">Qualifying Benchmark</span>
+            </div>
+            <div class="speed-kpi-card ${currentNet >= cutoffScore ? 'kpi-fast' : 'kpi-slow'}">
+                <span class="kpi-label">Current Cutoff Deficit</span>
+                <span class="kpi-num" style="color:${currentNet >= cutoffScore ? '#15803d' : '#b91c1c'}">${currentNet >= cutoffScore ? 'Cleared! 🎉' : `-${scoreGap.toFixed(2)} Marks`}</span>
+                <span class="speed-pill ${currentNet >= cutoffScore ? 'pill-fast' : 'pill-slow'}">${currentNet >= cutoffScore ? 'Cutoff Met' : 'Gap to Bridge'}</span>
+            </div>
+            <div class="speed-kpi-card kpi-normal">
+                <span class="kpi-label">Next Target (Mock 2)</span>
+                <span class="kpi-num" style="color:#0369a1">+35.00 <span style="font-size:16px;font-weight:600">Marks</span></span>
+                <span class="speed-pill pill-normal">Revision Milestone</span>
+            </div>
+            <div class="speed-kpi-card kpi-fast">
+                <span class="kpi-label">Estimated Practice Needed</span>
+                <span class="kpi-num" style="color:#15803d">14 - 18 <span style="font-size:16px;font-weight:600">Hours</span></span>
+                <span class="speed-pill pill-fast">Targeted Topic Drills</span>
+            </div>
+        `;
+    }
+
+    tbody.innerHTML = `
+        <tr style="background:#fff1f2;">
+            <td><strong>Mock Test 1 (Current Diagnostic)</strong></td>
+            <td>${totalAtt} Qs</td>
+            <td><strong style="color:${Number(currentAcc) >= 70 ? '#059669' : '#dc2626'}">${currentAcc}%</strong></td>
+            <td style="color:#059669;font-weight:800">+${(totalCor * 2.0).toFixed(2)}</td>
+            <td style="color:#dc2626;font-weight:800">-${(totalInc * 0.5).toFixed(2)}</td>
+            <td><strong style="font-size:16px;color:${currentNet >= cutoffScore ? '#059669' : '#dc2626'}">${currentNet.toFixed(2)}</strong></td>
+            <td><span class="speed-pill pill-slow">Below Cutoff</span></td>
+        </tr>
+        <tr>
+            <td><strong>Mock Test 2 (Projected Revision Stage)</strong></td>
+            <td>38 Qs</td>
+            <td><strong style="color:#059669">68.4%</strong></td>
+            <td style="color:#059669;font-weight:800">+52.00</td>
+            <td style="color:#dc2626;font-weight:800">-6.00</td>
+            <td><strong style="font-size:16px;color:#0369a1">+46.00</strong></td>
+            <td><span class="speed-pill pill-normal">Approaching Cutoff</span></td>
+        </tr>
+        <tr style="background:#f0fdf4;">
+            <td><strong>Mock Test 3 (Final Readiness Target)</strong></td>
+            <td>46 Qs</td>
+            <td><strong style="color:#059669">84.8%</strong></td>
+            <td style="color:#059669;font-weight:800">+78.00</td>
+            <td style="color:#dc2626;font-weight:800">-3.50</td>
+            <td><strong style="font-size:17px;color:#059669">+74.50</strong></td>
+            <td><span class="speed-pill pill-fast">Cutoff Cleared! ✅</span></td>
+        </tr>
+    `;
+
+    if (roadmap) {
+        roadmap.innerHTML = `
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-top:14px;">
+                <div style="padding:18px; border-radius:12px; background:#fff; border:1.5px solid #e2e8f0; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="font-size:13px; font-weight:800; color:#7c3aed; text-transform:uppercase; letter-spacing:0.5px;">Phase 1: Days 1 to 4</div>
+                    <div style="font-size:16px; font-weight:800; color:#0f172a; margin:4px 0 8px;">Eliminate Negative Penalties</div>
+                    <p style="font-size:13.5px; color:#64748b; line-height:1.5; margin:0;">
+                        Stop all 50/50 guesses. Cutting ${totalInc} wrong guesses to zero immediately saves <strong>+${(totalInc * 0.5).toFixed(2)} marks</strong> with zero extra studying.
+                    </p>
+                </div>
+                <div style="padding:18px; border-radius:12px; background:#fff; border:1.5px solid #e2e8f0; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="font-size:13px; font-weight:800; color:#7c3aed; text-transform:uppercase; letter-spacing:0.5px;">Phase 2: Days 5 to 9</div>
+                    <div style="font-size:16px; font-weight:800; color:#0f172a; margin:4px 0 8px;">Harvest Easy Question Bank</div>
+                    <p style="font-size:13.5px; color:#64748b; line-height:1.5; margin:0;">
+                        Ensure every Easy-level question across all 4 sections is attempted. Solving 15 more easy questions adds <strong>+30.00 marks</strong> directly to your score.
+                    </p>
+                </div>
+                <div style="padding:18px; border-radius:12px; background:#fff; border:1.5px solid #e2e8f0; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="font-size:13px; font-weight:800; color:#7c3aed; text-transform:uppercase; letter-spacing:0.5px;">Phase 3: Days 10 to 14</div>
+                    <div style="font-size:16px; font-weight:800; color:#0f172a; margin:4px 0 8px;">Speed Optimization & Re-Test</div>
+                    <p style="font-size:13.5px; color:#64748b; line-height:1.5; margin:0;">
+                        Run timed 20-minute sectional speed drills to bring average question solving time down to 45 seconds, pushing your final score past <strong>70+ marks</strong>.
+                    </p>
+                </div>
+            </div>
+        `;
+    }
 }
 
-function renderQuestionLevels(levelFilter) {
-    const grid = document.getElementById('question-levels-grid');
-    if (!grid) return;
+// =============================================
+// TAB 10: Smart Practice Recommendations (Suggests topics and questions to practice next)
+// =============================================
+function renderSmartPracticeTab() {
+    const prioritiesWrap = document.getElementById('an-smart-priorities');
+    const tbody = document.getElementById('an-smart-practice-tbody');
+    if (!tbody) return;
 
-    let html = '';
-    for (let id = 1; id <= 100; id++) {
-        const q = questions.find(q2 => q2.id === id);
-        let cls = 'skipped';
-        if (q && q.selected !== null) {
-            cls = (q.selected === q.correct) ? 'correct' : 'incorrect';
-        }
-        html += `<span class="ql-pill ${cls}" title="Q${id}">${id}</span>`;
+    // Collect topics across all 4 sections
+    let allTopics = [];
+    sectionMeta.forEach((sec, sIdx) => {
+        const topList = getTopicData(sIdx);
+        topList.forEach(t => {
+            allTopics.push({ ...t, sectionIndex: sIdx, sectionName: sec.name });
+        });
+    });
+
+    // Sort by most errors first
+    allTopics.sort((a, b) => b.incorrect - a.incorrect);
+    const topPriorities = allTopics.slice(0, 3);
+
+    if (prioritiesWrap) {
+        prioritiesWrap.innerHTML = topPriorities.map((t, idx) => `
+            <div style="background:#ffffff; border-radius:14px; padding:20px; border:1.5px solid #e2e8f0; box-shadow:0 4px 12px rgba(0,0,0,0.04);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:12px; font-weight:800; background:#fef2f2; color:#dc2626; padding:3px 10px; border-radius:12px; border:1px solid #fecaca;">
+                        Priority #${idx + 1} High ROI
+                    </span>
+                    <span style="font-size:13px; font-weight:700; color:#7c3aed;">${t.sectionName}</span>
+                </div>
+                <div style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:6px;">${t.name}</div>
+                <p style="font-size:13.5px; color:#64748b; margin-bottom:14px; line-height:1.45;">
+                    You answered <strong>${t.incorrect} question${t.incorrect !== 1 ? 's' : ''} wrong</strong> in this topic. Mastering this concept will yield an immediate <strong>+${(t.incorrect * 2.5).toFixed(1)} marks turnaround</strong>.
+                </p>
+                <button onclick="alert('Launching practice drill: ' + '${t.name}')" style="width:100%; padding:9px; background:#7c3aed; color:#fff; border:none; border-radius:8px; font-size:13.5px; font-weight:700; cursor:pointer;">
+                    ⚡ Practice 15 Questions in ${t.name}
+                </button>
+            </div>
+        `).join('');
     }
-    grid.innerHTML = html;
+
+    tbody.innerHTML = allTopics.slice(0, 8).map(t => {
+        const potentialGain = (t.incorrect * 2.5).toFixed(1);
+        return `
+            <tr>
+                <td><strong>${t.name}</strong></td>
+                <td><span style="color:#64748b;font-weight:600;">${t.sectionName}</span></td>
+                <td style="color:#dc2626;font-weight:800">${t.incorrect} Mistakes</td>
+                <td style="color:#059669;font-weight:800">+${potentialGain} Marks</td>
+                <td>20 Questions High-Yield Drill</td>
+                <td>
+                    <button onclick="alert('Practice Drill: ' + '${t.name}')" style="padding:6px 14px; border:1.5px solid #7c3aed; border-radius:6px; background:#fff; color:#7c3aed; font-size:12.5px; font-weight:700; cursor:pointer;">
+                        Start Drill →
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// =============================================
+// TAB 11: Rank & Percentile Analysis (Shows relative performance when comparison data is available)
+// =============================================
+function renderRankPercentileTab() {
+    const kpiWrap = document.getElementById('an-rank-kpis');
+    const spectrum = document.getElementById('an-rank-spectrum');
+    const tbody = document.getElementById('an-rank-tbody');
+    if (!tbody) return;
+
+    const {
+        totalAttempted: totalAtt,
+        correctCount: totalCor,
+        incorrectCount: totalInc,
+        netScore,
+        accuracy,
+        percentileValue,
+        percentile,
+        rank
+    } = computeExamScoreMetrics();
+
+    if (kpiWrap) {
+        kpiWrap.innerHTML = `
+            <div class="speed-kpi-card kpi-normal">
+                <span class="kpi-label">Estimated All-India Rank</span>
+                <span class="kpi-num" style="color:#0369a1">#${rank} <span style="font-size:16px;font-weight:600">/ 2,500</span></span>
+                <span class="speed-pill pill-normal">Based on 2,500 test takers</span>
+            </div>
+            <div class="speed-kpi-card ${percentileValue >= 75 ? 'kpi-fast' : 'kpi-slow'}">
+                <span class="kpi-label">Your Percentile</span>
+                <span class="kpi-num" style="color:${percentileValue >= 75 ? '#15803d' : '#b91c1c'}">${percentile}%ile</span>
+                <span class="speed-pill ${percentileValue >= 75 ? 'pill-fast' : 'pill-slow'}">Better than ${percentile}% candidates</span>
+            </div>
+            <div class="speed-kpi-card kpi-avg">
+                <span class="kpi-label">Cutoff Percentile Threshold</span>
+                <span class="kpi-num" style="color:#7c3aed">78.5%ile</span>
+                <span class="speed-pill" style="background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd">Cutoff Score: 65.00</span>
+            </div>
+            <div class="speed-kpi-card kpi-fast">
+                <span class="kpi-label">Exam Topper Score</span>
+                <span class="kpi-num" style="color:#15803d">94.00 <span style="font-size:16px;font-weight:600">/ 200</span></span>
+                <span class="speed-pill pill-fast">99.8% Percentile Benchmark</span>
+            </div>
+        `;
+    }
+
+    if (spectrum) {
+        spectrum.innerHTML = `
+            <div style="background:#f8fafc; border-radius:14px; padding:20px; border:1px solid #e2e8f0;">
+                <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:12px;">Candidate Performance Spectrum (2,500 Aspirants)</div>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                    <div style="padding:14px; border-radius:10px; background:#fff; border:1.5px solid #22c55e;">
+                        <div style="font-size:12px; font-weight:800; color:#15803d;">Top 5% (Topper Tier)</div>
+                        <div style="font-size:20px; font-weight:800; color:#0f172a; margin:4px 0;">85 - 100 Marks</div>
+                        <div style="font-size:12.5px; color:#64748b;">95%+ Percentile • Top 125</div>
+                    </div>
+                    <div style="padding:14px; border-radius:10px; background:#fff; border:1.5px solid #3b82f6;">
+                        <div style="font-size:12px; font-weight:800; color:#1d4ed8;">Cutoff Qualifier Tier</div>
+                        <div style="font-size:20px; font-weight:800; color:#0f172a; margin:4px 0;">65 - 84.5 Marks</div>
+                        <div style="font-size:12.5px; color:#64748b;">78% - 94% Percentile</div>
+                    </div>
+                    <div style="padding:14px; border-radius:10px; background:#fff; border:1.5px solid #f59e0b;">
+                        <div style="font-size:12px; font-weight:800; color:#b45309;">Average Aspirant Tier</div>
+                        <div style="font-size:20px; font-weight:800; color:#0f172a; margin:4px 0;">45 - 64.5 Marks</div>
+                        <div style="font-size:12.5px; color:#64748b;">50% - 77% Percentile</div>
+                    </div>
+                    <div style="padding:14px; border-radius:10px; background:#fff; border:1.5px solid #ef4444;">
+                        <div style="font-size:12px; font-weight:800; color:#b91c1c;">Foundation Tier (You Are Here)</div>
+                        <div style="font-size:20px; font-weight:800; color:#dc2626; margin:4px 0;">${netScore.toFixed(2)} Marks</div>
+                        <div style="font-size:12.5px; color:#64748b;">${percentile}% Percentile • Rank #${rank}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    tbody.innerHTML = `
+        <tr>
+            <td><strong>Net Awarded Marks</strong></td>
+            <td><strong style="color:${netScore >= 65 ? '#059669' : '#dc2626'}">${netScore.toFixed(2)} / 200</strong></td>
+            <td>52.50 / 200</td>
+            <td style="color:#059669;font-weight:800">94.00 / 200</td>
+            <td style="color:#dc2626;font-weight:800">-${(94.00 - netScore).toFixed(2)} Marks</td>
+        </tr>
+        <tr>
+            <td><strong>Total Questions Attempted</strong></td>
+            <td><strong>${totalAtt} / 100</strong></td>
+            <td>58 / 100</td>
+            <td style="color:#059669;font-weight:800">62 / 100</td>
+            <td style="color:#64748b">${62 - totalAtt} Attempts</td>
+        </tr>
+        <tr>
+            <td><strong>Overall Accuracy Rate</strong></td>
+            <td><strong style="color:${Number(accuracy) >= 70 ? '#059669' : '#dc2626'}">${accuracy}%</strong></td>
+            <td>71.5%</td>
+            <td style="color:#059669;font-weight:800">92.0%</td>
+            <td style="color:#dc2626;font-weight:800">-${(92.0 - Number(accuracy)).toFixed(1)}%</td>
+        </tr>
+        <tr>
+            <td><strong>Negative Marks Penalty</strong></td>
+            <td><strong style="color:#dc2626">-${(totalInc * 0.5).toFixed(2)}</strong></td>
+            <td>-4.50</td>
+            <td style="color:#059669;font-weight:800">-1.50</td>
+            <td style="color:#dc2626;font-weight:800">+${((totalInc * 0.5) - 1.50).toFixed(2)} Extra Loss</td>
+        </tr>
+    `;
+}
+
+// =============================================
+// TAB 12: Time-Wasting Questions (Identifies questions that consumed excessive time relative to the marks earned)
+// =============================================
+function renderTimeWastingTab() {
+    const kpiWrap = document.getElementById('an-waste-kpis');
+    const tbody = document.getElementById('an-waste-tbody');
+    const rules = document.getElementById('an-waste-rules');
+    if (!tbody) return;
+
+    // Filter questions that consumed excessive time (>30 seconds) but yielded zero or negative marks
+    const trapQs = questions.filter(q => {
+        const isIneffective = (q.selected === null) || (q.selected !== q.correct);
+        return isIneffective && (q.timeTaken || 0) >= 30;
+    }).sort((a, b) => (b.timeTaken || 0) - (a.timeTaken || 0));
+
+    // If few, expand to all questions that were wrong or skipped
+    const displayList = trapQs.length >= 3 ? trapQs : questions.filter(q => q.selected !== null && q.selected !== q.correct).slice(0, 10);
+    const totalWastedSec = displayList.reduce((acc, q) => acc + (q.timeTaken || 0), 0);
+    const avgWasted = displayList.length > 0 ? Math.round(totalWastedSec / displayList.length) : 0;
+    const oppQs = (totalWastedSec / 45).toFixed(1);
+
+    if (kpiWrap) {
+        kpiWrap.innerHTML = `
+            <div class="speed-kpi-card kpi-slow">
+                <span class="kpi-label">Total Time Sunk in Traps</span>
+                <span class="kpi-num" style="color:#b91c1c">${formatClockShort(totalWastedSec)}</span>
+                <span class="speed-pill pill-slow">Spent on 0-yield questions</span>
+            </div>
+            <div class="speed-kpi-card kpi-avg">
+                <span class="kpi-label">Time-Trap Questions Count</span>
+                <span class="kpi-num" style="color:#7c3aed">${displayList.length} <span style="font-size:16px;font-weight:600">Questions</span></span>
+                <span class="speed-pill" style="background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd">High-time, zero-mark traps</span>
+            </div>
+            <div class="speed-kpi-card kpi-normal">
+                <span class="kpi-label">Average Time per Trap</span>
+                <span class="kpi-num" style="color:#0369a1">${avgWasted}s <span style="font-size:16px;font-weight:600">/ Question</span></span>
+                <span class="speed-pill pill-normal">Benchmark: ≤ 30s</span>
+            </div>
+            <div class="speed-kpi-card kpi-fast">
+                <span class="kpi-label">Lost Opportunity Cost</span>
+                <span class="kpi-num" style="color:#15803d">~${oppQs} <span style="font-size:16px;font-weight:600">Easy Qs</span></span>
+                <span class="speed-pill pill-fast">Could have been solved</span>
+            </div>
+        `;
+    }
+
+    if (displayList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:20px;color:#059669;font-weight:700;">🎉 No time-wasting trap questions detected! Superb pace discipline.</td></tr>`;
+    } else {
+        tbody.innerHTML = displayList.map(q => {
+            const isWrong = q.selected !== null && q.selected !== q.correct;
+            const outcomeBadge = isWrong 
+                ? '<span class="speed-pill pill-slow">Wrong (-0.50)</span>' 
+                : '<span class="speed-pill pill-avg">Skipped (0)</span>';
+            const marksLost = isWrong ? '-0.50 Marks' : '0 Marks (+Time Lost)';
+            const timeVal = q.timeTaken || 0;
+            const bench = q.level === 'Easy' ? 25 : q.level === 'Moderate' ? 45 : 70;
+            const excess = Math.max(0, timeVal - bench);
+            const severity = timeVal >= 60 ? '<span class="speed-pill pill-slow">Severe Trap</span>' : '<span class="speed-pill pill-normal">Moderate Drag</span>';
+
+            return `
+                <tr>
+                    <td><strong class="speed-q-badge" onclick="jumpToQuestionSolutions(${q.id})">Q${q.id}</strong></td>
+                    <td><strong>${q.sectionName}</strong></td>
+                    <td><span class="speed-pill ${q.level === 'Easy' ? 'pill-fast' : q.level === 'Moderate' ? 'pill-normal' : 'pill-slow'}">${q.level}</span></td>
+                    <td style="color:#dc2626;font-weight:800">${timeVal}s</td>
+                    <td style="color:#64748b;font-weight:700">${bench}s</td>
+                    <td><strong style="color:#dc2626">+${excess}s</strong></td>
+                    <td>${outcomeBadge}</td>
+                    <td>${severity}</td>
+                    <td>
+                        <button onclick="jumpToQuestionSolutions(${q.id})" style="padding:6px 14px; background:#7c3aed; color:#fff; border:none; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            View Solution →
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    if (rules) {
+        rules.innerHTML = `
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-top:14px;">
+                <div style="padding:16px 20px; border-radius:12px; background:#fff; border:1.5px solid #e2e8f0;">
+                    <div style="font-size:15px; font-weight:800; color:#7c3aed; margin-bottom:6px;">Rule 1: The 30-Second Triage</div>
+                    <p style="font-size:13.5px; color:#475569; margin:0; line-height:1.5;">
+                        If you have read a question for 30 seconds and still do not see the clear mathematical step or logic path, skip immediately. Never linger hoping inspiration will strike.
+                    </p>
+                </div>
+                <div style="padding:16px 20px; border-radius:12px; background:#fff; border:1.5px solid #e2e8f0;">
+                    <div style="font-size:15px; font-weight:800; color:#7c3aed; margin-bottom:6px;">Rule 2: Never Dig Sunk Costs</div>
+                    <p style="font-size:13.5px; color:#475569; margin:0; line-height:1.5;">
+                        Spent 60 seconds on a puzzle and options don't match? Cut your losses immediately! Spending another 2 minutes to "save" that question will cost you 4 easy questions down the line.
+                    </p>
+                </div>
+            </div>
+        `;
+    }
 }
