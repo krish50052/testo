@@ -4,7 +4,38 @@ document.onkeydown = function(e) {
     if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) return false;
 };
 
+function isInstructionScreenActive() {
+    return Boolean(document.querySelector('#screen-inst1.active, #screen-inst2.active'));
+}
+
+function showScrollWarningModal() {
+    const modal = document.getElementById('modal-scroll-warning');
+    if (!modal || modal.style.display === 'flex') return;
+    modal.style.display = 'flex';
+    modal.focus({ preventScroll: true });
+}
+
+function closeScrollWarningModal() {
+    closeModal('modal-scroll-warning');
+}
+
+window.addEventListener('wheel', event => {
+    if (!isInstructionScreenActive()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    showScrollWarningModal();
+}, { passive: false, capture: true });
+
+window.addEventListener('mousedown', event => {
+    if (!isInstructionScreenActive()) return;
+    if (event.button === 1) {
+        event.preventDefault();
+        showScrollWarningModal();
+    }
+}, { capture: true });
+
 function goToScreen(id) {
+    closeScrollWarningModal();
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
 }
@@ -49,6 +80,178 @@ function applyLanguageSelection(value) {
     if (!value) return;
     if (langSelect) langSelect.value = value;
     if (examLanguageSelect) examLanguageSelect.value = value;
+}
+
+const instTranslations = {
+    en: {
+        inst1SubHeader: "Instructions",
+        inst2SubHeader: "Other Important Instructions",
+        metaQuestions: "Total Questions",
+        metaMarks: "Maximum Marks",
+        metaDuration: "Duration",
+        metaDurationVal: "60 mins",
+        textSizeLbl: "Text Size:",
+        viewInLbl: "View in:",
+        inst1MainLead: "Please read the instructions carefully",
+        inst1GenHeading: "General Instructions:",
+        instLead: "Please read the following instructions very carefully:",
+        thSlNo: "SL No.",
+        thName: "Name of test",
+        thQuestions: "No of Questions",
+        thMarks: "Max. Marks",
+        thDuration: "Duration",
+        sec0Name: "General Intelligence and Reasoning",
+        sec1Name: "General Awareness",
+        sec2Name: "Quantitative Aptitude",
+        sec3Name: "English Comprehension",
+        totalLbl: "Total",
+        inst1Point1: "Total duration of examination is 60 minutes.",
+        inst1Point2: "The clock will be set at the server. The countdown timer in the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You will not be required to end or submit your examination.",
+        inst1Point3: "The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:",
+        sym1Desc: "You have not visited the question yet.",
+        sym2Desc: "You have not answered the question.",
+        sym3Desc: "You have answered the question.",
+        sym4Desc: "You have NOT answered the question, but have marked the question for review.",
+        sym5Desc: "The question(s) \"Answered and Marked for Review\" will be considered for evaluation.",
+        inst1ReviewNote: "The Marked for Review status for a question simply indicates that you would like to look at that question again. <span class=\"inst-red-italic\">If a question is answered and Marked for Review, your answer for that question will be considered in the evaluation.</span>",
+        inst1Point4: "You can click on the \">\" arrow which appears to the left of question palette to collapse the question palette thereby maximizing the question window. To view the question palette again, you can click on \"<\" which appears on the right side of question window.",
+        inst1Point5: "You can click on your \"Profile\" image on top right corner of your screen to change the language during the exam for entire question paper. On clicking of Profile image you will get a drop-down to change the question content to the desired language.",
+        inst1Point6: "You can click on <span class=\"inst-arrow-badge\" aria-hidden=\"true\">&#8595;</span> to navigate to the bottom and <span class=\"inst-arrow-badge\" aria-hidden=\"true\">&#8593;</span> to navigate to the top of the question area, without scrolling.",
+        inst1NavQHeading: "Navigating to a Question:",
+        inst1Point7: "To answer a question, do the following:",
+        inst1Point7a: "Click on the question number in the Question Palette at the right of your screen to go to that numbered question directly. By selecting answer to this question and thereafter going to the next question directly from question palette does NOT save your answer to the current question.",
+        inst1Point7b: "Click on <strong>Save &amp; Next</strong> to save your answer for the current question and then go to the next question.",
+        inst1Point7c: "Click on <strong>Mark for Review &amp; Next</strong> to save your answer for the current question, mark it for review, and then go to the next question.",
+        inst1AnsQHeading: "Answering a Question:",
+        inst1Point8: "Procedure for answering a multiple choice type question:",
+        inst1Point8a: "To select your answer, click on the button of one of the options",
+        inst1Point8b: "To deselect your chosen answer, click on the button of the chosen option again or click on the <strong>Clear Response</strong> button",
+        inst1Point8c: "To change your chosen answer, click on the button of another option",
+        inst1Point8d: "To save your answer, you MUST click on the <strong>Save &amp; Next</strong> button",
+        inst1Point8e: "To mark the question for review, click on the <strong>Mark for Review &amp; Next</strong> button.",
+        inst1Point9: "To change your answer to a question that has already been answered, first select that question for answering and then follow the procedure for answering the question.",
+        inst1NavSecHeading: "Navigating through sections:",
+        inst1Point10: "Sections in this question paper are displayed on the top bar of the screen. Questions in a section can be viewed by clicking on the section name. The section you are currently viewing is highlighted.",
+        inst1Point11: "After clicking the <strong>Save &amp; Next</strong> button on the last question for a section, you will automatically be taken to the first question of the next section.",
+        inst1Point12: "You can shuffle between sections and questions anytime during the examination as per your convenience only during the time stipulated.",
+        inst1Point13: "Candidate can view the corresponding section summary as part of the legend that appears in every section above the question palette.",
+        inst1ImgHeading: "Instruction for images:",
+        inst1Point14: "To zoom the image provided in the question roll the cursor over it.",
+        inst2Point1: "You have <strong>60 minutes</strong> to complete the test.",
+        inst2Point2: "The test contains a total of <strong>100 questions</strong> for <strong>200 Marks</strong>.",
+        inst2Point3: "There is only one correct answer to each question. Click on the most appropriate option to mark it as your answer.",
+        inst2Point4: "You will be awarded <strong>+2.00</strong> for each correct answer and <strong>-0.50</strong> will be deducted for each wrong answer.",
+        inst2Point5: "This is a Mock test. Question Paper displayed is for practice purpose only.",
+        chooseLangLbl: "Choose Your default Language:",
+        langNote: "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
+        declareText: "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of / not wearing any / not carrying any prohibited gadget like mobile phone, bluetooth devices, etc. / any prohibited material with me into the examination hall."
+    },
+    hi: {
+        inst1SubHeader: "निर्देश",
+        inst2SubHeader: "अन्य महत्वपूर्ण निर्देश",
+        metaQuestions: "कुल प्रश्न",
+        metaMarks: "अधिकतम अंक",
+        metaDuration: "अवधि",
+        metaDurationVal: "60 मिनट",
+        textSizeLbl: "टेक्स्ट आकार:",
+        viewInLbl: "भाषा:",
+        inst1MainLead: "कृपया निर्देशों को ध्यानपूर्वक पढ़ें",
+        inst1GenHeading: "सामान्य निर्देश:",
+        instLead: "कृपया निम्नलिखित निर्देशों को ध्यानपूर्वक पढ़ें:",
+        thSlNo: "क्र.सं.",
+        thName: "परीक्षा का नाम",
+        thQuestions: "प्रश्नों की संख्या",
+        thMarks: "अधिकतम अंक",
+        thDuration: "अवधि",
+        sec0Name: "सामान्य बुद्धिमत्ता और तर्कशक्ति",
+        sec1Name: "सामान्य जागरूकता",
+        sec2Name: "मात्रात्मक अभिक्षमता",
+        sec3Name: "अंग्रेजी बोधगम्यता",
+        totalLbl: "कुल",
+        inst1Point1: "परीक्षा की कुल अवधि 60 मिनट है।",
+        inst1Point2: "घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएँ कोने में उलटी गिनती टाइमर परीक्षा पूरी करने के लिए शेष समय दिखाएगा। जब टाइमर शून्य पर पहुँचेगा, परीक्षा स्वतः समाप्त हो जाएगी।",
+        inst1Point3: "स्क्रीन के दाईं ओर प्रदर्शित प्रश्न पैलेट निम्नलिखित प्रतीकों का उपयोग करके प्रत्येक प्रश्न की स्थिति दिखाएगा:",
+        sym1Desc: "आपने अभी तक इस प्रश्न को नहीं देखा है।",
+        sym2Desc: "आपने इस प्रश्न का उत्तर नहीं दिया है।",
+        sym3Desc: "आपने इस प्रश्न का उत्तर दे दिया है।",
+        sym4Desc: "आपने इस प्रश्न का उत्तर नहीं दिया है, लेकिन इसे समीक्षा के लिए चिह्नित किया है।",
+        sym5Desc: "\"उत्तर दिया गया और समीक्षा के लिए चिह्नित\" प्रश्न मूल्यांकन के लिए माने जाएँगे।",
+        inst1ReviewNote: "समीक्षा के लिए चिह्नित स्थिति केवल यह दर्शाती है कि आप उस प्रश्न को फिर से देखना चाहते हैं। <span class=\"inst-red-italic\">यदि किसी प्रश्न का उत्तर दिया गया है और समीक्षा के लिए चिह्नित किया गया है, तो आपका उत्तर मूल्यांकन में शामिल किया जाएगा।</span>",
+        inst1Point4: "प्रश्न विंडो को बड़ा करने के लिए आप प्रश्न पैलेट के बाईं ओर दिखाई देने वाले \">\" तीर पर क्लिक करके पैलेट को संक्षिप्त कर सकते हैं। इसे पुनः देखने के लिए \"<\" पर क्लिक करें।",
+        inst1Point5: "पूरी परीक्षा के लिए भाषा बदलने हेतु आप स्क्रीन के ऊपरी दाएँ कोने में अपनी \"प्रोफ़ाइल\" या भाषा मेनू पर क्लिक कर सकते हैं।",
+        inst1Point6: "बिना स्क्रॉल किए प्रश्न क्षेत्र के नीचे जाने के लिए <span class=\"inst-arrow-badge\" aria-hidden=\"true\">&#8595;</span> और ऊपर जाने के लिए <span class=\"inst-arrow-badge\" aria-hidden=\"true\">&#8593;</span> पर क्लिक करें।",
+        inst1NavQHeading: "प्रश्न पर जाना:",
+        inst1Point7: "किसी प्रश्न का उत्तर देने के लिए निम्नलिखित करें:",
+        inst1Point7a: "सीधे उस प्रश्न पर जाने के लिए स्क्रीन के दाईं ओर प्रश्न पैलेट में प्रश्न संख्या पर क्लिक करें। उत्तर चुनने के बाद पैलेट से सीधे अगले प्रश्न पर जाने से वर्तमान प्रश्न का उत्तर सहेजा नहीं जाता है।",
+        inst1Point7b: "वर्तमान प्रश्न का उत्तर सहेजने और अगले प्रश्न पर जाने के लिए <strong>Save &amp; Next</strong> पर क्लिक करें।",
+        inst1Point7c: "वर्तमान प्रश्न का उत्तर सहेजने, समीक्षा के लिए चिह्नित करने और अगले प्रश्न पर जाने के लिए <strong>Mark for Review &amp; Next</strong> पर क्लिक करें।",
+        inst1AnsQHeading: "प्रश्न का उत्तर देना:",
+        inst1Point8: "बहुविकल्पीय प्रश्न का उत्तर देने की प्रक्रिया:",
+        inst1Point8a: "अपना उत्तर चुनने के लिए किसी एक विकल्प के बटन पर क्लिक करें",
+        inst1Point8b: "चुने हुए उत्तर को हटाने के लिए उसी विकल्प पर फिर क्लिक करें या <strong>Clear Response</strong> बटन पर क्लिक करें",
+        inst1Point8c: "अपना चुना हुआ उत्तर बदलने के लिए दूसरे विकल्प के बटन पर क्लिक करें",
+        inst1Point8d: "अपना उत्तर सहेजने के लिए आपको <strong>Save &amp; Next</strong> बटन पर अवश्य क्लिक करना होगा",
+        inst1Point8e: "प्रश्न को समीक्षा के लिए चिह्नित करने हेतु <strong>Mark for Review &amp; Next</strong> बटन पर क्लिक करें।",
+        inst1Point9: "पहले से उत्तर दिए गए प्रश्न का उत्तर बदलने के लिए पहले उस प्रश्न को चुनें और फिर उत्तर देने की प्रक्रिया का पालन करें।",
+        inst1NavSecHeading: "खंडों के बीच जाना:",
+        inst1Point10: "इस प्रश्न पत्र के खंड स्क्रीन के शीर्ष बार पर प्रदर्शित होते हैं। खंड नाम पर क्लिक करके उस खंड के प्रश्न देखे जा सकते हैं। वर्तमान खंड हाइलाइट रहता है।",
+        inst1Point11: "किसी खंड के अंतिम प्रश्न पर <strong>Save &amp; Next</strong> पर क्लिक करने के बाद आप स्वतः अगले खंड के पहले प्रश्न पर पहुँच जाएँगे।",
+        inst1Point12: "आप निर्धारित समय के भीतर अपनी सुविधा के अनुसार किसी भी समय खंडों और प्रश्नों के बीच जा सकते हैं।",
+        inst1Point13: "अभ्यर्थी प्रश्न पैलेट के ऊपर प्रत्येक खंड में दिखाई देने वाले लेजेंड में संबंधित खंड सारांश देख सकते हैं।",
+        inst1ImgHeading: "चित्रों के लिए निर्देश:",
+        inst1Point14: "प्रश्न में दिए गए चित्र को ज़ूम करने के लिए कर्सर को उस पर ले जाएँ।",
+        inst2Point1: "परीक्षा पूरी करने के लिए आपके पास <strong>60 मिनट</strong> हैं।",
+        inst2Point2: "इस परीक्षा में <strong>200 अंकों</strong> के लिए कुल <strong>100 प्रश्न</strong> हैं।",
+        inst2Point3: "प्रत्येक प्रश्न का केवल एक ही सही उत्तर है। अपना उत्तर चिह्नित करने के लिए सबसे उपयुक्त विकल्प पर क्लिक करें।",
+        inst2Point4: "प्रत्येक सही उत्तर के लिए आपको <strong>+2.00</strong> अंक दिए जाएँगे और प्रत्येक गलत उत्तर के लिए <strong>-0.50</strong> अंक काटे जाएँगे।",
+        inst2Point5: "यह एक मॉक टेस्ट है। प्रदर्शित प्रश्न पत्र केवल अभ्यास के उद्देश्य से है।",
+        chooseLangLbl: "अपनी डिफ़ॉल्ट भाषा चुनें:",
+        langNote: "कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। बाद में किसी विशेष प्रश्न के लिए इस भाषा को बदला जा सकता है।",
+        declareText: "मैंने निर्देश पढ़ और समझ लिए हैं। मुझे आवंटित सभी कंप्यूटर हार्डवेयर सही कार्य स्थिति में हैं। मैं घोषणा करता/करती हूँ कि मेरे पास परीक्षा हॉल में मोबाइल फोन, ब्लूटूथ डिवाइस आदि जैसा कोई निषिद्ध उपकरण या सामग्री नहीं है।"
+    }
+};
+
+function setExamTextSize(size) {
+    const valid = ['sm', 'md', 'lg'].includes(size) ? size : 'md';
+    const sel = document.getElementById('exam-text-size');
+    if (sel) sel.value = valid;
+    document.querySelectorAll('#screen-exam .q-content').forEach(el => {
+        el.classList.remove('exam-size-sm', 'exam-size-md', 'exam-size-lg');
+        el.classList.add(`exam-size-${valid}`);
+    });
+}
+
+function setInstTextSize(size) {
+    const valid = ['sm', 'md', 'lg'].includes(size) ? size : 'md';
+    ['inst1-text-size', 'inst2-text-size'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (sel) sel.value = valid;
+    });
+    document.querySelectorAll('#screen-inst1 .inst-container, #screen-inst2 .inst-container').forEach(el => {
+        el.classList.remove('inst-size-sm', 'inst-size-md', 'inst-size-lg');
+        el.classList.add(`inst-size-${valid}`);
+    });
+    setExamTextSize(valid);
+}
+
+function setInstDisplayLanguage(lang) {
+    const target = lang === 'hi' ? 'hi' : 'en';
+    const dict = instTranslations[target];
+    if (!dict) return;
+
+    ['inst1-view-lang', 'inst2-view-lang'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (sel) sel.value = target;
+    });
+
+    document.querySelectorAll('#screen-inst1 [data-i18n], #screen-inst2 [data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) el.innerText = dict[key];
+    });
+    document.querySelectorAll('#screen-inst1 [data-i18n-html], #screen-inst2 [data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+    });
 }
 
 function checkReadyStatus() {
@@ -325,19 +528,162 @@ function buildQuestions() {
                 pctIncorrect: template.pctIncorrect || (15 + (i * 5) % 25) + ".78%",
                 pctSkipped: template.pctSkipped || (20 + (i * 9) % 30) + ".12%",
                 level: template.level || (i % 3 === 0 ? "Hard" : i % 2 === 0 ? "Moderate" : "Easy"),
-                timeTaken: template.timeTaken || (3 + (i * 4) % 18)
+                timeTaken: 0
             });
         }
     });
 }
 buildQuestions();
 
-document.getElementById('section-tabs').addEventListener('click', event => {
+let pendingSectionIndex = null;
+let pinnedInfoSectionIndex = null;
+
+function hideSectionInfoPopover() {
+    pinnedInfoSectionIndex = null;
+    const popover = document.getElementById('section-info-popover');
+    if (popover) {
+        popover.hidden = true;
+        delete popover.dataset.activeIndex;
+    }
+}
+
+function showSectionInfoPopover(anchorEl, sectionIndex, pin = false) {
+    const popover = document.getElementById('section-info-popover');
+    const tabsBar = document.querySelector('.exam-section-tabs-bar');
+    const sec = sectionMeta[sectionIndex];
+    const tabAnchor = anchorEl?.closest('a[data-section-index]') || anchorEl;
+    if (!popover || !tabsBar || !sec || !tabAnchor) return;
+
+    const s = getSectionStatusCounts(sectionIndex);
+    popover.innerHTML = `
+        <div class="section-info-pop-title">${sec.name}</div>
+        <div class="section-info-pop-list">
+            <div class="section-info-pop-row"><span class="mini-shape answered">${s.ans}</span><span>Answered</span></div>
+            <div class="section-info-pop-row"><span class="mini-shape not-answered">${s.notans}</span><span>Not Answered</span></div>
+            <div class="section-info-pop-row"><span class="mini-shape marked">${s.mark}</span><span>Marked For Review</span></div>
+            <div class="section-info-pop-row"><span class="mini-shape ans-marked">${s.ansmark}</span><span>Answered and Marked for Review</span></div>
+            <div class="section-info-pop-row"><span class="mini-shape not-visited">${s.notvis}</span><span>Not Visited</span></div>
+        </div>
+    `;
+    popover.hidden = false;
+    popover.dataset.activeIndex = String(sectionIndex);
+    if (pin) pinnedInfoSectionIndex = sectionIndex;
+
+    const barRect = tabsBar.getBoundingClientRect();
+    const tabRect = tabAnchor.getBoundingClientRect();
+    const rawLeft = tabRect.left - barRect.left;
+    const maxLeft = Math.max(8, barRect.width - popover.offsetWidth - 8);
+    popover.style.left = `${Math.max(8, Math.min(rawLeft, maxLeft))}px`;
+}
+
+const sectionTabsEl = document.getElementById('section-tabs');
+sectionTabsEl.addEventListener('click', event => {
+    const infoBtn = event.target.closest('.section-info-btn[data-info-section]');
+    if (infoBtn) {
+        event.preventDefault();
+        event.stopPropagation();
+        const idx = Number(infoBtn.dataset.infoSection);
+        if (pinnedInfoSectionIndex === idx) {
+            hideSectionInfoPopover();
+        } else {
+            showSectionInfoPopover(infoBtn, idx, true);
+        }
+        return;
+    }
     const tab = event.target.closest('a[data-section-index]');
     if (!tab) return;
     event.preventDefault();
-    navigateToSection(Number(tab.dataset.sectionIndex));
+    hideSectionInfoPopover();
+    const targetIndex = Number(tab.dataset.sectionIndex);
+    if (targetIndex !== currentSectionIndex) {
+        showChangeSectionModal(targetIndex);
+    }
 });
+
+sectionTabsEl.addEventListener('keydown', event => {
+    const infoBtn = event.target.closest('.section-info-btn[data-info-section]');
+    if (!infoBtn) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        event.stopPropagation();
+        const idx = Number(infoBtn.dataset.infoSection);
+        if (pinnedInfoSectionIndex === idx) {
+            hideSectionInfoPopover();
+        } else {
+            showSectionInfoPopover(infoBtn, idx, true);
+        }
+    }
+});
+
+sectionTabsEl.addEventListener('mouseover', event => {
+    if (pinnedInfoSectionIndex !== null) return;
+    const tab = event.target.closest('a[data-section-index]');
+    if (!tab) {
+        hideSectionInfoPopover();
+        return;
+    }
+    showSectionInfoPopover(tab, Number(tab.dataset.sectionIndex), false);
+});
+
+sectionTabsEl.addEventListener('mouseleave', () => {
+    if (pinnedInfoSectionIndex === null) {
+        hideSectionInfoPopover();
+    }
+});
+
+sectionTabsEl.addEventListener('scroll', () => {
+    if (pinnedInfoSectionIndex === null) hideSectionInfoPopover();
+});
+
+document.addEventListener('click', event => {
+    if (!event.target.closest('.exam-section-tabs-bar')) {
+        hideSectionInfoPopover();
+    }
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    hideSectionInfoPopover();
+    const chgModal = document.getElementById('modal-change-section');
+    if (chgModal && chgModal.style.display === 'flex') {
+        cancelChangeSection();
+    }
+    const sumModal = document.getElementById('modal-summary');
+    if (sumModal && sumModal.style.display === 'flex') {
+        closeModal('modal-summary');
+    }
+    const warnModal = document.getElementById('modal-scroll-warning');
+    if (warnModal && warnModal.style.display === 'flex') {
+        closeScrollWarningModal();
+    }
+});
+
+const scrollWarnModalEl = document.getElementById('modal-scroll-warning');
+if (scrollWarnModalEl) {
+    scrollWarnModalEl.addEventListener('click', event => {
+        if (event.target === scrollWarnModalEl) {
+            closeScrollWarningModal();
+        }
+    });
+}
+
+const changeSectionModalEl = document.getElementById('modal-change-section');
+if (changeSectionModalEl) {
+    changeSectionModalEl.addEventListener('click', event => {
+        if (event.target === changeSectionModalEl) {
+            cancelChangeSection();
+        }
+    });
+}
+
+const summaryModalEl = document.getElementById('modal-summary');
+if (summaryModalEl) {
+    summaryModalEl.addEventListener('click', event => {
+        if (event.target === summaryModalEl) {
+            closeModal('modal-summary');
+        }
+    });
+}
 
 function getLanguageValue() { return examLanguageSelect ? examLanguageSelect.value : 'en'; }
 
@@ -351,7 +697,7 @@ function updateSectionHeader() {
         const isActive = index === currentSectionIndex;
         const state = isActive ? 'active' : isCompleted ? 'completed' : '';
         const marker = isCompleted ? ' ✓' : '';
-        return `<a class="section-tab ${state}" href="#section-${index + 1}" data-section-index="${index}" ${isActive ? 'aria-current="step"' : ''}>${item.name}${marker}</a>`;
+        return `<a class="section-tab ${state}" href="#section-${index + 1}" data-section-index="${index}" ${isActive ? 'aria-current="step"' : ''}><span>${item.name}${marker}</span><span class="section-info-btn" role="button" tabindex="0" data-info-section="${index}" aria-label="Section summary for ${item.name}">i</span></a>`;
     }).join('');
 
     // Change submit button text if on last section
@@ -411,6 +757,24 @@ function navigateToSection(sectionIndex) {
     animateSectionChange();
 }
 
+function tickExamTimer() {
+    if (isPaused) return;
+    const examScreen = document.getElementById('screen-exam');
+    if (examScreen && !examScreen.classList.contains('active')) return;
+    totalTime--;
+    const activeQ = questions.filter(q => q.sectionIndex === currentSectionIndex)[currentQ];
+    if (activeQ) {
+        activeQ.timeTaken = (activeQ.timeTaken || 0) + 1;
+    }
+    if (totalTime <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        submitFinalSummary();
+        return;
+    }
+    formatTimerDisplay();
+}
+
 function togglePause() {
     isPaused = !isPaused;
     const screen = document.getElementById('screen-exam');
@@ -421,11 +785,7 @@ function togglePause() {
 
     if (isPaused && timerInterval) { clearInterval(timerInterval); timerInterval = null; }
     else if (!isPaused && timerInterval === null) {
-        timerInterval = setInterval(() => {
-            totalTime--;
-            if(totalTime <= 0) { clearInterval(timerInterval); submitFinalSummary(); return; }
-            formatTimerDisplay();
-        }, 1000);
+        timerInterval = setInterval(tickExamTimer, 1000);
     }
 }
 pauseBtn.addEventListener('click', togglePause);
@@ -444,12 +804,7 @@ function startExam() {
     sectionStartRemaining = totalTime;
     formatTimerDisplay();
     if (timerInterval) clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-        if (isPaused) return;
-        totalTime--;
-        if(totalTime <= 0) { clearInterval(timerInterval); submitFinalSummary(); return; }
-        formatTimerDisplay();
-    }, 1000);
+    timerInterval = setInterval(tickExamTimer, 1000);
 
     const firstQuestion = questions.filter(q => q.sectionIndex === currentSectionIndex)[0];
     if (firstQuestion && firstQuestion.status === 'not-visited') firstQuestion.status = 'not-answered';
@@ -554,6 +909,49 @@ function getSectionStatusCounts(secIdx) {
     };
 }
 
+function showChangeSectionModal(targetIndex) {
+    if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= sectionMeta.length || targetIndex === currentSectionIndex) return;
+    const modal = document.getElementById('modal-change-section');
+    if (!modal) {
+        navigateToSection(targetIndex);
+        return;
+    }
+
+    pendingSectionIndex = targetIndex;
+    const section = sectionMeta[currentSectionIndex];
+    const s = getSectionStatusCounts(currentSectionIndex);
+    const attempted = s.ans + s.ansmark;
+    const skipped = s.notans + s.mark;
+
+    const nameEl = document.getElementById('chg-sec-name');
+    const attemptedEl = document.getElementById('chg-sec-attempted');
+    const skippedEl = document.getElementById('chg-sec-skipped');
+    const notVisitedEl = document.getElementById('chg-sec-not-visited');
+    const totalEl = document.getElementById('chg-sec-total');
+
+    if (nameEl) nameEl.innerText = section.name;
+    if (attemptedEl) attemptedEl.innerText = attempted;
+    if (skippedEl) skippedEl.innerText = skipped;
+    if (notVisitedEl) notVisitedEl.innerText = s.notvis;
+    if (totalEl) totalEl.innerText = section.total;
+
+    modal.style.display = 'flex';
+}
+
+function cancelChangeSection() {
+    pendingSectionIndex = null;
+    closeModal('modal-change-section');
+}
+
+function confirmChangeSection() {
+    const targetIndex = pendingSectionIndex;
+    pendingSectionIndex = null;
+    closeModal('modal-change-section');
+    if (Number.isInteger(targetIndex)) {
+        navigateToSection(targetIndex);
+    }
+}
+
 function showModal() {
     const section = sectionMeta[currentSectionIndex];
     const s = getSectionStatusCounts(currentSectionIndex);
@@ -574,7 +972,7 @@ function showFinalSummaryModal() {
     const tbody = document.getElementById('final-summary-rows');
     tbody.innerHTML = '';
     if (!sectionResults[currentSectionIndex]) {
-        sectionTimes[currentSectionIndex] = (sectionTimes[currentSectionIndex] || 0) + Math.max(0, sectionStartRemaining - totalTime);
+        saveActiveSectionTime();
         sectionResults[currentSectionIndex] = calculateSectionResult(currentSectionIndex);
     }
     const overall = { ans: 0, ansmark: 0, notans: 0, mark: 0, notvis: 0, effective: 0 };
@@ -635,7 +1033,8 @@ function showFinalSummaryModal() {
 }
 
 function closeModal(modalId) {
-    document.getElementById(modalId).style.display = 'none';
+    const el = document.getElementById(modalId);
+    if (el) el.style.display = 'none';
 }
 
 function submitCurrentSection() {
@@ -682,6 +1081,8 @@ function calculateSectionResult(sectionIndex) {
 }
 
 function submitFinalSummary() {
+    cancelChangeSection();
+    hideSectionInfoPopover();
     closeModal('modal-summary');
     if (timerInterval) {
         clearInterval(timerInterval);
@@ -704,6 +1105,8 @@ function submitExam() {
         }
     });
 
+    cancelChangeSection();
+    hideSectionInfoPopover();
     closeModal('modal-final-summary');
     closeModal('modal-summary');
 
@@ -882,7 +1285,7 @@ function renderScorecard() {
             const neg = incorrect * 0.5;
             const net = Number((pos - neg).toFixed(2));
             const acc = attempted.length > 0 ? Math.round((correct / attempted.length) * 100) : 0;
-            const secTime = sectionTimes[idx] || (attempted.length * 6);
+            const secTime = sectionTimes[idx] || 0;
             const secMax = secQuestions.length * 2;
             const attPct = Math.round((attempted.length / secQuestions.length) * 100);
 
@@ -1271,7 +1674,7 @@ function openNegativeQuestionsTab() {
     const cardsHtml = incorrectQs.map((q, idx) => {
         const userChoice = q.selected !== null ? optLetters[q.selected] : '-';
         const correctChoice = optLetters[q.correct];
-        const timeSpent = q.timeTaken || 12;
+        const timeSpent = q.timeTaken || 0;
         const benchmarkTime = Math.max(8, Math.round(timeSpent * 0.7));
 
         const opts = (q.optionsEn || []).map((opt, i) => {
@@ -1848,6 +2251,8 @@ function restartExam() {
     isPaused = false;
 
     // Reset modals & buttons
+    cancelChangeSection();
+    hideSectionInfoPopover();
     const finalSubmitBtn = document.getElementById('btn-final-submit');
     if (finalSubmitBtn) {
         finalSubmitBtn.disabled = false;
@@ -1918,64 +2323,14 @@ function renderFinalScorecard() {
         negDesc.innerHTML = `You attempted <strong>${incorrectCount} questions</strong> incorrectly, resulting in a direct penalty deduction of <strong style="color:#dc2626">-${negativeDeduction.toFixed(2)} marks</strong> (-0.50 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong style="color:#059669">+${positiveMarks.toFixed(2)} / 200</strong>. Your overall accuracy is <strong>${accuracy}%</strong>.`;
     }
 
-    // Section-wise breakdown table
+    // Unified Sectional Summary & Marks Breakdown table
     const fscTbody = document.getElementById('fsc-section-tbody');
     const fscTfoot = document.getElementById('fsc-section-tfoot');
     if (fscTbody && fscTfoot) {
         fscTbody.innerHTML = '';
-        const totals = { total: 0, attempted: 0, correct: 0, incorrect: 0, skipped: 0, pos: 0, neg: 0, net: 0 };
-        sectionMeta.forEach((sec, idx) => {
-            const sq = questions.filter(q => q.sectionIndex === idx);
-            const att = sq.filter(q => q.selected !== null);
-            const cor = att.filter(q => q.selected === q.correct).length;
-            const inc = att.length - cor;
-            const skp = sq.length - att.length;
-            const pos = cor * 2.0;
-            const neg = inc * 0.5;
-            const net = Number((pos - neg).toFixed(2));
-            const acc = att.length > 0 ? ((cor / att.length) * 100).toFixed(1) : '0.0';
-            totals.total += sq.length; totals.attempted += att.length;
-            totals.correct += cor; totals.incorrect += inc;
-            totals.skipped += skp; totals.pos += pos;
-            totals.neg += neg; totals.net += net;
-            fscTbody.innerHTML += `
-                <tr>
-                    <td class="fsc-td-name">${idx + 1}. ${sec.name}</td>
-                    <td>${sq.length}</td>
-                    <td><strong>${att.length}</strong></td>
-                    <td class="td-cor">${cor}</td>
-                    <td class="td-inc">${inc}</td>
-                    <td>${skp}</td>
-                    <td class="td-cor">+${pos.toFixed(2)}</td>
-                    <td class="td-neg-ded">-${neg.toFixed(2)}</td>
-                    <td class="td-net-sc">${net.toFixed(2)}</td>
-                    <td><strong>${acc}%</strong></td>
-                </tr>`;
-        });
-        const ovAcc = totals.attempted > 0 ? ((totals.correct / totals.attempted) * 100).toFixed(1) : '0.0';
-        fscTfoot.innerHTML = `
-            <tr class="fsc-total-row">
-                <td class="fsc-td-name"><strong>Total (${sectionMeta.length} Sections)</strong></td>
-                <td>${totals.total}</td>
-                <td><strong>${totals.attempted}</strong></td>
-                <td class="td-cor">${totals.correct}</td>
-                <td class="td-inc">${totals.incorrect}</td>
-                <td>${totals.skipped}</td>
-                <td class="td-cor">+${totals.pos.toFixed(2)}</td>
-                <td class="td-neg-ded">-${totals.neg.toFixed(2)}</td>
-                <td class="td-net-sc">${totals.net.toFixed(2)}</td>
-                <td>${ovAcc}%</td>
-            </tr>`;
-    }
-
-    // Guidely-style sectional summary
-    const gTbody = document.getElementById('fsc-guidely-tbody');
-    const gTfoot = document.getElementById('fsc-guidely-tfoot');
-    if (gTbody && gTfoot) {
-        gTbody.innerHTML = '';
         const goodAttempts = ['(Good Attempts: 20-25 Qs)', '(Good Attempts: 20-24 Qs)', '(Good Attempts: 21-24 Qs)', '(Good Attempts: 28-32 Qs)'];
         const cutoffs = [12, 10, 6, 7];
-        let gTotAttempted = 0, gTotCorrect = 0, gTotIncorrect = 0, gTotSkipped = 0, gTotUnseen = 0, gTotNet = 0, gTotTime = 0;
+        const totals = { total: 0, attempted: 0, correct: 0, incorrect: 0, skipped: 0, unseen: 0, pos: 0, neg: 0, net: 0 };
 
         sectionMeta.forEach((sec, idx) => {
             const sq = questions.filter(q => q.sectionIndex === idx);
@@ -1984,60 +2339,77 @@ function renderFinalScorecard() {
             const inc = att.length - cor;
             const unseen = sq.filter(q => q.status === 'not-visited').length;
             const skp = Math.max(0, sq.length - att.length - unseen);
-            const pos = cor * 2.0; const neg = inc * 0.5;
+            const pos = cor * 2.0;
+            const neg = inc * 0.5;
             const net = Number((pos - neg).toFixed(2));
-            const acc = att.length > 0 ? Math.round((cor / att.length) * 100) : 0;
+            const acc = att.length > 0 ? ((cor / att.length) * 100).toFixed(1) : '0.0';
+            const accBarPct = att.length > 0 ? Math.round((cor / att.length) * 100) : 0;
+            const attBarPct = sq.length > 0 ? Math.round((att.length / sq.length) * 100) : 0;
             const secTime = sectionTimes[idx] || 0;
             const secMax = sq.length * 2;
-            gTotAttempted += att.length; gTotCorrect += cor;
-            gTotIncorrect += inc; gTotSkipped += skp;
-            gTotUnseen += unseen; gTotNet += net; gTotTime += secTime;
 
-            gTbody.innerHTML += `
+            totals.total += sq.length;
+            totals.attempted += att.length;
+            totals.correct += cor;
+            totals.incorrect += inc;
+            totals.skipped += skp;
+            totals.unseen += unseen;
+            totals.pos += pos;
+            totals.neg += neg;
+            totals.net += net;
+
+            fscTbody.innerHTML += `
                 <tr>
                     <td class="fsc-td-name">
                         <div>${idx + 1}. ${sec.name}</div>
                         <div class="fsc-good-att">${goodAttempts[idx]}</div>
                     </td>
                     <td>
-                        <div>${att.length}/${sq.length}</div>
-                        <div class="fsc-mini-bar" style="width:${Math.round(att.length/sq.length*100)}%"></div>
+                        <div><strong>${att.length}/${sq.length}</strong></div>
+                        <div class="fsc-mini-track"><div class="fsc-mini-bar" style="width:${attBarPct}%"></div></div>
                     </td>
                     <td class="td-cor">${cor}</td>
                     <td class="td-inc">${inc}</td>
                     <td>${skp}</td>
                     <td>${unseen}</td>
-                    <td>
-                        <div>${acc}%</div>
-                        <div class="fsc-mini-bar" style="width:${acc}%"></div>
-                    </td>
-                    <td>
+                    <td class="td-cor">+${pos.toFixed(2)}</td>
+                    <td class="td-neg-ded">-${neg.toFixed(2)}</td>
+                    <td class="td-net-sc">
                         <div>${net.toFixed(2)}/${secMax}</div>
                         <div class="fsc-cutoff-note">cutoff : ${cutoffs[idx]}</div>
+                    </td>
+                    <td>
+                        <div><strong>${acc}%</strong></div>
+                        <div class="fsc-mini-track"><div class="fsc-mini-bar" style="width:${accBarPct}%"></div></div>
                     </td>
                     <td>${formatClockShort(secTime)}</td>
                 </tr>`;
         });
+
         const elSec = Math.max(0, initialTime - totalTime);
-        const gOvAcc = gTotAttempted > 0 ? Math.round((gTotCorrect / gTotAttempted) * 100) : 0;
-        gTfoot.innerHTML = `
+        const ovAcc = totals.attempted > 0 ? ((totals.correct / totals.attempted) * 100).toFixed(1) : '0.0';
+        const ovAccBar = totals.attempted > 0 ? Math.round((totals.correct / totals.attempted) * 100) : 0;
+        const ovAttBar = totals.total > 0 ? Math.round((totals.attempted / totals.total) * 100) : 0;
+        fscTfoot.innerHTML = `
             <tr class="fsc-total-row">
-                <td class="fsc-td-name"><strong>Overall</strong></td>
+                <td class="fsc-td-name"><strong>Overall (${sectionMeta.length} Sections)</strong></td>
                 <td>
-                    <div>${gTotAttempted}/100</div>
-                    <div class="fsc-mini-bar" style="width:${gTotAttempted}%"></div>
+                    <div><strong>${totals.attempted}/${totals.total}</strong></div>
+                    <div class="fsc-mini-track"><div class="fsc-mini-bar" style="width:${ovAttBar}%"></div></div>
                 </td>
-                <td class="td-cor">${gTotCorrect}</td>
-                <td class="td-inc">${gTotIncorrect}</td>
-                <td>${gTotSkipped}</td>
-                <td>${gTotUnseen}</td>
-                <td>
-                    <div>${gOvAcc}%</div>
-                    <div class="fsc-mini-bar" style="width:${gOvAcc}%"></div>
-                </td>
-                <td>
-                    <div>${gTotNet.toFixed(2)}/200</div>
+                <td class="td-cor">${totals.correct}</td>
+                <td class="td-inc">${totals.incorrect}</td>
+                <td>${totals.skipped}</td>
+                <td>${totals.unseen}</td>
+                <td class="td-cor">+${totals.pos.toFixed(2)}</td>
+                <td class="td-neg-ded">-${totals.neg.toFixed(2)}</td>
+                <td class="td-net-sc">
+                    <div>${totals.net.toFixed(2)}/${totals.total * 2}</div>
                     <div class="fsc-cutoff-note">cutoff : 65</div>
+                </td>
+                <td>
+                    <div><strong>${ovAcc}%</strong></div>
+                    <div class="fsc-mini-track"><div class="fsc-mini-bar" style="width:${ovAccBar}%"></div></div>
                 </td>
                 <td>${formatClockShort(elSec)}</td>
             </tr>`;
@@ -2084,14 +2456,85 @@ function saveUserState() {
 let solCurrentQ = 0;
 let solCurrentSection = 0;
 let solLanguage = 'en';
+let solReattemptActive = false;
+let solReattemptSelections = {};
+let solBookmarks = new Set();
 
 function initSolutionsScreen() {
     solCurrentSection = 0;
     solCurrentQ = 0;
+    solReattemptActive = false;
+    solReattemptSelections = {};
+    const toggleBtn = document.getElementById('sol-reattempt-toggle');
+    if (toggleBtn) {
+        toggleBtn.classList.remove('sol-toggle-on');
+        toggleBtn.setAttribute('aria-checked', 'false');
+    }
+    const shell = document.getElementById('sol-shell');
+    if (shell) shell.classList.remove('palette-collapsed');
+    const collapseBtn = document.getElementById('sol-collapse-btn');
+    if (collapseBtn) {
+        collapseBtn.innerHTML = '&#8250;';
+        collapseBtn.setAttribute('aria-expanded', 'true');
+    }
     renderSolSectionTabs();
     renderSolQuestion();
     renderSolPalette();
     updateSolSectionSummary();
+}
+
+function hideSolSectionInfoPopover() {
+    const popover = document.getElementById('sol-section-info-popover');
+    if (popover) {
+        popover.hidden = true;
+        delete popover.dataset.activeIndex;
+    }
+}
+
+function showSolSectionInfoPopover(tabEl, sectionIndex) {
+    const popover = document.getElementById('sol-section-info-popover');
+    const tabsRow = document.querySelector('#screen-solutions .sol-tabs-row');
+    const sec = sectionMeta[sectionIndex];
+    if (!popover || !tabsRow || !sec || !tabEl) return;
+
+    const secQs = questions.filter(q => q.sectionIndex === sectionIndex);
+    const att = secQs.filter(q => q.selected !== null);
+    const cor = att.filter(q => q.selected === q.correct).length;
+    const inc = att.length - cor;
+    const skp = secQs.length - att.length;
+    const net = Number((cor * 2.0 - inc * 0.5).toFixed(2));
+
+    popover.innerHTML = `
+        <div class="section-info-pop-title">${sec.name}</div>
+        <div class="section-info-pop-list">
+            <div class="section-info-pop-row"><span class="mini-shape answered">${cor}</span><span>Correct (+2)</span></div>
+            <div class="section-info-pop-row"><span class="mini-shape not-answered">${inc}</span><span>Incorrect (-0.5)</span></div>
+            <div class="section-info-pop-row"><span class="mini-shape not-visited">${skp}</span><span>Skipped</span></div>
+            <div class="section-info-pop-row"><strong>Mark: ${net.toFixed(1)}/${secQs.length * 2}</strong></div>
+        </div>
+    `;
+    popover.hidden = false;
+    popover.dataset.activeIndex = String(sectionIndex);
+
+    const rowRect = tabsRow.getBoundingClientRect();
+    const tabRect = tabEl.getBoundingClientRect();
+    const rawLeft = tabRect.left - rowRect.left;
+    const maxLeft = Math.max(8, rowRect.width - popover.offsetWidth - 8);
+    popover.style.left = `${Math.max(8, Math.min(rawLeft, maxLeft))}px`;
+}
+
+const solTabsEl = document.getElementById('sol-section-tabs');
+if (solTabsEl) {
+    solTabsEl.addEventListener('mouseover', event => {
+        const tab = event.target.closest('.sol-sec-tab[data-sol-section]');
+        if (!tab) {
+            hideSolSectionInfoPopover();
+            return;
+        }
+        showSolSectionInfoPopover(tab, Number(tab.dataset.solSection));
+    });
+    solTabsEl.addEventListener('mouseleave', hideSolSectionInfoPopover);
+    solTabsEl.addEventListener('scroll', hideSolSectionInfoPopover);
 }
 
 function renderSolSectionTabs() {
@@ -2099,17 +2542,55 @@ function renderSolSectionTabs() {
     if (!nav) return;
     nav.innerHTML = sectionMeta.map((sec, idx) => {
         const active = idx === solCurrentSection ? 'active' : '';
-        return `<button class="sol-sec-tab ${active}" onclick="changeSolSection(${idx})">${sec.name} <span class="sol-info-icon">ⓘ</span></button>`;
+        return `<button type="button" class="sol-sec-tab ${active}" data-sol-section="${idx}" onclick="changeSolSection(${idx})"><span>${sec.name}</span><span class="sol-info-icon" aria-hidden="true">i</span></button>`;
     }).join('');
 }
 
 function changeSolSection(idx) {
+    hideSolSectionInfoPopover();
     solCurrentSection = idx;
     solCurrentQ = 0;
     renderSolSectionTabs();
     renderSolQuestion();
     renderSolPalette();
     updateSolSectionSummary();
+}
+
+function selectSolReattemptOption(qId, optIndex) {
+    if (!solReattemptActive) return;
+    solReattemptSelections[qId] = optIndex;
+    renderSolQuestion();
+}
+
+function toggleSolBookmark() {
+    const secQs = questions.filter(q => q.sectionIndex === solCurrentSection);
+    const q = secQs[solCurrentQ];
+    if (!q) return;
+    if (solBookmarks.has(q.id)) solBookmarks.delete(q.id);
+    else solBookmarks.add(q.id);
+    renderSolQuestion();
+}
+
+function reportSolQuestion() {
+    const btn = document.getElementById('sol-report-btn');
+    if (!btn) return;
+    btn.title = 'Reported for review';
+    btn.style.color = '#dc2626';
+    setTimeout(() => {
+        if (btn) {
+            btn.title = 'Report Question';
+            btn.style.color = '';
+        }
+    }, 1500);
+}
+
+function toggleSolPalette() {
+    const shell = document.getElementById('sol-shell');
+    const btn = document.getElementById('sol-collapse-btn');
+    if (!shell || !btn) return;
+    const collapsed = shell.classList.toggle('palette-collapsed');
+    btn.innerHTML = collapsed ? '&#8249;' : '&#8250;';
+    btn.setAttribute('aria-expanded', String(!collapsed));
 }
 
 function renderSolQuestion() {
@@ -2141,21 +2622,34 @@ function renderSolQuestion() {
     const solQTime = document.getElementById('sol-q-time');
     if (solQTime) solQTime.innerText = `${q.timeTaken || 0}s`;
 
+    const bookmarkBtn = document.getElementById('sol-bookmark-btn');
+    if (bookmarkBtn) {
+        const isBookmarked = solBookmarks.has(q.id);
+        bookmarkBtn.classList.toggle('bookmarked', isBookmarked);
+        bookmarkBtn.setAttribute('aria-pressed', String(isBookmarked));
+    }
+
     // Question text
     const solQText = document.getElementById('sol-q-text');
     if (solQText) solQText.innerHTML = qText;
 
-    // Options - use proper sol-opt-row classes matching existing CSS
+    const hasReattemptPick = solReattemptActive && Number.isInteger(solReattemptSelections[q.id]);
+    const activePick = solReattemptActive ? (hasReattemptPick ? solReattemptSelections[q.id] : null) : q.selected;
+    const revealSolution = !solReattemptActive || hasReattemptPick;
+
+    // Options - support both evaluation view and interactive Re-Attempt mode
     const solOpts = document.getElementById('sol-q-options');
     if (solOpts) {
         solOpts.innerHTML = opts.map((opt, i) => {
             const isCorrect = i === q.correct;
-            const isUserPick = i === q.selected;
+            const isUserPick = i === activePick;
             let radioClass = 'sol-radio-circle';
             let rowClass = 'sol-opt-row';
             let statusTag = '';
 
-            if (isCorrect && isUserPick) {
+            if (solReattemptActive && !hasReattemptPick) {
+                rowClass += ' reattempt-choice';
+            } else if (isCorrect && isUserPick) {
                 radioClass += ' correct';
                 rowClass += ' is-correct';
                 statusTag = '<span class="sol-opt-tag tag-user-correct">✔ Your Answer (Correct)</span>';
@@ -2169,8 +2663,9 @@ function renderSolQuestion() {
                 statusTag = '<span class="sol-opt-tag tag-wrong">✖ Your Answer (Wrong)</span>';
             }
 
+            const clickAttr = solReattemptActive && !hasReattemptPick ? ` onclick="selectSolReattemptOption(${q.id}, ${i})"` : '';
             return `
-                <div class="${rowClass}">
+                <div class="${rowClass}"${clickAttr}>
                     <div class="${radioClass}"></div>
                     <span>${optLetters[i]}. ${opt}</span>
                     ${statusTag}
@@ -2179,6 +2674,8 @@ function renderSolQuestion() {
     }
 
     // Solution / Explanation
+    const solBox = document.getElementById('sol-box');
+    if (solBox) solBox.hidden = !revealSolution;
     const solAns = document.getElementById('sol-ans-letter');
     if (solAns) solAns.innerText = optLetters[q.correct];
     const solExp = document.getElementById('sol-explanation');
@@ -2232,7 +2729,6 @@ function renderSolPalette() {
             renderSolQuestion();
             renderSolPalette();
             updateSolSectionSummary();
-            // Scroll active cell into view
             cell.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         };
 
@@ -2241,7 +2737,6 @@ function renderSolPalette() {
         grid.appendChild(cell);
     });
 
-    // Scroll current into view
     const currentCells = grid.querySelectorAll('.current-pal-q');
     if (currentCells.length > 0) {
         currentCells[0].parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2267,8 +2762,6 @@ function updateSolSectionSummary() {
     setT('sol-sec-correct', cor);
     setT('sol-sec-incorrect', inc);
     setT('sol-sec-time', formatClockShort(secTime));
-    const solBestTime = document.getElementById('sol-best-time');
-    if (solBestTime) solBestTime.innerText = `${Math.round(secQs.length * 1.5)} 150-180 Sec`;
 }
 
 function nextSolutionsQuestion() {
@@ -2279,7 +2772,6 @@ function nextSolutionsQuestion() {
         renderSolPalette();
         updateSolSectionSummary();
     } else if (solCurrentSection < sectionMeta.length - 1) {
-        // Move to next section
         solCurrentSection++;
         solCurrentQ = 0;
         renderSolSectionTabs();
@@ -2312,7 +2804,13 @@ function changeSolutionsLanguage(lang) {
 }
 
 function toggleReattempt(el) {
-    el.classList.toggle('sol-toggle-on');
+    solReattemptActive = !solReattemptActive;
+    solReattemptSelections = {};
+    if (el) {
+        el.classList.toggle('sol-toggle-on', solReattemptActive);
+        el.setAttribute('aria-checked', String(solReattemptActive));
+    }
+    renderSolQuestion();
 }
 
 // =============================================

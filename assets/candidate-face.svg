@@ -1,0 +1,23 @@
+<svg viewBox="0 0 120 120" width="120" height="120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <clipPath id="candidate-face-clip">
+            <circle cx="60" cy="60" r="58"/>
+        </clipPath>
+    </defs>
+    <circle cx="60" cy="60" r="58" fill="#eceff2"/>
+    <g clip-path="url(#candidate-face-clip)">
+        <!-- Suit shoulders -->
+        <path d="M12 122 C14 95 29 84 46 81 L74 81 C91 84 106 95 108 122 Z" fill="#9ea4ab"/>
+        <!-- White shirt collar V-opening -->
+        <path d="M46 81 L60 116 L74 81 Z" fill="#ffffff"/>
+        <!-- Grey neck -->
+        <path d="M52 68 L68 68 L68 81 Q60 85 52 81 Z" fill="#9ea4ab"/>
+        <!-- Necktie knot and blade -->
+        <path d="M56.5 85.5 L63.5 85.5 L62 91 L58 91 Z" fill="#9ea4ab"/>
+        <path d="M58 92 L62 92 L64.5 110 L60 117 L55.5 110 Z" fill="#9ea4ab"/>
+        <!-- Head outer silhouette (hair and jawline outline) -->
+        <path d="M38 46 C37 27 46 16 60 16 C74 16 83 27 82 46 C83.5 47.5 83.8 53 81.8 55.5 C81 56.5 80 56.5 79.2 56.2 C76.8 67 69.5 73.5 60 73.5 C50.5 73.5 43.2 67 40.8 56.2 C40 56.5 39 56.5 38.2 55.5 C36.2 53 36.5 47.5 38 46 Z" fill="#9ea4ab"/>
+        <!-- White inner face -->
+        <path d="M42.5 39 C46 36 50.5 37.5 56 35 C63 31.8 70.5 33 77.5 39 C78.5 47 77 57.5 71.5 64 C68 68 64.2 70 60 70 C55.8 70 52 68 48.5 64 C43 57.5 41.5 47 42.5 39 Z" fill="#ffffff"/>
+    </g>
+</svg>
