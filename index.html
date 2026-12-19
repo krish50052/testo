@@ -218,23 +218,23 @@
                         <li data-i18n-html="inst2Point4">You will be awarded <strong>+2.00</strong> for each correct answer and <strong>-0.50</strong> will be deducted for each wrong answer.</li>
                         <li data-i18n-html="inst2Point5">This is a Mock test. Question Paper displayed is for practice purpose only.</li>
                     </ol>
+                </div>
 
-                    <div class="inst-declaration-section">
-                        <div class="form-group inst-lang-row">
-                            <label for="lang-select" data-i18n="chooseLangLbl">Choose Your default Language:</label>
-                            <select id="lang-select">
-                                <option value="">-- Select --</option>
-                                <option value="en">ENGLISH</option>
-                                <option value="hi">हिंदी</option>
-                            </select>
-                        </div>
+                <div class="inst-declaration-section inst-size-md">
+                    <div class="form-group inst-lang-row">
+                        <label for="lang-select" data-i18n="chooseLangLbl">Choose Your default Language:</label>
+                        <select id="lang-select">
+                            <option value="">-- Select --</option>
+                            <option value="en">ENGLISH</option>
+                            <option value="hi">हिंदी</option>
+                        </select>
+                    </div>
 
-                        <p class="inst-lang-note" data-i18n="langNote">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
+                    <p class="inst-lang-note" data-i18n="langNote">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
 
-                        <div class="declaration-box">
-                            <input type="checkbox" id="declare-chk">
-                            <label for="declare-chk" data-i18n="declareText">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of / not wearing any / not carrying any prohibited gadget like mobile phone, bluetooth devices, etc. / any prohibited material with me into the examination hall.</label>
-                        </div>
+                    <div class="declaration-box">
+                        <input type="checkbox" id="declare-chk">
+                        <label for="declare-chk" data-i18n="declareText">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of / not wearing any / not carrying any prohibited gadget like mobile phone, bluetooth devices, etc. / any prohibited material with me into the examination hall.</label>
                     </div>
                 </div>
 
@@ -268,9 +268,7 @@
                 <button id="mobile-view-toggle" class="btn btn-secondary" type="button" aria-pressed="false" style="display:none;">Overview</button>
                 <button id="pause-btn" class="top-pause-btn" type="button">Pause</button>
                 <div class="top-win-controls">
-                    <button class="top-win-btn" title="Window" type="button">❐</button>
                     <button class="top-win-btn expand-btn" title="Fullscreen" type="button" onclick="toggleFullscreen()">⤢</button>
-                    <button class="top-win-btn" title="Close" type="button" onclick="showFinalSummaryModal()">✕</button>
                 </div>
             </div>
         </div>
@@ -322,6 +320,7 @@
                         <button class="btn-action-pri" onclick="saveNext()">Save & Next</button>
                     </div>
                 </div>
+                <button type="button" class="exam-palette-toggle-btn" id="exam-palette-toggle-btn" title="Collapse Question Palette" aria-label="Toggle Question Palette" aria-expanded="true" onclick="toggleExamPalette()">&#8250;</button>
             </div>
 
             <!-- Right Panel -->
@@ -358,142 +357,452 @@
 
     <!-- SCREEN 3.5: SSC-STYLE FINAL SCORE CARD PAGE -->
     <div id="screen-final-scorecard" class="screen">
-        <div class="fsc-top-bar">
-            <div class="fsc-top-bar-left">
-                <span class="fsc-evaluated-badge">EVALUATED RESULT</span>
-                <span class="fsc-exam-title">SSC Selection Post Phase 14 Mock Test - 1 — Final Score Card</span>
-            </div>
-            <div class="fsc-top-bar-right">
-                <button class="fsc-btn-print" onclick="printScorecard()">🖨️ Print Scorecard</button>
-                <button class="fsc-btn-retake" onclick="restartExam()">↺ Re-take Test</button>
-            </div>
-        </div>
-
-        <div class="fsc-body">
-            <!-- Candidate Info Card -->
-            <div class="fsc-candidate-card">
-                <div class="fsc-candidate-left">
-                    <div class="fsc-avatar-wrap">
-                        <img src="avatar.svg" alt="Candidate" width="52" height="52">
-                    </div>
-                    <div class="fsc-candidate-info">
-                        <div class="fsc-cand-name">KrishChoure <span class="fsc-cand-tag">Candidate</span></div>
-                        <div class="fsc-cand-meta">SSC Selection Post Phase 14 • Tier-1 Mock Exam 01 • Reg ID: SSC-2026-98124</div>
-                    </div>
+        <header class="fsc-top-bar">
+            <div class="fsc-top-bar-inner">
+                <div class="fsc-top-bar-left">
+                    <span class="fsc-evaluated-badge"><span class="fsc-live-dot"></span> EVALUATED RESULT</span>
+                    <span class="fsc-exam-title">SSC Selection Post Phase 14 Mock Test - 1 &mdash; Final Score Card</span>
                 </div>
-                <div class="fsc-candidate-right">
-                    <div class="fsc-meta-chip">
-                        <div class="fsc-meta-lbl">EXAM DATE</div>
-                        <div class="fsc-meta-val" id="fsc-exam-date">Oct 28, 2026</div>
-                    </div>
-                    <div class="fsc-meta-chip">
-                        <div class="fsc-meta-lbl">TIME TAKEN</div>
-                        <div class="fsc-meta-val" id="fsc-time-taken">00 : 02 : 21</div>
-                    </div>
-                    <div class="fsc-meta-chip">
-                        <div class="fsc-meta-lbl">EVALUATION</div>
-                        <div class="fsc-meta-val fsc-green">Completed</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Score KPI Row -->
-            <div class="fsc-kpi-row">
-                <div class="fsc-kpi-card fsc-kpi-net">
-                    <div class="fsc-kpi-top-label">FINAL NET SCORE <span class="fsc-kpi-badge-blue">Evaluated</span></div>
-                    <div class="fsc-kpi-big-value"><span id="fsc-net-score">0.00</span> <span class="fsc-kpi-max">/ 200</span></div>
-                    <div class="fsc-kpi-sub" id="fsc-score-of-total">0.0% of maximum marks (200)</div>
-                </div>
-                <div class="fsc-kpi-card fsc-kpi-positive">
-                    <div class="fsc-kpi-top-label">POSITIVE MARKS EARNED <span class="fsc-kpi-badge-green">+2.00 / Q</span></div>
-                    <div class="fsc-kpi-big-value fsc-green-val" id="fsc-pos-marks">+0.00</div>
-                    <div class="fsc-kpi-sub" id="fsc-pos-from">From 0 correct answers</div>
-                </div>
-                <div class="fsc-kpi-card fsc-kpi-negative">
-                    <div class="fsc-kpi-top-label">NEGATIVE MARKS DEDUCTED <span class="fsc-kpi-badge-red">-0.50 / wrong</span></div>
-                    <div class="fsc-kpi-big-value fsc-red-val" id="fsc-neg-marks">-0.00</div>
-                    <div class="fsc-kpi-sub" id="fsc-neg-from">Penalty from 0 incorrect answers</div>
-                </div>
-                <div class="fsc-kpi-card fsc-kpi-accuracy">
-                    <div class="fsc-kpi-top-label">ACCURACY RATE <span class="fsc-kpi-badge-purple">Performance</span></div>
-                    <div class="fsc-kpi-big-value fsc-purple-val" id="fsc-accuracy">0.0%</div>
-                    <div class="fsc-kpi-sub" id="fsc-acc-sub">0 attempted of 100 Qs</div>
-                </div>
-                <div class="fsc-kpi-card fsc-kpi-percentile">
-                    <div class="fsc-kpi-top-label">ESTIMATED PERCENTILE <span class="fsc-kpi-badge-orange">All-India</span></div>
-                    <div class="fsc-kpi-big-value fsc-orange-val" id="fsc-percentile">--</div>
-                    <div class="fsc-kpi-sub">Est. Rank: <strong id="fsc-rank">--</strong> / 2,500</div>
-                </div>
-            </div>
-
-            <!-- Negative Marking Impact Analysis -->
-            <div class="fsc-neg-impact">
-                <div class="fsc-neg-impact-header">
-                    <span class="fsc-neg-icon">⚠</span>
-                    <div>
-                        <div class="fsc-neg-title">Negative Marking Impact Analysis</div>
-                        <div class="fsc-neg-desc" id="fsc-neg-desc">You attempted <strong>0 questions</strong> incorrectly, resulting in a direct penalty deduction of <strong>-0.00 marks</strong> (-0.50 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong>+0.00 / 200</strong>. Your overall accuracy is <strong>0%</strong>.</div>
-                    </div>
-                </div>
-                <div class="fsc-neg-stats">
-                    <div class="fsc-neg-stat">
-                        <div class="fsc-neg-stat-lbl">Gross Score (No Negative Deduction)</div>
-                        <div class="fsc-neg-stat-val fsc-green-val" id="fsc-gross-score">+0.00</div>
-                    </div>
-                    <div class="fsc-neg-stat fsc-neg-stat-red">
-                        <div class="fsc-neg-stat-lbl">Total Negative Marks Deducted</div>
-                        <div class="fsc-neg-stat-val fsc-red-val" id="fsc-total-neg">-0.00</div>
-                    </div>
-                    <div class="fsc-neg-stat">
-                        <div class="fsc-neg-stat-lbl">Net Final Awarded Score</div>
-                        <div class="fsc-neg-stat-val" id="fsc-net-final">0.00</div>
-                    </div>
-                    <div class="fsc-neg-stat">
-                        <div class="fsc-neg-stat-lbl">Score Deduction Ratio</div>
-                        <div class="fsc-neg-stat-val fsc-purple-val" id="fsc-deduction-ratio">0.0%</div>
-                    </div>
-                </div>
-                <div class="fsc-neg-btn-wrap">
-                    <button class="fsc-btn-neg-view" onclick="openNegativeQuestionsTab()">
-                        🔍 View All Negative Marked Questions (<span id="fsc-neg-q-count">0</span> Questions)
+                <div class="fsc-top-bar-right">
+                    <button class="fsc-btn-print" onclick="printScorecard()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        Print Scorecard
+                    </button>
+                    <button class="fsc-btn-retake" onclick="restartExam()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        Re-take Test
                     </button>
                 </div>
             </div>
+        </header>
 
-            <!-- View Analysis / View Solutions Buttons -->
-            <div class="fsc-cta-row">
-                <button class="fsc-btn-analysis" onclick="goToScreen('screen-scorecard'); setTimeout(()=>scrollToAnalysis(),300)">View Analysis</button>
-                <button class="fsc-btn-solutions" onclick="openSolutionsView()">View Solutions</button>
-            </div>
+        <div class="fsc-body">
+            <div class="fsc-container">
+                <!-- Hero Overview Grid: Candidate + Breakdown & Score Spotlight -->
+                <div class="fsc-hero-grid">
+                    <!-- Left: Candidate Profile + Question Attempt Distribution -->
+                    <div class="fsc-candidate-card">
+                        <div class="fsc-cand-header">
+                            <div class="fsc-candidate-left">
+                                <div class="fsc-avatar-wrap">
+                                    <img src="avatar.svg" alt="Candidate" width="52" height="52">
+                                </div>
+                                <div class="fsc-candidate-info">
+                                    <div class="fsc-cand-name">
+                                        KrishChoure
+                                        <span class="fsc-cand-tag">Candidate</span>
+                                        <span class="fsc-eval-pill"><span class="fsc-eval-dot"></span> Completed</span>
+                                    </div>
+                                    <div class="fsc-cand-meta">SSC Selection Post Phase 14 &bull; Tier-1 Mock Exam 01 &bull; Reg ID: SSC-2026-98124</div>
+                                </div>
+                            </div>
+                            <div class="fsc-candidate-right">
+                                <div class="fsc-meta-chip">
+                                    <div class="fsc-meta-lbl">EXAM DATE</div>
+                                    <div class="fsc-meta-val" id="fsc-exam-date">Oct 28, 2026</div>
+                                </div>
+                                <div class="fsc-meta-chip">
+                                    <div class="fsc-meta-lbl">TIME TAKEN</div>
+                                    <div class="fsc-meta-val" id="fsc-time-taken">00 : 00 : 00</div>
+                                </div>
+                                <div class="fsc-meta-chip">
+                                    <div class="fsc-meta-lbl">CUTOFF</div>
+                                    <div class="fsc-meta-val fsc-indigo">65.00 / 200</div>
+                                </div>
+                            </div>
+                        </div>
 
-            <!-- Unified Sectional Summary & Negative Marks Breakdown Table -->
-            <div class="fsc-section-wrap">
-                <h2 class="fsc-section-heading">Sectional Summary &amp; Marks Breakdown</h2>
-                <p class="fsc-section-subheading">Section-wise performance, positive (+2.00) vs negative (-0.50) marks deduction, cutoffs, and time spent.</p>
-                <div class="fsc-table-scroll">
-                    <table class="fsc-table">
-                        <thead>
-                            <tr>
-                                <th>Section Name</th>
-                                <th>Attempted</th>
-                                <th>Correct (+2)</th>
-                                <th>Incorrect (-0.5)</th>
-                                <th>Skipped</th>
-                                <th>Unseen</th>
-                                <th>Positive Marks</th>
-                                <th class="th-neg-ded">Negative Deducted</th>
-                                <th>Net Score</th>
-                                <th>Accuracy</th>
-                                <th>Time</th>
-                            </tr>
-                        </thead>
-                        <tbody id="fsc-section-tbody">
+                        <!-- Question Distribution Bar -->
+                        <div class="fsc-dist-box">
+                            <div class="fsc-dist-top">
+                                <span class="fsc-dist-title">Question Attempt Breakdown (100 Qs)</span>
+                                <span class="fsc-dist-summary" id="fsc-dist-summary">0 Attempted • 100 Unseen</span>
+                            </div>
+                            <div class="fsc-dist-track" role="img" aria-label="Question attempt distribution">
+                                <div class="fsc-dist-seg fsc-seg-cor" id="fsc-bar-correct" style="width: 0%"></div>
+                                <div class="fsc-dist-seg fsc-seg-inc" id="fsc-bar-incorrect" style="width: 0%"></div>
+                                <div class="fsc-dist-seg fsc-seg-skp" id="fsc-bar-skipped" style="width: 0%"></div>
+                                <div class="fsc-dist-seg fsc-seg-uns" id="fsc-bar-unseen" style="width: 100%"></div>
+                            </div>
+                            <div class="fsc-dist-legend">
+                                <div class="fsc-dist-item">
+                                    <span class="fsc-dot fsc-dot-cor"></span>
+                                    <span>Correct</span>
+                                    <strong id="fsc-dist-correct">0</strong>
+                                </div>
+                                <div class="fsc-dist-item">
+                                    <span class="fsc-dot fsc-dot-inc"></span>
+                                    <span>Incorrect</span>
+                                    <strong id="fsc-dist-incorrect">0</strong>
+                                </div>
+                                <div class="fsc-dist-item">
+                                    <span class="fsc-dot fsc-dot-skp"></span>
+                                    <span>Skipped</span>
+                                    <strong id="fsc-dist-skipped">0</strong>
+                                </div>
+                                <div class="fsc-dist-item">
+                                    <span class="fsc-dot fsc-dot-uns"></span>
+                                    <span>Unseen</span>
+                                    <strong id="fsc-dist-unseen">100</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Score Ring & Cutoff Readiness Spotlight -->
+                    <div class="fsc-spotlight-card fsc-spot-tier-low" id="fsc-spotlight-card">
+                        <div class="fsc-spot-top">
+                            <span class="fsc-spot-label">OVERALL SCORECARD</span>
+                            <span class="fsc-cutoff-badge below" id="fsc-cutoff-status">Needs Work &bull; Below Cutoff</span>
+                        </div>
+                        <div class="fsc-spot-main">
+                            <div class="fsc-gauge-wrap">
+                                <svg class="fsc-gauge-svg" viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="fscRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop id="fsc-ring-stop1" offset="0%" stop-color="#34d399"/>
+                                            <stop id="fsc-ring-stop2" offset="100%" stop-color="#38bdf8"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle class="fsc-ring-bg" cx="60" cy="60" r="48" />
+                                    <circle class="fsc-ring-progress" id="fsc-ring-circle" cx="60" cy="60" r="48" />
+                                </svg>
+                                <div class="fsc-gauge-center">
+                                    <div class="fsc-gauge-pct" id="fsc-hero-pct">0.0%</div>
+                                    <div class="fsc-gauge-sub">SCORE</div>
+                                </div>
+                            </div>
+                            <div class="fsc-spot-metrics">
+                                <div class="fsc-spot-score-row">
+                                    <span class="fsc-spot-score" id="fsc-hero-score">0.00</span>
+                                    <span class="fsc-spot-max">/ 200</span>
+                                </div>
+                                <div class="fsc-spot-diff" id="fsc-cutoff-diff">Need +65.00 marks (~33 correct Qs) to qualify</div>
+                                <div class="fsc-cutoff-meter-wrap">
+                                    <div class="fsc-cutoff-scale">
+                                        <span id="fsc-cutoff-left-lbl">Progress to Cutoff (65)</span>
+                                        <span class="fsc-cutoff-mark-txt" id="fsc-cutoff-right-lbl">0%</span>
+                                    </div>
+                                    <div class="fsc-cutoff-meter-track">
+                                        <div class="fsc-cutoff-meter-fill" id="fsc-cutoff-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fsc-spot-footer">
+                            <div class="fsc-spot-mini">
+                                <span>Qualifying Cutoff</span>
+                                <strong>65.00 / 200</strong>
+                            </div>
+                            <div class="fsc-spot-mini">
+                                <span id="fsc-spot-gap-lbl">Gap to Cutoff</span>
+                                <strong id="fsc-spot-gap-val">-65.00</strong>
+                            </div>
+                            <div class="fsc-spot-mini">
+                                <span id="fsc-spot-extra-lbl">Correct Qs Needed</span>
+                                <strong id="fsc-spot-extra-val">~33 Qs</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score KPI Row -->
+                <div class="fsc-kpi-row">
+                    <div class="fsc-kpi-card fsc-kpi-net">
+                        <div class="fsc-kpi-head">
+                            <span class="fsc-kpi-top-label">FINAL NET SCORE <span class="fsc-kpi-badge-blue">Evaluated</span></span>
+                            <span class="fsc-kpi-ico fsc-ico-blue">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            </span>
+                        </div>
+                        <div class="fsc-kpi-big-value"><span id="fsc-net-score">0.00</span> <span class="fsc-kpi-max">/ 200</span></div>
+                        <div class="fsc-kpi-sub" id="fsc-score-of-total">0.0% of maximum marks (200)</div>
+                    </div>
+
+                    <div class="fsc-kpi-card fsc-kpi-positive">
+                        <div class="fsc-kpi-head">
+                            <span class="fsc-kpi-top-label">POSITIVE MARKS <span class="fsc-kpi-badge-green">+2.00 / Q</span></span>
+                            <span class="fsc-kpi-ico fsc-ico-green">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            </span>
+                        </div>
+                        <div class="fsc-kpi-big-value fsc-green-val" id="fsc-pos-marks">+0.00</div>
+                        <div class="fsc-kpi-sub" id="fsc-pos-from">From 0 correct answers</div>
+                    </div>
+
+                    <div class="fsc-kpi-card fsc-kpi-negative">
+                        <div class="fsc-kpi-head">
+                            <span class="fsc-kpi-top-label">NEGATIVE PENALTY <span class="fsc-kpi-badge-red">-0.50 / W</span></span>
+                            <span class="fsc-kpi-ico fsc-ico-red">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            </span>
+                        </div>
+                        <div class="fsc-kpi-big-value fsc-red-val" id="fsc-neg-marks">-0.00</div>
+                        <div class="fsc-kpi-sub" id="fsc-neg-from">Penalty from 0 incorrect answers</div>
+                    </div>
+
+                    <div class="fsc-kpi-card fsc-kpi-accuracy">
+                        <div class="fsc-kpi-head">
+                            <span class="fsc-kpi-top-label">ACCURACY RATE <span class="fsc-kpi-badge-purple">Precision</span></span>
+                            <span class="fsc-kpi-ico fsc-ico-purple">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                            </span>
+                        </div>
+                        <div class="fsc-kpi-big-value fsc-purple-val" id="fsc-accuracy">0.0%</div>
+                        <div class="fsc-kpi-sub" id="fsc-acc-sub">0 attempted of 100 Qs</div>
+                    </div>
+
+                    <div class="fsc-kpi-card fsc-kpi-percentile">
+                        <div class="fsc-kpi-head">
+                            <span class="fsc-kpi-top-label">EST. PERCENTILE <span class="fsc-kpi-badge-orange">All-India</span></span>
+                            <span class="fsc-kpi-ico fsc-ico-orange">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                            </span>
+                        </div>
+                        <div class="fsc-kpi-big-value fsc-orange-val" id="fsc-percentile">--</div>
+                        <div class="fsc-kpi-sub">Est. Rank: <strong id="fsc-rank">--</strong> / 2,500</div>
+                    </div>
+                </div>
+
+                <!-- Primary Action Ribbon (View Analysis / View Solutions + Quick Triage Jumps) -->
+                <div class="fsc-cta-panel">
+                    <div class="fsc-cta-copy">
+                        <div class="fsc-cta-title">Explore Detailed Insights &amp; Step-by-Step Solutions</div>
+                        <div class="fsc-cta-sub">Inspect time-wasting questions, topic weak spots, or jump straight into solutions.</div>
+                        <div class="fsc-quick-pills">
+                            <button type="button" class="fsc-qpill fsc-qpill-red" id="fsc-jump-wrong" onclick="openSolutionsFiltered('wrong')">
+                                Fix Mistakes (<span id="fsc-qp-wrong">0</span>)
+                            </button>
+                            <button type="button" class="fsc-qpill fsc-qpill-amber" id="fsc-jump-skipped" onclick="openSolutionsFiltered('skipped')">
+                                Practice Skipped (<span id="fsc-qp-skipped">0</span>)
+                            </button>
+                            <button type="button" class="fsc-qpill fsc-qpill-indigo" id="fsc-jump-weakest" onclick="openSolutionsAtSection(0)">
+                                Focus Weakest Section &rarr;
+                            </button>
+                        </div>
+                    </div>
+                    <div class="fsc-cta-row">
+                        <button class="fsc-btn-analysis" onclick="openAnalysisView()">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            View Analysis
+                        </button>
+                        <button class="fsc-btn-solutions" onclick="openSolutionsView()">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                            View Solutions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Score Benchmark & Time Management Bento Row -->
+                <div class="fsc-insights-grid">
+                    <!-- Left: Score Benchmark & Selection Standing -->
+                    <div class="fsc-insight-card fsc-bench-card">
+                        <div class="fsc-insight-head">
+                            <div>
+                                <h3 class="fsc-insight-title">Score vs Cutoff &amp; Topper Benchmark</h3>
+                                <p class="fsc-insight-sub">See how your net score compares against qualifying marks and top performers</p>
+                            </div>
+                            <span class="fsc-insight-badge fsc-badge-blue" id="fsc-bench-tier-pill">Evaluating...</span>
+                        </div>
+                        <div class="fsc-bench-bars" id="fsc-bench-bars">
                             <!-- Populated by JS -->
-                        </tbody>
-                        <tfoot id="fsc-section-tfoot">
+                        </div>
+                        <div class="fsc-bench-summary">
+                            <div class="fsc-bench-box green">
+                                <span class="fsc-bench-lbl">Marks Earned</span>
+                                <strong class="fsc-green-val" id="fsc-bench-earned">+0.00 (0 Qs)</strong>
+                            </div>
+                            <div class="fsc-bench-box rose">
+                                <span class="fsc-bench-lbl">Negative Penalty</span>
+                                <strong class="fsc-red-val" id="fsc-bench-lost">-0.00 (0 Qs)</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Where Your Exam Time Went & Solving Pace -->
+                    <div class="fsc-insight-card fsc-time-card">
+                        <div class="fsc-insight-head">
+                            <div>
+                                <h3 class="fsc-insight-title">Time Efficiency &amp; Solving Pace</h3>
+                                <p class="fsc-insight-sub">Exact breakdown of how your exam minutes translated into marks</p>
+                            </div>
+                            <span class="fsc-insight-badge fsc-badge-emerald" id="fsc-pace-badge">Target: 36s / Q</span>
+                        </div>
+                        <div class="fsc-time-bar-wrap">
+                            <div class="fsc-time-bar-top">
+                                <span id="fsc-time-used-lbl">Time Used: 0m 00s</span>
+                                <span id="fsc-time-unused-lbl">Unused: 60m 00s</span>
+                            </div>
+                            <div class="fsc-time-track">
+                                <div class="fsc-tseg fsc-tseg-cor" id="fsc-tbar-cor" style="width: 0%"></div>
+                                <div class="fsc-tseg fsc-tseg-inc" id="fsc-tbar-inc" style="width: 0%"></div>
+                                <div class="fsc-tseg fsc-tseg-skp" id="fsc-tbar-skp" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="fsc-time-rows" id="fsc-time-rows">
                             <!-- Populated by JS -->
-                        </tfoot>
-                    </table>
+                        </div>
+                        <div class="fsc-time-verdict" id="fsc-time-verdict">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Score & Rank Boost Simulator -->
+                <div class="fsc-sim-card" id="fsc-sim-card">
+                    <div class="fsc-sim-left">
+                        <div class="fsc-sim-header">
+                            <div>
+                                <span class="fsc-sim-eyebrow">INTERACTIVE RECOVERY SIMULATOR</span>
+                                <h3 class="fsc-sim-title">See How Avoiding Mistakes &amp; Solving Extra Qs Lifts Your Rank</h3>
+                            </div>
+                            <div class="fsc-sim-presets">
+                                <button type="button" class="fsc-sim-preset active" onclick="applySimPreset('actual', this)">Actual</button>
+                                <button type="button" class="fsc-sim-preset" onclick="applySimPreset('zero-neg', this)">0 Mistakes</button>
+                                <button type="button" class="fsc-sim-preset" id="fsc-sim-cutoff-btn" onclick="applySimPreset('cutoff', this)">Clear Cutoff (65)</button>
+                                <button type="button" class="fsc-sim-preset" onclick="applySimPreset('boost', this)">Top Target (+20 Qs)</button>
+                            </div>
+                        </div>
+                        <div class="fsc-sim-controls">
+                            <div class="fsc-sim-control">
+                                <div class="fsc-sim-ctrl-top">
+                                    <label for="fsc-sim-avoid">Mistakes Avoided (+0.50/Q)</label>
+                                    <strong class="fsc-red-val fsc-sim-val" id="fsc-sim-avoid-val">0 Qs (+0.00)</strong>
+                                </div>
+                                <input type="range" class="fsc-range fsc-range-rose" id="fsc-sim-avoid" min="0" max="0" value="0" oninput="updateScoreSimulator()">
+                                <div class="fsc-sim-scale">
+                                    <span>0</span>
+                                    <span id="fsc-sim-avoid-max">Max: 0 wrong</span>
+                                </div>
+                            </div>
+                            <div class="fsc-sim-control">
+                                <div class="fsc-sim-ctrl-top">
+                                    <label for="fsc-sim-extra">Extra Correct Qs (+2.00/Q)</label>
+                                    <strong class="fsc-green-val fsc-sim-val" id="fsc-sim-extra-val">0 Qs (+0.00)</strong>
+                                </div>
+                                <input type="range" class="fsc-range fsc-range-green" id="fsc-sim-extra" min="0" max="20" value="0" oninput="updateScoreSimulator()">
+                                <div class="fsc-sim-scale">
+                                    <span>0</span>
+                                    <span id="fsc-sim-extra-max">Max: 20 Qs</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fsc-sim-right sim-tier-below" id="fsc-sim-right">
+                        <div class="fsc-sim-top-row">
+                            <div class="fsc-sim-proj-lbl">PROJECTED SCORE</div>
+                            <span class="fsc-sim-delta is-neutral" id="fsc-sim-delta">Actual (No Change)</span>
+                        </div>
+                        <div class="fsc-sim-proj-score-row">
+                            <span class="fsc-sim-proj-score" id="fsc-sim-score">0.00</span>
+                            <span class="fsc-sim-proj-max">/ 200 (<span id="fsc-sim-score-pct">0.0%</span>)</span>
+                        </div>
+                        <div class="fsc-sim-bar-track">
+                            <div class="fsc-sim-bar-fill" id="fsc-sim-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="fsc-sim-meta-row">
+                            <div class="fsc-sim-mini">
+                                <span>Percentile</span>
+                                <strong id="fsc-sim-pct">0.0%</strong>
+                            </div>
+                            <div class="fsc-sim-mini">
+                                <span>Est. Rank</span>
+                                <strong id="fsc-sim-rank">--</strong>
+                            </div>
+                            <div class="fsc-sim-mini">
+                                <span>Cutoff (65)</span>
+                                <strong id="fsc-sim-cut">--</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Negative Marking Impact Analysis -->
+                <div class="fsc-neg-impact">
+                    <div class="fsc-neg-impact-header">
+                        <div class="fsc-neg-icon-wrap" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                        <div class="fsc-neg-header-text">
+                            <div class="fsc-neg-title-row">
+                                <div class="fsc-neg-title">Negative Marking Impact Analysis</div>
+                                <span class="fsc-neg-retain-pill" id="fsc-neg-retain-pill">100.0% Gross Score Retained</span>
+                            </div>
+                            <div class="fsc-neg-desc" id="fsc-neg-desc">You attempted <strong>0 questions</strong> incorrectly, resulting in a direct penalty deduction of <strong>-0.00 marks</strong> (-0.50 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong>+0.00 / 200</strong>. Your overall accuracy is <strong>0%</strong>.</div>
+                        </div>
+                        <div class="fsc-neg-btn-wrap">
+                            <button class="fsc-btn-neg-view" onclick="openNegativeQuestionsTab()">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <span>Review Negative Questions (<span id="fsc-neg-q-count">0</span> <span id="fsc-neg-q-word">Questions</span>)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="fsc-neg-retention-wrap">
+                        <div class="fsc-neg-retention-track">
+                            <div class="fsc-neg-ret-fill" id="fsc-neg-retain-bar" style="width: 100%"></div>
+                            <div class="fsc-neg-loss-fill" id="fsc-neg-loss-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="fsc-neg-stats">
+                        <div class="fsc-neg-stat fsc-neg-stat-green">
+                            <div class="fsc-neg-stat-lbl">Gross Score (Before Penalty)</div>
+                            <div class="fsc-neg-stat-val fsc-green-val" id="fsc-gross-score">+0.00</div>
+                        </div>
+                        <div class="fsc-neg-stat fsc-neg-stat-red">
+                            <div class="fsc-neg-stat-lbl">Total Negative Deducted</div>
+                            <div class="fsc-neg-stat-val fsc-red-val" id="fsc-total-neg">-0.00</div>
+                        </div>
+                        <div class="fsc-neg-stat fsc-neg-stat-blue">
+                            <div class="fsc-neg-stat-lbl">Net Final Awarded Score</div>
+                            <div class="fsc-neg-stat-val fsc-blue-val" id="fsc-net-final">0.00</div>
+                        </div>
+                        <div class="fsc-neg-stat fsc-neg-stat-purple">
+                            <div class="fsc-neg-stat-lbl">Score Deduction Ratio</div>
+                            <div class="fsc-neg-stat-val fsc-purple-val" id="fsc-deduction-ratio">0.0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unified Sectional Summary & Negative Marks Breakdown Table -->
+                <div class="fsc-section-wrap">
+                    <div class="fsc-section-header-row">
+                        <div>
+                            <h2 class="fsc-section-heading">Sectional Summary &amp; Marks Breakdown</h2>
+                            <p class="fsc-section-subheading">Section-wise attempt pace, positive (+2.00) vs negative (-0.50) marks deduction, sectional cutoffs, and time spent.</p>
+                        </div>
+                        <div class="fsc-section-legend-pills">
+                            <span class="fsc-sleg-pill fsc-sleg-pos">+2.00 / Correct</span>
+                            <span class="fsc-sleg-pill fsc-sleg-neg">-0.50 / Incorrect</span>
+                            <span class="fsc-sleg-pill fsc-sleg-cut">Target Cutoff: 65 / 200</span>
+                        </div>
+                    </div>
+                    <div class="fsc-table-scroll">
+                        <table class="fsc-table">
+                            <thead>
+                                <tr>
+                                    <th>Section Name</th>
+                                    <th>Attempted</th>
+                                    <th>Correct (+2)</th>
+                                    <th>Incorrect (-0.5)</th>
+                                    <th>Skipped</th>
+                                    <th>Unseen</th>
+                                    <th>Positive Marks</th>
+                                    <th class="th-neg-ded">Negative Deducted</th>
+                                    <th>Net Score</th>
+                                    <th>Accuracy</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fsc-section-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                            <tfoot id="fsc-section-tfoot">
+                                <!-- Populated by JS -->
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1645,13 +1954,22 @@
         </div>
     </div>
 
-    <!-- MODAL: Instruction Scroll Wheel Disabled Warning -->
-    <div id="modal-scroll-warning" class="modal-overlay" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="scroll-warn-title" aria-describedby="scroll-warn-desc">
-        <div class="modal-content scroll-warn-modal-content">
-            <h3 class="scroll-warn-title" id="scroll-warn-title">Please use scroll bar for scrolling</h3>
-            <p class="scroll-warn-desc" id="scroll-warn-desc">Click and drag the scroll bar to scroll the page. Scroll wheel has been disabled to give you real exam experience.</p>
-            <button type="button" class="scroll-warn-ok-btn" id="scroll-warn-ok-btn" onclick="closeScrollWarningModal()">OK</button>
+    <!-- SIDE TOAST: Instruction Scroll Wheel Disabled Warning -->
+    <div id="modal-scroll-warning" class="scroll-warn-toast" role="status" aria-live="polite" aria-labelledby="scroll-warn-title" aria-describedby="scroll-warn-desc" hidden>
+        <div class="scroll-warn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="2" width="10" height="20" rx="5"/>
+                <line x1="12" y1="6" x2="12" y2="10"/>
+            </svg>
         </div>
+        <div class="scroll-warn-body">
+            <div class="scroll-warn-header-row">
+                <h3 class="scroll-warn-title" id="scroll-warn-title">Please use scroll bar for scrolling</h3>
+                <button type="button" class="scroll-warn-close" aria-label="Close notice" onclick="closeScrollWarningModal()">&times;</button>
+            </div>
+            <p class="scroll-warn-desc" id="scroll-warn-desc">Click and drag the scroll bar to scroll the page. Scroll wheel has been disabled to give you real exam experience.</p>
+        </div>
+        <div class="scroll-warn-timer-bar" aria-hidden="true"></div>
     </div>
 
     <script src="script.js"></script>

@@ -264,6 +264,7 @@
                         <button class="btn-action-sec" onclick="clearResp()">Clear Response</button>
                         <button class="btn-action-pri" onclick="saveNext()">Save & Next</button>
                     </div>
+                    <button type="button" class="exam-palette-toggle-btn" id="exam-palette-toggle-btn" aria-expanded="true" onclick="toggleExamPalette()">&#8250;</button>
                 </div>
                 <div class="right-panel">
                     <div class="user-card">
@@ -488,11 +489,13 @@
                 <button onclick="submitCurrentSection()">Submit</button>
             </div>
         </div>
-        <div id="modal-scroll-warning" class="modal-overlay">
-            <div class="modal-content scroll-warn-modal-content">
-                <h3 class="scroll-warn-title" id="scroll-warn-title">Please use scroll bar for scrolling</h3>
+        <div id="modal-scroll-warning" class="scroll-warn-toast" hidden>
+            <div class="scroll-warn-body">
+                <div class="scroll-warn-header-row">
+                    <h3 class="scroll-warn-title" id="scroll-warn-title">Please use scroll bar for scrolling</h3>
+                    <button type="button" class="scroll-warn-close" aria-label="Close notice" onclick="closeScrollWarningModal()">&times;</button>
+                </div>
                 <p class="scroll-warn-desc" id="scroll-warn-desc">Click and drag the scroll bar to scroll the page. Scroll wheel has been disabled to give you real exam experience.</p>
-                <button type="button" class="scroll-warn-ok-btn" id="scroll-warn-ok-btn" onclick="closeScrollWarningModal()">OK</button>
             </div>
         </div>
         <div id="modal-final-summary" class="modal-overlay">
@@ -504,8 +507,10 @@
                 <div id="final-marked"></div>
                 <div id="final-not-visited"></div>
                 <div id="final-time"></div>
-                <tbody id="final-summary-rows"></tbody>
-                <tfoot id="final-summary-total"></tfoot>
+                <table>
+                    <tbody id="final-summary-rows"></tbody>
+                    <tfoot id="final-summary-total"></tfoot>
+                </table>
                 <p id="final-submit-message"></p>
                 <button id="btn-final-submit" onclick="submitExam()">Submit</button>
             </div>
@@ -791,34 +796,47 @@
                     assert(popover.hidden, "Clicking 'i' again toggles popover closed");
                 });
 
-                it("6.3 Clicking another section tab opens Test Summary modal and Change Section switches & stays revisitable", () => {
+                it("6.3 Sections advance only via Submit section with no skipping ahead or going back", () => {
                     questions[0].selected = 1;
                     questions[0].status = 'answered';
                     renderSectionQuestions();
 
+                    // Cannot jump ahead to Section 1 via tab click
                     const tab1 = document.querySelector('#section-tabs .section-tab[data-section-index="1"]');
                     tab1.click();
+                    assertEqual(currentSectionIndex, 0, "Cannot jump to next section without submitting current section");
+                    assert(document.getElementById('modal-change-section').style.display !== 'flex', "Direct tab jump modal does not open");
 
-                    const modal = document.getElementById('modal-change-section');
-                    assertEqual(modal.style.display, 'flex', "Change Section modal should open");
-                    assertEqual(document.getElementById('chg-sec-name').innerText, "General Intelligence and Reasoning");
-                    assertEqual(document.getElementById('chg-sec-attempted').innerText, "1");
-                    assertEqual(document.getElementById('chg-sec-skipped').innerText, "0");
-                    assertEqual(document.getElementById('chg-sec-not-visited').innerText, "24");
-                    assertEqual(document.getElementById('chg-sec-total').innerText, "25");
+                    // Submit section 0 -> advances to section 1
+                    showModal();
+                    submitCurrentSection();
+                    assertEqual(currentSectionIndex, 1, "Submitting section 0 moves to section 1");
+                    assert(Boolean(sectionResults[0]), "Section 0 is marked completed");
 
-                    document.getElementById('chg-sec-cancel-btn').click();
-                    assertEqual(modal.style.display, 'none', "Cancel closes modal");
-                    assertEqual(currentSectionIndex, 0, "Cancel keeps current section");
-
-                    tab1.click();
-                    document.getElementById('chg-sec-confirm-btn').click();
-                    assertEqual(currentSectionIndex, 1, "Confirming switches to General Awareness");
-
+                    // Cannot go back to submitted Section 0 or jump ahead to Section 2
                     const tab0 = document.querySelector('#section-tabs .section-tab[data-section-index="0"]');
+                    const tab2 = document.querySelector('#section-tabs .section-tab[data-section-index="2"]');
                     tab0.click();
-                    document.getElementById('chg-sec-confirm-btn').click();
-                    assertEqual(currentSectionIndex, 0, "Previous section remains revisitable");
+                    assertEqual(currentSectionIndex, 1, "Cannot go back to completed section 0");
+                    tab2.click();
+                    assertEqual(currentSectionIndex, 1, "Cannot skip ahead to section 2 before submitting section 1");
+
+                    // Direct navigateToSection calls are also blocked while section is unsubmitted / completed
+                    navigateToSection(0);
+                    assertEqual(currentSectionIndex, 1, "navigateToSection cannot reopen submitted section 0");
+                    navigateToSection(2);
+                    assertEqual(currentSectionIndex, 1, "navigateToSection cannot skip unsubmitted section 1");
+
+                    // Submitting remaining sections 1 -> 2 -> 3 opens final summary modal
+                    submitCurrentSection();
+                    assertEqual(currentSectionIndex, 2, "Advances to section 2");
+                    submitCurrentSection();
+                    assertEqual(currentSectionIndex, 3, "Advances to section 3");
+                    submitCurrentSection();
+                    assertEqual(document.getElementById('modal-final-summary').style.display, 'flex', "Final summary modal opens after last section");
+                    closeModal('modal-final-summary');
+                    restartExam();
+                    startExam();
                 });
 
                 it("6.4 Exam Text Size selector updates question area sizing class", () => {
@@ -849,21 +867,23 @@
                     restartExam();
                 });
 
-                it("6.7 Wheel scroll on instruction pages 1 & 2 is cancelled and pops scroll warning modal", () => {
+                it("6.7 Wheel scroll on instruction pages 1 & 2 is cancelled and shows side scroll toast without OK button", () => {
                     goToScreen('screen-inst1');
                     const ev1 = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
                     const notCancelled1 = window.dispatchEvent(ev1);
                     assert(!notCancelled1, "Wheel event on Page 1 must be prevented");
-                    assertEqual(document.getElementById('modal-scroll-warning').style.display, 'flex', "Warning modal opens on Page 1 wheel");
-                    document.getElementById('scroll-warn-ok-btn').click();
-                    assertEqual(document.getElementById('modal-scroll-warning').style.display, 'none', "OK button closes warning modal");
+                    const toast = document.getElementById('modal-scroll-warning');
+                    assert(!toast.hidden && toast.classList.contains('visible'), "Side toast shows on Page 1 wheel");
+                    assert(!document.getElementById('scroll-warn-ok-btn'), "OK button must not exist");
+                    closeScrollWarningModal();
+                    assert(toast.hidden, "Side toast closes cleanly");
 
                     goToScreen('screen-inst2');
                     const ev2 = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
                     const notCancelled2 = window.dispatchEvent(ev2);
                     assert(!notCancelled2, "Wheel event on Page 2 must be prevented");
-                    assertEqual(document.getElementById('modal-scroll-warning').style.display, 'flex', "Warning modal opens on Page 2 wheel");
-                    document.getElementById('scroll-warn-ok-btn').click();
+                    assert(!toast.hidden && toast.classList.contains('visible'), "Side toast shows on Page 2 wheel");
+                    closeScrollWarningModal();
 
                     startExam();
                     const ev3 = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
@@ -886,6 +906,21 @@
                     tickExamTimer();
                     assertEqual(questions[0].timeTaken, 3, "Paused ticks do not add time");
                     isPaused = false;
+                    restartExam();
+                });
+
+                it("6.9 Exam palette toggle button minimizes and maximizes the right question palette", () => {
+                    startExam();
+                    const layout = document.querySelector('#screen-exam .exam-layout');
+                    const btn = document.getElementById('exam-palette-toggle-btn');
+                    assert(!layout.classList.contains('palette-collapsed'), "Palette starts expanded");
+                    assertEqual(btn.getAttribute('aria-expanded'), 'true', "Expanded aria state");
+                    btn.click();
+                    assert(layout.classList.contains('palette-collapsed'), "Clicking > collapses palette");
+                    assertEqual(btn.getAttribute('aria-expanded'), 'false', "Collapsed aria state");
+                    btn.click();
+                    assert(!layout.classList.contains('palette-collapsed'), "Clicking < expands palette again");
+                    assertEqual(btn.getAttribute('aria-expanded'), 'true', "Expanded aria state restored");
                     restartExam();
                 });
             });

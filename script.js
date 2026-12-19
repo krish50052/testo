@@ -4,20 +4,45 @@ document.onkeydown = function(e) {
     if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) return false;
 };
 
+let scrollWarningTimer = null;
+
 function isInstructionScreenActive() {
     return Boolean(document.querySelector('#screen-inst1.active, #screen-inst2.active'));
 }
 
 function showScrollWarningModal() {
-    const modal = document.getElementById('modal-scroll-warning');
-    if (!modal || modal.style.display === 'flex') return;
-    modal.style.display = 'flex';
-    modal.focus({ preventScroll: true });
+    const toast = document.getElementById('modal-scroll-warning');
+    if (!toast) return;
+    if (scrollWarningTimer) {
+        clearTimeout(scrollWarningTimer);
+        scrollWarningTimer = null;
+    }
+    toast.hidden = false;
+    toast.classList.remove('visible');
+    void toast.offsetWidth;
+    toast.classList.add('visible');
+    scrollWarningTimer = setTimeout(closeScrollWarningModal, 4000);
 }
 
 function closeScrollWarningModal() {
-    closeModal('modal-scroll-warning');
+    if (scrollWarningTimer) {
+        clearTimeout(scrollWarningTimer);
+        scrollWarningTimer = null;
+    }
+    const toast = document.getElementById('modal-scroll-warning');
+    if (!toast) return;
+    toast.classList.remove('visible');
+    toast.hidden = true;
 }
+
+document.querySelectorAll('#screen-inst1 .inst-container, #screen-inst2 .inst-container, #screen-inst2 .inst-declaration-section').forEach(container => {
+    container.addEventListener('scroll', () => {
+        const toast = document.getElementById('modal-scroll-warning');
+        if (toast && !toast.hidden) {
+            closeScrollWarningModal();
+        }
+    });
+});
 
 window.addEventListener('wheel', event => {
     if (!isInstructionScreenActive()) return;
@@ -227,7 +252,7 @@ function setInstTextSize(size) {
         const sel = document.getElementById(id);
         if (sel) sel.value = valid;
     });
-    document.querySelectorAll('#screen-inst1 .inst-container, #screen-inst2 .inst-container').forEach(el => {
+    document.querySelectorAll('#screen-inst1 .inst-container, #screen-inst2 .inst-container, #screen-inst2 .inst-declaration-section').forEach(el => {
         el.classList.remove('inst-size-sm', 'inst-size-md', 'inst-size-lg');
         el.classList.add(`inst-size-${valid}`);
     });
@@ -593,10 +618,10 @@ sectionTabsEl.addEventListener('click', event => {
     const tab = event.target.closest('a[data-section-index]');
     if (!tab) return;
     event.preventDefault();
-    hideSectionInfoPopover();
+    // Strict sequential flow: sections cannot be skipped ahead or revisited directly via tabs.
     const targetIndex = Number(tab.dataset.sectionIndex);
     if (targetIndex !== currentSectionIndex) {
-        showChangeSectionModal(targetIndex);
+        hideSectionInfoPopover();
     }
 });
 
@@ -652,20 +677,11 @@ document.addEventListener('keydown', event => {
     if (sumModal && sumModal.style.display === 'flex') {
         closeModal('modal-summary');
     }
-    const warnModal = document.getElementById('modal-scroll-warning');
-    if (warnModal && warnModal.style.display === 'flex') {
+    const warnToast = document.getElementById('modal-scroll-warning');
+    if (warnToast && !warnToast.hidden) {
         closeScrollWarningModal();
     }
 });
-
-const scrollWarnModalEl = document.getElementById('modal-scroll-warning');
-if (scrollWarnModalEl) {
-    scrollWarnModalEl.addEventListener('click', event => {
-        if (event.target === scrollWarnModalEl) {
-            closeScrollWarningModal();
-        }
-    });
-}
 
 const changeSectionModalEl = document.getElementById('modal-change-section');
 if (changeSectionModalEl) {
@@ -695,9 +711,9 @@ function updateSectionHeader() {
     tabs.innerHTML = sectionMeta.map((item, index) => {
         const isCompleted = Boolean(sectionResults[index]);
         const isActive = index === currentSectionIndex;
-        const state = isActive ? 'active' : isCompleted ? 'completed' : '';
+        const state = isActive ? 'active' : isCompleted ? 'completed locked' : 'locked';
         const marker = isCompleted ? ' ✓' : '';
-        return `<a class="section-tab ${state}" href="#section-${index + 1}" data-section-index="${index}" ${isActive ? 'aria-current="step"' : ''}><span>${item.name}${marker}</span><span class="section-info-btn" role="button" tabindex="0" data-info-section="${index}" aria-label="Section summary for ${item.name}">i</span></a>`;
+        return `<a class="section-tab ${state}" href="#section-${index + 1}" data-section-index="${index}" ${isActive ? 'aria-current="step"' : 'aria-disabled="true"'}><span>${item.name}${marker}</span><span class="section-info-btn" role="button" tabindex="0" data-info-section="${index}" aria-label="Section summary for ${item.name}">i</span></a>`;
     }).join('');
 
     // Change submit button text if on last section
@@ -746,9 +762,9 @@ function animateSectionChange() {
 
 function navigateToSection(sectionIndex) {
     if (!Number.isInteger(sectionIndex) || sectionIndex < 0 || sectionIndex >= sectionMeta.length || sectionIndex === currentSectionIndex) return;
+    if (!sectionResults[currentSectionIndex] || sectionResults[sectionIndex]) return;
     sectionPositions[currentSectionIndex] = currentQ;
     saveActiveSectionTime();
-    sectionResults[sectionIndex] = null;
     currentSectionIndex = sectionIndex;
     currentQ = sectionPositions[sectionIndex] || 0;
     const sectionQuestions = questions.filter(question => question.sectionIndex === currentSectionIndex);
@@ -790,8 +806,30 @@ function togglePause() {
 }
 pauseBtn.addEventListener('click', togglePause);
 
+function resetExamPaletteState() {
+    const layout = document.querySelector('#screen-exam .exam-layout');
+    const btn = document.getElementById('exam-palette-toggle-btn');
+    if (layout) layout.classList.remove('palette-collapsed');
+    if (btn) {
+        btn.innerHTML = '&#8250;';
+        btn.title = 'Collapse Question Palette';
+        btn.setAttribute('aria-expanded', 'true');
+    }
+}
+
+function toggleExamPalette() {
+    const layout = document.querySelector('#screen-exam .exam-layout');
+    const btn = document.getElementById('exam-palette-toggle-btn');
+    if (!layout || !btn) return;
+    const collapsed = layout.classList.toggle('palette-collapsed');
+    btn.innerHTML = collapsed ? '&#8249;' : '&#8250;';
+    btn.title = collapsed ? 'Expand Question Palette' : 'Collapse Question Palette';
+    btn.setAttribute('aria-expanded', String(!collapsed));
+}
+
 function startExam() {
     goToScreen('screen-exam');
+    resetExamPaletteState();
     isPaused = false;
     const overlay = document.getElementById('pause-overlay');
     if (overlay) overlay.classList.remove('visible');
@@ -910,7 +948,9 @@ function getSectionStatusCounts(secIdx) {
 }
 
 function showChangeSectionModal(targetIndex) {
+    // Sections progress sequentially via Submit section; direct tab jumping is disabled.
     if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= sectionMeta.length || targetIndex === currentSectionIndex) return;
+    if (!sectionResults[currentSectionIndex] || sectionResults[targetIndex]) return;
     const modal = document.getElementById('modal-change-section');
     if (!modal) {
         navigateToSection(targetIndex);
@@ -965,6 +1005,11 @@ function showModal() {
     document.getElementById('mod-effective').innerText = s.ans + s.ansmark;
     const elapsed = (sectionTimes[currentSectionIndex] || 0) + Math.max(0, sectionStartRemaining - totalTime);
     document.getElementById('mod-time').innerText = formatClockFromSeconds(elapsed);
+    const isLastSection = currentSectionIndex === sectionMeta.length - 1;
+    const confirmText = document.getElementById('modal-confirm-text');
+    if (confirmText) confirmText.innerText = isLastSection ? 'Do you want to submit this section and finish the exam?' : 'Do you want to submit this section?';
+    const modSubmitBtn = document.querySelector('#modal-summary .btn-primary');
+    if (modSubmitBtn) modSubmitBtn.innerText = isLastSection ? 'Submit Exam' : 'Submit section';
     document.getElementById('modal-summary').style.display = 'flex';
 }
 
@@ -2251,6 +2296,7 @@ function restartExam() {
     isPaused = false;
 
     // Reset modals & buttons
+    resetExamPaletteState();
     cancelChangeSection();
     hideSectionInfoPopover();
     const finalSubmitBtn = document.getElementById('btn-final-submit');
@@ -2301,6 +2347,7 @@ function renderFinalScorecard() {
     const calculatedSkipped = Math.max(0, totalQ - totalAttempted - unseenCount);
 
     const setT = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+    const setW = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`; };
 
     setT('fsc-net-score', netScore.toFixed(2));
     setT('fsc-score-of-total', `${scorePercent}% of maximum marks (200)`);
@@ -2317,10 +2364,138 @@ function renderFinalScorecard() {
     setT('fsc-net-final', netScore.toFixed(2));
     setT('fsc-deduction-ratio', `${lossRatio}%`);
     setT('fsc-neg-q-count', incorrectCount);
+    setT('fsc-neg-q-word', incorrectCount === 1 ? 'Question' : 'Questions');
+
+    // Hero Spotlight: dynamic theme, radial score ring, net score, and % progress
+    const overallCutoff = 65;
+    const pctVal = Number(scorePercent);
+    const cutoffCleared = netScore >= overallCutoff;
+    let spotTier = 'low';
+    let ringGrad = ['#fb923c', '#f43f5e'];
+    let verdictText = 'Low Score \u2022 Below Cutoff';
+    let badgeMode = 'below';
+
+    if (pctVal < 0) {
+        spotTier = 'danger';
+        ringGrad = ['#fda4af', '#f43f5e'];
+        verdictText = 'Negative Score (< 0%)';
+        badgeMode = 'danger';
+    } else if (pctVal < 20) {
+        spotTier = 'low';
+        ringGrad = ['#fb923c', '#f43f5e'];
+        verdictText = 'Needs Work \u2022 Below Cutoff';
+        badgeMode = 'below';
+    } else if (!cutoffCleared) {
+        spotTier = 'close';
+        ringGrad = ['#fde047', '#f59e0b'];
+        verdictText = 'Close to Cutoff (65)';
+        badgeMode = 'close';
+    } else if (pctVal < 70) {
+        spotTier = 'cleared';
+        ringGrad = ['#34d399', '#38bdf8'];
+        verdictText = '\u2713 Cutoff Cleared';
+        badgeMode = 'cleared';
+    } else {
+        spotTier = 'elite';
+        ringGrad = ['#fde047', '#34d399'];
+        verdictText = `\u2605 Excellent (${scorePercent}%)`;
+        badgeMode = 'elite';
+    }
+
+    const spotCard = document.getElementById('fsc-spotlight-card');
+    if (spotCard) {
+        spotCard.className = `fsc-spotlight-card fsc-spot-tier-${spotTier}`;
+    }
+    const stop1 = document.getElementById('fsc-ring-stop1');
+    const stop2 = document.getElementById('fsc-ring-stop2');
+    if (stop1) stop1.setAttribute('stop-color', ringGrad[0]);
+    if (stop2) stop2.setAttribute('stop-color', ringGrad[1]);
+
+    setT('fsc-hero-score', netScore.toFixed(2));
+    setT('fsc-hero-pct', `${scorePercent}%`);
+    const ringEl = document.getElementById('fsc-ring-circle');
+    if (ringEl) {
+        const circumference = 2 * Math.PI * 48; // ~301.59
+        const ringPct = pctVal < 0
+            ? Math.min(25, Math.max(4, Math.abs(pctVal)))
+            : Math.max(0, Math.min(100, pctVal));
+        ringEl.style.strokeDasharray = `${circumference.toFixed(2)}`;
+        ringEl.style.strokeDashoffset = `${(circumference * (1 - ringPct / 100)).toFixed(2)}`;
+    }
+    const cutoffBadge = document.getElementById('fsc-cutoff-status');
+    if (cutoffBadge) {
+        cutoffBadge.className = `fsc-cutoff-badge ${badgeMode}`;
+        cutoffBadge.innerText = verdictText;
+    }
+
+    const diffVal = Math.abs(netScore - overallCutoff).toFixed(2);
+    const qsNeeded = Math.max(0, Math.ceil((overallCutoff - netScore) / 2));
+    setT('fsc-cutoff-diff', cutoffCleared
+        ? `+${diffVal} marks above the qualifying cutoff (${overallCutoff})`
+        : `Need +${diffVal} more marks (~${qsNeeded} correct Q${qsNeeded !== 1 ? 's' : ''}) to qualify`
+    );
+
+    const barEl = document.getElementById('fsc-cutoff-bar');
+    if (pctVal < 0) {
+        setT('fsc-cutoff-left-lbl', 'Score Percentage (Cutoff: 32.5%)');
+        setT('fsc-cutoff-right-lbl', `${scorePercent}%`);
+        if (barEl) {
+            barEl.style.width = `${Math.min(100, Math.max(6, Math.abs(pctVal))).toFixed(1)}%`;
+        }
+    } else if (cutoffCleared) {
+        setT('fsc-cutoff-left-lbl', 'Overall Score Percentage (of 200)');
+        setT('fsc-cutoff-right-lbl', `${scorePercent}%`);
+        if (barEl) barEl.style.width = `${Math.max(2, Math.min(100, pctVal)).toFixed(1)}%`;
+    } else {
+        setT('fsc-cutoff-left-lbl', 'Score Percentage (Cutoff: 32.5%)');
+        setT('fsc-cutoff-right-lbl', `${scorePercent}%`);
+        if (barEl) barEl.style.width = pctVal > 0 ? `${Math.max(2, Math.min(100, pctVal)).toFixed(1)}%` : '0%';
+    }
+
+    if (cutoffCleared) {
+        setT('fsc-spot-gap-lbl', 'Above Cutoff');
+        setT('fsc-spot-gap-val', `+${diffVal}`);
+        setT('fsc-spot-extra-lbl', 'Attempted');
+        setT('fsc-spot-extra-val', `${totalAttempted} / ${totalQ}`);
+    } else {
+        setT('fsc-spot-gap-lbl', 'Marks Needed');
+        setT('fsc-spot-gap-val', `+${diffVal}`);
+        setT('fsc-spot-extra-lbl', 'Est. Target');
+        setT('fsc-spot-extra-val', `~${qsNeeded} Correct Qs`);
+    }
+
+    // Question Attempt Distribution bar & legend
+    setT('fsc-dist-summary', `${totalAttempted} Attempted \u2022 ${calculatedSkipped} Skipped \u2022 ${unseenCount} Unseen`);
+    setT('fsc-dist-correct', correctCount);
+    setT('fsc-dist-incorrect', incorrectCount);
+    setT('fsc-dist-skipped', calculatedSkipped);
+    setT('fsc-dist-unseen', unseenCount);
+    setW('fsc-bar-correct', totalQ > 0 ? (correctCount / totalQ) * 100 : 0);
+    setW('fsc-bar-incorrect', totalQ > 0 ? (incorrectCount / totalQ) * 100 : 0);
+    setW('fsc-bar-skipped', totalQ > 0 ? (calculatedSkipped / totalQ) * 100 : 0);
+    setW('fsc-bar-unseen', totalQ > 0 ? (unseenCount / totalQ) * 100 : 0);
+
+    // Negative Marking Retention vs Loss bar
+    const hasOnlyPenalty = positiveMarks === 0 && negativeDeduction > 0;
+    const lossPctVal = positiveMarks > 0
+        ? Math.min(100, Math.max(0, (negativeDeduction / positiveMarks) * 100))
+        : (hasOnlyPenalty ? 100 : 0);
+    const retainPctVal = positiveMarks > 0
+        ? Math.max(0, 100 - lossPctVal)
+        : (hasOnlyPenalty ? 0 : 100);
+    const retainPill = document.getElementById('fsc-neg-retain-pill');
+    if (retainPill) {
+        retainPill.className = `fsc-neg-retain-pill ${hasOnlyPenalty ? 'is-loss' : ''}`;
+        retainPill.innerText = positiveMarks > 0
+            ? `${retainPctVal.toFixed(1)}% Gross Score Retained`
+            : (hasOnlyPenalty ? `100.0% Penalty Loss (-${negativeDeduction.toFixed(2)} pts)` : 'No Negative Penalty Applied');
+    }
+    setW('fsc-neg-retain-bar', retainPctVal);
+    setW('fsc-neg-loss-bar', lossPctVal);
 
     const negDesc = document.getElementById('fsc-neg-desc');
     if (negDesc) {
-        negDesc.innerHTML = `You attempted <strong>${incorrectCount} questions</strong> incorrectly, resulting in a direct penalty deduction of <strong style="color:#dc2626">-${negativeDeduction.toFixed(2)} marks</strong> (-0.50 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong style="color:#059669">+${positiveMarks.toFixed(2)} / 200</strong>. Your overall accuracy is <strong>${accuracy}%</strong>.`;
+        negDesc.innerHTML = `You attempted <strong>${incorrectCount} question${incorrectCount !== 1 ? 's' : ''}</strong> incorrectly, resulting in a direct penalty deduction of <strong style="color:#e11d48">-${negativeDeduction.toFixed(2)} marks</strong> (-0.50 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong style="color:#059669">+${positiveMarks.toFixed(2)} / 200</strong>. Your overall accuracy is <strong>${accuracy}%</strong>.`;
     }
 
     // Unified Sectional Summary & Marks Breakdown table
@@ -2347,6 +2522,7 @@ function renderFinalScorecard() {
             const attBarPct = sq.length > 0 ? Math.round((att.length / sq.length) * 100) : 0;
             const secTime = sectionTimes[idx] || 0;
             const secMax = sq.length * 2;
+            const secPassed = net >= cutoffs[idx];
 
             totals.total += sq.length;
             totals.attempted += att.length;
@@ -2361,12 +2537,12 @@ function renderFinalScorecard() {
             fscTbody.innerHTML += `
                 <tr>
                     <td class="fsc-td-name">
-                        <div>${idx + 1}. ${sec.name}</div>
-                        <div class="fsc-good-att">${goodAttempts[idx]}</div>
+                        <button type="button" class="fsc-sec-link-btn" onclick="openSolutionsAtSection(${idx})">${idx + 1}. ${sec.name}</button>
+                        <div class="fsc-good-att">${goodAttempts[idx]} &bull; <span class="fsc-sec-open-txt">Solutions &rarr;</span></div>
                     </td>
                     <td>
                         <div><strong>${att.length}/${sq.length}</strong></div>
-                        <div class="fsc-mini-track"><div class="fsc-mini-bar" style="width:${attBarPct}%"></div></div>
+                        <div class="fsc-mini-track"><div class="fsc-mini-bar fsc-mini-att" style="width:${attBarPct}%"></div></div>
                     </td>
                     <td class="td-cor">${cor}</td>
                     <td class="td-inc">${inc}</td>
@@ -2375,14 +2551,14 @@ function renderFinalScorecard() {
                     <td class="td-cor">+${pos.toFixed(2)}</td>
                     <td class="td-neg-ded">-${neg.toFixed(2)}</td>
                     <td class="td-net-sc">
-                        <div>${net.toFixed(2)}/${secMax}</div>
-                        <div class="fsc-cutoff-note">cutoff : ${cutoffs[idx]}</div>
+                        <div>${net.toFixed(2)}<span class="fsc-net-den">/${secMax}</span></div>
+                        <div class="fsc-cutoff-note ${secPassed ? 'passed' : ''}">cutoff : ${cutoffs[idx]}</div>
                     </td>
                     <td>
                         <div><strong>${acc}%</strong></div>
-                        <div class="fsc-mini-track"><div class="fsc-mini-bar" style="width:${accBarPct}%"></div></div>
+                        <div class="fsc-mini-track"><div class="fsc-mini-bar fsc-mini-acc" style="width:${accBarPct}%"></div></div>
                     </td>
-                    <td>${formatClockShort(secTime)}</td>
+                    <td class="fsc-td-time">${formatClockShort(secTime)}</td>
                 </tr>`;
         });
 
@@ -2390,12 +2566,13 @@ function renderFinalScorecard() {
         const ovAcc = totals.attempted > 0 ? ((totals.correct / totals.attempted) * 100).toFixed(1) : '0.0';
         const ovAccBar = totals.attempted > 0 ? Math.round((totals.correct / totals.attempted) * 100) : 0;
         const ovAttBar = totals.total > 0 ? Math.round((totals.attempted / totals.total) * 100) : 0;
+        const ovPassed = totals.net >= overallCutoff;
         fscTfoot.innerHTML = `
             <tr class="fsc-total-row">
                 <td class="fsc-td-name"><strong>Overall (${sectionMeta.length} Sections)</strong></td>
                 <td>
                     <div><strong>${totals.attempted}/${totals.total}</strong></div>
-                    <div class="fsc-mini-track"><div class="fsc-mini-bar" style="width:${ovAttBar}%"></div></div>
+                    <div class="fsc-mini-track"><div class="fsc-mini-bar fsc-mini-att" style="width:${ovAttBar}%"></div></div>
                 </td>
                 <td class="td-cor">${totals.correct}</td>
                 <td class="td-inc">${totals.incorrect}</td>
@@ -2404,15 +2581,360 @@ function renderFinalScorecard() {
                 <td class="td-cor">+${totals.pos.toFixed(2)}</td>
                 <td class="td-neg-ded">-${totals.neg.toFixed(2)}</td>
                 <td class="td-net-sc">
-                    <div>${totals.net.toFixed(2)}/${totals.total * 2}</div>
-                    <div class="fsc-cutoff-note">cutoff : 65</div>
+                    <div>${totals.net.toFixed(2)}<span class="fsc-net-den">/${totals.total * 2}</span></div>
+                    <div class="fsc-cutoff-note ${ovPassed ? 'passed' : ''}">cutoff : ${overallCutoff}</div>
                 </td>
                 <td>
                     <div><strong>${ovAcc}%</strong></div>
-                    <div class="fsc-mini-track"><div class="fsc-mini-bar" style="width:${ovAccBar}%"></div></div>
+                    <div class="fsc-mini-track"><div class="fsc-mini-bar fsc-mini-acc" style="width:${ovAccBar}%"></div></div>
                 </td>
-                <td>${formatClockShort(elSec)}</td>
+                <td class="fsc-td-time">${formatClockShort(elSec)}</td>
             </tr>`;
+        renderFscAnalyticsInsights({
+            totalAttempted,
+            correctCount,
+            incorrectCount,
+            positiveMarks,
+            negativeDeduction,
+            netScore,
+            accuracy
+        }, unseenCount, calculatedSkipped, elSec);
+    }
+}
+
+let fscSimBase = { netScore: 0, incorrect: 0, remaining: 0, actualRank: 2500 };
+
+function renderFscAnalyticsInsights(metrics, unseenCount, calculatedSkipped, elSec) {
+    const { totalAttempted, correctCount, incorrectCount, positiveMarks, negativeDeduction, netScore } = metrics;
+    const remaining = unseenCount + calculatedSkipped;
+    const actualRankVal = totalAttempted > 0
+        ? Math.max(1, Math.round(2500 * (1 - (Math.min(99.9, Math.max(1.0, Number(((netScore / 200) * 88 + 10).toFixed(1)))) / 100))))
+        : 2500;
+    fscSimBase = { netScore, incorrect: incorrectCount, remaining, actualRank: actualRankVal };
+
+    const setT = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+
+    // Quick triage chips in CTA banner
+    setT('fsc-qp-wrong', incorrectCount);
+    setT('fsc-qp-skipped', calculatedSkipped);
+
+    const cutoffs = [12, 10, 6, 7];
+    const secStats = sectionMeta.map((sec, idx) => {
+        const sq = questions.filter(q => q.sectionIndex === idx);
+        const att = sq.filter(q => q.selected !== null);
+        const cor = att.filter(q => q.selected === q.correct).length;
+        const inc = att.length - cor;
+        const net = Number((cor * 2 - inc * 0.5).toFixed(2));
+        const secMax = sq.length * 2;
+        const cleared = net >= cutoffs[idx];
+        const cutoffGap = Number((cutoffs[idx] - net).toFixed(2));
+        return { sec, idx, net, secMax, cleared, cutoffGap };
+    });
+
+    const prioritySec = [...secStats].sort((a, b) => {
+        if (a.cleared !== b.cleared) return a.cleared ? 1 : -1;
+        if (!a.cleared && b.cutoffGap !== a.cutoffGap) return b.cutoffGap - a.cutoffGap;
+        return a.net - b.net;
+    })[0];
+    const weakestIdx = prioritySec ? prioritySec.idx : 0;
+    const shortNames = ['Reasoning', 'Gen. Awareness', 'Quant. Aptitude', 'English'];
+    const weakBtn = document.getElementById('fsc-jump-weakest');
+    if (weakBtn && prioritySec) {
+        const shortName = shortNames[weakestIdx] || prioritySec.sec.name;
+        weakBtn.innerText = `Focus Priority: ${shortName} (${prioritySec.net.toFixed(1)}/${prioritySec.secMax}) \u2192`;
+        weakBtn.setAttribute('onclick', `openSolutionsAtSection(${weakestIdx})`);
+    }
+
+    // 1. Score vs Cutoff & Topper Benchmark
+    const cutoffTarget = 65;
+    const topperTarget = 156;
+    const tierPillEl = document.getElementById('fsc-bench-tier-pill');
+    let benchTierTxt = 'Below Cutoff';
+    let benchTierCls = 'fsc-badge-rose';
+    if (netScore >= topperTarget) {
+        benchTierTxt = 'Topper Zone';
+        benchTierCls = 'fsc-badge-gold';
+    } else if (netScore >= 110) {
+        benchTierTxt = 'Selection Zone';
+        benchTierCls = 'fsc-badge-emerald';
+    } else if (netScore >= cutoffTarget) {
+        benchTierTxt = 'Cutoff Cleared';
+        benchTierCls = 'fsc-badge-blue';
+    } else if (netScore < 0) {
+        benchTierTxt = 'Negative Score';
+        benchTierCls = 'fsc-badge-rose';
+    }
+    if (tierPillEl) {
+        tierPillEl.className = `fsc-insight-badge ${benchTierCls}`;
+        tierPillEl.innerText = benchTierTxt;
+    }
+
+    const benchBarsEl = document.getElementById('fsc-bench-bars');
+    if (benchBarsEl) {
+        const yourPct = Math.max(0, Math.min(100, (netScore / 200) * 100));
+        const cutPct = (cutoffTarget / 200) * 100;
+        const topPct = (topperTarget / 200) * 100;
+        const yourBarCls = netScore >= cutoffTarget ? 'fsc-bfill-green' : (netScore < 0 ? 'fsc-bfill-red' : 'fsc-bfill-blue');
+        const yourBarStyle = netScore > 0 ? `width: ${Math.max(2, yourPct).toFixed(1)}%` : 'width: 0%';
+
+        benchBarsEl.innerHTML = `
+            <div class="fsc-bench-row">
+                <div class="fsc-bench-row-top">
+                    <span>Your Net Score</span>
+                    <strong class="${netScore < 0 ? 'fsc-red-val' : ''}">${netScore.toFixed(2)} / 200 (${((netScore / 200) * 100).toFixed(1)}%)</strong>
+                </div>
+                <div class="fsc-bench-track">
+                    <div class="fsc-bench-fill ${yourBarCls}" style="${yourBarStyle}"></div>
+                </div>
+            </div>
+            <div class="fsc-bench-row">
+                <div class="fsc-bench-row-top">
+                    <span>Qualifying Cutoff</span>
+                    <strong>${cutoffTarget.toFixed(2)} / 200 (${cutPct.toFixed(1)}%)</strong>
+                </div>
+                <div class="fsc-bench-track">
+                    <div class="fsc-bench-fill fsc-bfill-amber" style="width: ${cutPct.toFixed(1)}%"></div>
+                </div>
+            </div>
+            <div class="fsc-bench-row">
+                <div class="fsc-bench-row-top">
+                    <span>Est. Topper Score</span>
+                    <strong>${topperTarget.toFixed(2)} / 200 (${topPct.toFixed(1)}%)</strong>
+                </div>
+                <div class="fsc-bench-track">
+                    <div class="fsc-bench-fill fsc-bfill-indigo" style="width: ${topPct.toFixed(1)}%"></div>
+                </div>
+            </div>`;
+    }
+    setT('fsc-bench-earned', `+${positiveMarks.toFixed(2)} (${correctCount} Q${correctCount !== 1 ? 's' : ''})`);
+    setT('fsc-bench-lost', `-${negativeDeduction.toFixed(2)} (${incorrectCount} Q${incorrectCount !== 1 ? 's' : ''})`);
+
+    // 2. Time Efficiency & Solving Pace (reconciles 100% with elapsedSec)
+    const correctSec = questions.filter(q => q.selected !== null && q.selected === q.correct).reduce((s, q) => s + (q.timeTaken || 0), 0);
+    const wrongSec = questions.filter(q => q.selected !== null && q.selected !== q.correct).reduce((s, q) => s + (q.timeTaken || 0), 0);
+    const otherSec = Math.max(0, elSec - correctSec - wrongSec);
+    const unusedSec = Math.max(0, initialTime - elSec);
+
+    const avgPace = totalAttempted > 0 ? Math.round((correctSec + wrongSec) / totalAttempted) : 0;
+    const paceBadge = document.getElementById('fsc-pace-badge');
+    if (paceBadge) {
+        if (totalAttempted === 0) {
+            paceBadge.className = 'fsc-insight-badge fsc-badge-blue';
+            paceBadge.innerText = 'Target: 36s / Q';
+        } else if (correctCount === 0 || (avgPace < 12 && incorrectCount > correctCount)) {
+            paceBadge.className = 'fsc-insight-badge fsc-badge-rose';
+            paceBadge.innerText = `Pace: ${avgPace}s / Q (Rushed)`;
+        } else if (avgPace <= 36) {
+            paceBadge.className = 'fsc-insight-badge fsc-badge-emerald';
+            paceBadge.innerText = `Pace: ${avgPace}s / Q (Fast)`;
+        } else if (avgPace <= 50) {
+            paceBadge.className = 'fsc-insight-badge fsc-badge-gold';
+            paceBadge.innerText = `Pace: ${avgPace}s / Q (Steady)`;
+        } else {
+            paceBadge.className = 'fsc-insight-badge fsc-badge-rose';
+            paceBadge.innerText = `Pace: ${avgPace}s / Q (Slow)`;
+        }
+    }
+
+    setT('fsc-time-used-lbl', `Time Used: ${formatClockShort(elSec)}`);
+    setT('fsc-time-unused-lbl', `Unused: ${formatClockShort(unusedSec)}`);
+    const barBase = elSec > 0 ? elSec : 1;
+    const tCorBar = document.getElementById('fsc-tbar-cor');
+    const tIncBar = document.getElementById('fsc-tbar-inc');
+    const tSkpBar = document.getElementById('fsc-tbar-skp');
+    if (tCorBar) tCorBar.style.width = `${((correctSec / barBase) * 100).toFixed(1)}%`;
+    if (tIncBar) tIncBar.style.width = `${((wrongSec / barBase) * 100).toFixed(1)}%`;
+    if (tSkpBar) tSkpBar.style.width = `${((otherSec / barBase) * 100).toFixed(1)}%`;
+
+    const timeRowsEl = document.getElementById('fsc-time-rows');
+    if (timeRowsEl) {
+        const pctOfUsed = secVal => elSec > 0 ? Math.round((secVal / elSec) * 100) : 0;
+        timeRowsEl.innerHTML = `
+            <div class="fsc-time-row">
+                <span class="fsc-tdot fsc-tdot-cor"></span>
+                <span class="fsc-tlabel">Productive Time (${correctCount} Correct)</span>
+                <span class="fsc-tval"><strong>${formatClockShort(correctSec)}</strong> <small>(${pctOfUsed(correctSec)}%)</small></span>
+                <span class="fsc-toutcome green">+${positiveMarks.toFixed(2)} pts</span>
+            </div>
+            <div class="fsc-time-row">
+                <span class="fsc-tdot fsc-tdot-inc"></span>
+                <span class="fsc-tlabel">Lost on Wrong (${incorrectCount} Mistakes)</span>
+                <span class="fsc-tval"><strong>${formatClockShort(wrongSec)}</strong> <small>(${pctOfUsed(wrongSec)}%)</small></span>
+                <span class="fsc-toutcome rose">-${negativeDeduction.toFixed(2)} pts</span>
+            </div>
+            <div class="fsc-time-row">
+                <span class="fsc-tdot fsc-tdot-skp"></span>
+                <span class="fsc-tlabel">Browsing / Skipped Qs</span>
+                <span class="fsc-tval"><strong>${formatClockShort(otherSec)}</strong> <small>(${pctOfUsed(otherSec)}%)</small></span>
+                <span class="fsc-toutcome muted">0.00 pts</span>
+            </div>`;
+    }
+
+    const verdictEl = document.getElementById('fsc-time-verdict');
+    if (verdictEl) {
+        let msg = '';
+        if (unusedSec >= 1200 && remaining > 10) {
+            msg = `You finished with <strong>${formatClockShort(unusedSec)}</strong> left and <strong>${remaining}</strong> unattempted Qs &mdash; use extra time to solve more.`;
+        } else if (wrongSec > correctSec && incorrectCount > 0) {
+            msg = `More active time went to wrong answers (${formatClockShort(wrongSec)}) than right ones (${formatClockShort(correctSec)}).`;
+        } else if (totalAttempted > 0) {
+            msg = `Your average pace is <strong>${avgPace}s / Q</strong> against the 36s/Q full-paper target.`;
+        } else {
+            msg = `Spend ~36 seconds per question to attempt all 100 questions within 60 minutes.`;
+        }
+        verdictEl.innerHTML = `<span>${msg}</span><button type="button" class="fsc-time-link" onclick="openAnalysisView()">Time Breakdown &rarr;</button>`;
+    }
+
+    // 3. Configure Score & Rank Boost Simulator sliders
+    const avoidSlider = document.getElementById('fsc-sim-avoid');
+    const extraSlider = document.getElementById('fsc-sim-extra');
+    const maxExtra = Math.min(60, remaining);
+    if (avoidSlider) {
+        avoidSlider.max = String(incorrectCount);
+        avoidSlider.value = '0';
+        avoidSlider.disabled = incorrectCount === 0;
+    }
+    if (extraSlider) {
+        extraSlider.max = String(maxExtra);
+        extraSlider.value = '0';
+        extraSlider.disabled = maxExtra === 0;
+    }
+    setT('fsc-sim-avoid-max', `Max: ${incorrectCount} wrong`);
+    setT('fsc-sim-extra-max', `Max: ${maxExtra} Qs`);
+    const cutoffPresetBtn = document.getElementById('fsc-sim-cutoff-btn');
+    if (cutoffPresetBtn) {
+        cutoffPresetBtn.innerText = netScore >= 65 ? '+10 Correct' : 'Clear Cutoff (65)';
+    }
+    document.querySelectorAll('.fsc-sim-preset').forEach((b, i) => b.classList.toggle('active', i === 0));
+    updateScoreSimulator(true);
+}
+
+function updateScoreSimulator(fromPreset = false) {
+    const avoidEl = document.getElementById('fsc-sim-avoid');
+    const extraEl = document.getElementById('fsc-sim-extra');
+    if (!avoidEl || !extraEl) return;
+    if (!fromPreset) {
+        document.querySelectorAll('.fsc-sim-preset').forEach(b => b.classList.remove('active'));
+    }
+
+    const avoid = parseInt(avoidEl.value || '0', 10);
+    const extra = parseInt(extraEl.value || '0', 10);
+    const maxAvoid = parseInt(avoidEl.max || '0', 10);
+    const maxExtra = parseInt(extraEl.max || '0', 10);
+
+    // Paint filled slider tracks dynamically
+    const avoidTrackPct = maxAvoid > 0 ? Math.round((avoid / maxAvoid) * 100) : 0;
+    const extraTrackPct = maxExtra > 0 ? Math.round((extra / maxExtra) * 100) : 0;
+    avoidEl.style.background = `linear-gradient(90deg, #e11d48 ${avoidTrackPct}%, #e2e8f0 ${avoidTrackPct}%)`;
+    extraEl.style.background = `linear-gradient(90deg, #10b981 ${extraTrackPct}%, #e2e8f0 ${extraTrackPct}%)`;
+
+    const avoidGain = avoid * 0.5;
+    const extraGain = extra * 2.0;
+    const totalGain = avoidGain + extraGain;
+    const simScore = Math.min(200, Number((fscSimBase.netScore + totalGain).toFixed(2)));
+    const simScorePct = ((simScore / 200) * 100).toFixed(1);
+    const simPctVal = Math.min(99.9, Math.max(1.0, Number(((simScore / 200) * 88 + 10).toFixed(1))));
+    const simRank = Math.max(1, Math.round(2500 * (1 - simPctVal / 100)));
+
+    const setT = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+    setT('fsc-sim-avoid-val', `${avoid}/${maxAvoid} (+${avoidGain.toFixed(2)})`);
+    setT('fsc-sim-extra-val', `${extra}/${maxExtra} (+${extraGain.toFixed(2)})`);
+    setT('fsc-sim-score', simScore.toFixed(2));
+    setT('fsc-sim-score-pct', `${simScorePct}%`);
+
+    const deltaEl = document.getElementById('fsc-sim-delta');
+    if (deltaEl) {
+        if (totalGain > 0) {
+            deltaEl.className = 'fsc-sim-delta is-gain';
+            deltaEl.innerText = `+${totalGain.toFixed(2)} pts`;
+        } else {
+            deltaEl.className = 'fsc-sim-delta is-neutral';
+            deltaEl.innerText = 'Actual Score';
+        }
+    }
+
+    const simRight = document.getElementById('fsc-sim-right');
+    if (simRight) {
+        const tierCls = simScore < 0 ? 'sim-tier-neg' : simScore < 65 ? 'sim-tier-below' : simScore >= 140 ? 'sim-tier-elite' : 'sim-tier-cleared';
+        simRight.className = `fsc-sim-right ${tierCls}`;
+    }
+    const simBar = document.getElementById('fsc-sim-bar');
+    if (simBar) {
+        const barW = Math.max(0, Math.min(100, Number(simScorePct)));
+        simBar.style.width = `${simScore > 0 ? Math.max(2, barW) : 0}%`;
+    }
+
+    setT('fsc-sim-pct', `${simPctVal.toFixed(1)}%`);
+    const rankGain = fscSimBase.actualRank - simRank;
+    setT('fsc-sim-rank', rankGain > 0 ? `#${simRank} (\u25b2${rankGain})` : `#${simRank}`);
+    const cutEl = document.getElementById('fsc-sim-cut');
+    if (cutEl) {
+        if (simScore >= 65) {
+            cutEl.innerText = `Cleared (+${(simScore - 65).toFixed(1)})`;
+            cutEl.className = 'fsc-green-val';
+        } else {
+            cutEl.innerText = `Need ${(65 - simScore).toFixed(1)}`;
+            cutEl.className = 'fsc-orange-val';
+        }
+    }
+}
+
+function applySimPreset(mode, btnEl) {
+    const avoidEl = document.getElementById('fsc-sim-avoid');
+    const extraEl = document.getElementById('fsc-sim-extra');
+    if (!avoidEl || !extraEl) return;
+    const maxAvoid = parseInt(avoidEl.max || '0', 10);
+    const maxExtra = parseInt(extraEl.max || '0', 10);
+
+    if (mode === 'actual') {
+        avoidEl.value = '0';
+        extraEl.value = '0';
+    } else if (mode === 'zero-neg') {
+        avoidEl.value = String(maxAvoid);
+        extraEl.value = '0';
+    } else if (mode === 'cutoff') {
+        if (fscSimBase.netScore >= 65) {
+            avoidEl.value = '0';
+            extraEl.value = String(Math.min(10, maxExtra));
+        } else {
+            const afterAvoid = fscSimBase.netScore + maxAvoid * 0.5;
+            const neededExtra = Math.max(0, Math.ceil((65 - afterAvoid) / 2));
+            avoidEl.value = String(maxAvoid);
+            extraEl.value = String(Math.min(neededExtra, maxExtra));
+        }
+    } else if (mode === 'boost') {
+        avoidEl.value = String(maxAvoid);
+        extraEl.value = String(Math.min(20, maxExtra));
+    }
+    document.querySelectorAll('.fsc-sim-preset').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    updateScoreSimulator(true);
+}
+
+function openSolutionsAtSection(secIdx, qIdxInSection = 0) {
+    initSolutionsScreen();
+    changeSolSection(secIdx);
+    if (qIdxInSection > 0) {
+        solCurrentQ = qIdxInSection;
+        renderSolQuestion();
+        renderSolPalette();
+    }
+    goToScreen('screen-solutions');
+}
+
+function openSolutionsFiltered(filterType) {
+    let targetQ = null;
+    if (filterType === 'wrong') {
+        targetQ = questions.find(q => q.selected !== null && q.selected !== q.correct);
+    } else if (filterType === 'skipped') {
+        targetQ = questions.find(q => q.selected === null && q.status !== 'not-visited') || questions.find(q => q.selected === null);
+    }
+    if (targetQ) {
+        const secQs = questions.filter(q => q.sectionIndex === targetQ.sectionIndex);
+        const qIdx = Math.max(0, secQs.findIndex(q => q.id === targetQ.id));
+        openSolutionsAtSection(targetQ.sectionIndex, qIdx);
+    } else {
+        openSolutionsView();
     }
 }
 
