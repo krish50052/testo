@@ -1301,9 +1301,9 @@
                         <span>Dark</span>
                     </button>
                 </div>
-                <button class="btn-sol-analytics" style="background:#fff;color:#1b5a90;">Analytics</button>
-                <button class="btn-sol-results" onclick="goToScreen('screen-final-scorecard')">Results</button>
-                <button class="btn-sol-user">KrishChoure</button>
+                <button type="button" class="btn-sol-analytics" aria-current="page">Analytics</button>
+                <button type="button" class="btn-sol-results" onclick="goToScreen('screen-final-scorecard')">Results</button>
+                <button type="button" class="btn-sol-user">KrishChoure</button>
             </div>
         </header>
 
@@ -1331,8 +1331,8 @@
                     <!-- Populated dynamically: Section 0, 1, 2, 3 -->
                 </div>
                 <div class="an-sec-spacer"></div>
-                <button class="an-nav-btn an-prev-sec-btn" onclick="prevAnalysisSection()">← Prev Section</button>
-                <button class="an-nav-btn an-next-sec-btn" onclick="nextAnalysisSection()">Next Section →</button>
+                <button type="button" class="an-nav-btn an-prev-sec-btn" onclick="prevAnalysisSection()"><span class="an-nav-arrow" aria-hidden="true">←</span> Prev Section</button>
+                <button type="button" class="an-nav-btn an-next-sec-btn" onclick="nextAnalysisSection()">Next Section <span class="an-nav-arrow" aria-hidden="true">→</span></button>
                 <button class="an-next-btn" onclick="advanceAnalysisTab()">Next Tab ⏭</button>
             </div>
 
