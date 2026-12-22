@@ -12,7 +12,19 @@
 <body>
     <!-- SCREEN 1: Instructions Page 1 -->
     <div id="screen-inst1" class="screen active">
-        <div class="top-header">SSC Selection Post Phase 14 Mock Test - 1</div>
+        <div class="top-header">
+            <span>SSC Selection Post Phase 14 Mock Test - 1</span>
+            <div class="theme-mode-switch" role="group" aria-label="Color theme">
+                <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                    <span>Light</span>
+                </button>
+                <button type="button" class="theme-mode-btn" data-theme-choice="dark" onclick="setThemeMode('dark')" aria-pressed="false" title="Switch to Dark Mode">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    <span>Dark</span>
+                </button>
+            </div>
+        </div>
         <div class="inst-layout">
             <div class="inst-main">
                 <div class="inst-sub-header" data-i18n="inst1SubHeader">Instructions</div>
@@ -144,7 +156,19 @@
 
     <!-- SCREEN 2: Instructions Page 2 -->
     <div id="screen-inst2" class="screen">
-        <div class="top-header">SSC Selection Post Phase 14 Mock Test - 1</div>
+        <div class="top-header">
+            <span>SSC Selection Post Phase 14 Mock Test - 1</span>
+            <div class="theme-mode-switch" role="group" aria-label="Color theme">
+                <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                    <span>Light</span>
+                </button>
+                <button type="button" class="theme-mode-btn" data-theme-choice="dark" onclick="setThemeMode('dark')" aria-pressed="false" title="Switch to Dark Mode">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    <span>Dark</span>
+                </button>
+            </div>
+        </div>
         <div class="inst-layout">
             <div class="inst-main">
                 <div class="inst-sub-header" data-i18n="inst2SubHeader">Other Important Instructions</div>
@@ -263,7 +287,17 @@
 
         <div class="exam-top-header">
             <div>SSC Selection Post Phase 14 Mock Test - 1</div>
-            <div style="display: flex; gap: 8px; align-items: center;">
+            <div class="exam-top-controls" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <div class="theme-mode-switch theme-mode-compact" role="group" aria-label="Color theme">
+                    <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                        <span>Light</span>
+                    </button>
+                    <button type="button" class="theme-mode-btn" data-theme-choice="dark" onclick="setThemeMode('dark')" aria-pressed="false" title="Switch to Dark Mode">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        <span>Dark</span>
+                    </button>
+                </div>
                 <div class="top-timer-badge">Time Left: <strong id="exam-timer">01 : 00 : 00</strong></div>
                 <button id="mobile-view-toggle" class="btn btn-secondary" type="button" aria-pressed="false" style="display:none;">Overview</button>
                 <button id="pause-btn" class="top-pause-btn" type="button">Pause</button>
@@ -364,11 +398,26 @@
                     <span class="fsc-exam-title">SSC Selection Post Phase 14 Mock Test - 1 &mdash; Final Score Card</span>
                 </div>
                 <div class="fsc-top-bar-right">
-                    <button class="fsc-btn-print" onclick="printScorecard()">
+                    <div class="theme-mode-switch" role="group" aria-label="Color theme" data-fsc-guide="theme-switch">
+                        <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                            <span>Light</span>
+                        </button>
+                        <button type="button" class="theme-mode-btn" data-theme-choice="dark" onclick="setThemeMode('dark')" aria-pressed="false" title="Switch to Dark Mode">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                            <span>Dark</span>
+                        </button>
+                    </div>
+                    <button type="button" class="fsc-btn-guide" id="fsc-guide-btn" aria-pressed="false" onclick="toggleScorecardGuide()" data-fsc-guide="guide-btn" title="Turn on Guide Mode and hover over any feature on this scorecard to inspect what it does">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span class="fsc-guide-btn-label">Guide</span>
+                        <span class="fsc-guide-state-pill" id="fsc-guide-state-pill">OFF</span>
+                    </button>
+                    <button class="fsc-btn-print" onclick="printScorecard()" data-fsc-guide="print-btn">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                         Print Scorecard
                     </button>
-                    <button class="fsc-btn-retake" onclick="restartExam()">
+                    <button class="fsc-btn-retake" onclick="restartExam()" data-fsc-guide="retake-btn">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                         Re-take Test
                     </button>
@@ -378,10 +427,19 @@
 
         <div class="fsc-body">
             <div class="fsc-container">
+                <!-- Interactive Guide Mode Status Strip (visible only when Guide Mode is ON) -->
+                <div class="fsc-guide-banner" id="fsc-guide-banner" hidden>
+                    <div class="fsc-guide-banner-left">
+                        <span class="fsc-guide-banner-dot" aria-hidden="true"></span>
+                        <span><strong>Guide Mode is ON</strong> &mdash; Hover over any feature, card, chart, button, or table on this scorecard to see what it tracks and how to use it.</span>
+                    </div>
+                    <button type="button" class="fsc-guide-banner-close" onclick="toggleScorecardGuide(false)">Turn Off Guide</button>
+                </div>
+
                 <!-- Hero Overview Grid: Candidate + Breakdown & Score Spotlight -->
                 <div class="fsc-hero-grid">
                     <!-- Left: Candidate Profile + Question Attempt Distribution -->
-                    <div class="fsc-candidate-card">
+                    <div class="fsc-candidate-card" data-fsc-guide="candidate-profile">
                         <div class="fsc-cand-header">
                             <div class="fsc-candidate-left">
                                 <div class="fsc-avatar-wrap">
@@ -413,7 +471,7 @@
                         </div>
 
                         <!-- Question Distribution Bar -->
-                        <div class="fsc-dist-box">
+                        <div class="fsc-dist-box" data-fsc-guide="attempt-breakdown">
                             <div class="fsc-dist-top">
                                 <span class="fsc-dist-title">Question Attempt Breakdown (100 Qs)</span>
                                 <span class="fsc-dist-summary" id="fsc-dist-summary">0 Attempted • 100 Unseen</span>
@@ -450,7 +508,7 @@
                     </div>
 
                     <!-- Right: Score Ring & Cutoff Readiness Spotlight -->
-                    <div class="fsc-spotlight-card fsc-spot-tier-low" id="fsc-spotlight-card">
+                    <div class="fsc-spotlight-card fsc-spot-tier-low" id="fsc-spotlight-card" data-fsc-guide="spotlight-card">
                         <div class="fsc-spot-top">
                             <span class="fsc-spot-label">OVERALL SCORECARD</span>
                             <span class="fsc-cutoff-badge below" id="fsc-cutoff-status">Needs Work &bull; Below Cutoff</span>
@@ -508,7 +566,7 @@
 
                 <!-- Score KPI Row -->
                 <div class="fsc-kpi-row">
-                    <div class="fsc-kpi-card fsc-kpi-net">
+                    <div class="fsc-kpi-card fsc-kpi-net" data-fsc-guide="kpi-net">
                         <div class="fsc-kpi-head">
                             <span class="fsc-kpi-top-label">FINAL NET SCORE <span class="fsc-kpi-badge-blue">Evaluated</span></span>
                             <span class="fsc-kpi-ico fsc-ico-blue">
@@ -519,7 +577,7 @@
                         <div class="fsc-kpi-sub" id="fsc-score-of-total">0.0% of maximum marks (200)</div>
                     </div>
 
-                    <div class="fsc-kpi-card fsc-kpi-positive">
+                    <div class="fsc-kpi-card fsc-kpi-positive" data-fsc-guide="kpi-pos">
                         <div class="fsc-kpi-head">
                             <span class="fsc-kpi-top-label">POSITIVE MARKS <span class="fsc-kpi-badge-green">+2.00 / Q</span></span>
                             <span class="fsc-kpi-ico fsc-ico-green">
@@ -530,7 +588,7 @@
                         <div class="fsc-kpi-sub" id="fsc-pos-from">From 0 correct answers</div>
                     </div>
 
-                    <div class="fsc-kpi-card fsc-kpi-negative">
+                    <div class="fsc-kpi-card fsc-kpi-negative" data-fsc-guide="kpi-neg">
                         <div class="fsc-kpi-head">
                             <span class="fsc-kpi-top-label">NEGATIVE PENALTY <span class="fsc-kpi-badge-red">-0.50 / W</span></span>
                             <span class="fsc-kpi-ico fsc-ico-red">
@@ -541,7 +599,7 @@
                         <div class="fsc-kpi-sub" id="fsc-neg-from">Penalty from 0 incorrect answers</div>
                     </div>
 
-                    <div class="fsc-kpi-card fsc-kpi-accuracy">
+                    <div class="fsc-kpi-card fsc-kpi-accuracy" data-fsc-guide="kpi-acc">
                         <div class="fsc-kpi-head">
                             <span class="fsc-kpi-top-label">ACCURACY RATE <span class="fsc-kpi-badge-purple">Precision</span></span>
                             <span class="fsc-kpi-ico fsc-ico-purple">
@@ -552,7 +610,7 @@
                         <div class="fsc-kpi-sub" id="fsc-acc-sub">0 attempted of 100 Qs</div>
                     </div>
 
-                    <div class="fsc-kpi-card fsc-kpi-percentile">
+                    <div class="fsc-kpi-card fsc-kpi-percentile" data-fsc-guide="kpi-pct">
                         <div class="fsc-kpi-head">
                             <span class="fsc-kpi-top-label">EST. PERCENTILE <span class="fsc-kpi-badge-orange">All-India</span></span>
                             <span class="fsc-kpi-ico fsc-ico-orange">
@@ -565,28 +623,28 @@
                 </div>
 
                 <!-- Primary Action Ribbon (View Analysis / View Solutions + Quick Triage Jumps) -->
-                <div class="fsc-cta-panel">
+                <div class="fsc-cta-panel" data-fsc-guide="cta-panel">
                     <div class="fsc-cta-copy">
                         <div class="fsc-cta-title">Explore Detailed Insights &amp; Step-by-Step Solutions</div>
                         <div class="fsc-cta-sub">Inspect time-wasting questions, topic weak spots, or jump straight into solutions.</div>
                         <div class="fsc-quick-pills">
-                            <button type="button" class="fsc-qpill fsc-qpill-red" id="fsc-jump-wrong" onclick="openSolutionsFiltered('wrong')">
+                            <button type="button" class="fsc-qpill fsc-qpill-red" id="fsc-jump-wrong" onclick="openSolutionsFiltered('wrong')" data-fsc-guide="cta-wrong">
                                 Fix Mistakes (<span id="fsc-qp-wrong">0</span>)
                             </button>
-                            <button type="button" class="fsc-qpill fsc-qpill-amber" id="fsc-jump-skipped" onclick="openSolutionsFiltered('skipped')">
+                            <button type="button" class="fsc-qpill fsc-qpill-amber" id="fsc-jump-skipped" onclick="openSolutionsFiltered('skipped')" data-fsc-guide="cta-skipped">
                                 Practice Skipped (<span id="fsc-qp-skipped">0</span>)
                             </button>
-                            <button type="button" class="fsc-qpill fsc-qpill-indigo" id="fsc-jump-weakest" onclick="openSolutionsAtSection(0)">
+                            <button type="button" class="fsc-qpill fsc-qpill-indigo" id="fsc-jump-weakest" onclick="openSolutionsAtSection(0)" data-fsc-guide="cta-weakest">
                                 Focus Weakest Section &rarr;
                             </button>
                         </div>
                     </div>
                     <div class="fsc-cta-row">
-                        <button class="fsc-btn-analysis" onclick="openAnalysisView()">
+                        <button class="fsc-btn-analysis" onclick="openAnalysisView()" data-fsc-guide="btn-analysis">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                             View Analysis
                         </button>
-                        <button class="fsc-btn-solutions" onclick="openSolutionsView()">
+                        <button class="fsc-btn-solutions" onclick="openSolutionsView()" data-fsc-guide="btn-solutions">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                             View Solutions
                         </button>
@@ -596,7 +654,7 @@
                 <!-- Score Benchmark & Time Management Bento Row -->
                 <div class="fsc-insights-grid">
                     <!-- Left: Score Benchmark & Selection Standing -->
-                    <div class="fsc-insight-card fsc-bench-card">
+                    <div class="fsc-insight-card fsc-bench-card" data-fsc-guide="benchmark-card">
                         <div class="fsc-insight-head">
                             <div>
                                 <h3 class="fsc-insight-title">Score vs Cutoff &amp; Topper Benchmark</h3>
@@ -620,7 +678,7 @@
                     </div>
 
                     <!-- Right: Where Your Exam Time Went & Solving Pace -->
-                    <div class="fsc-insight-card fsc-time-card">
+                    <div class="fsc-insight-card fsc-time-card" data-fsc-guide="time-card">
                         <div class="fsc-insight-head">
                             <div>
                                 <h3 class="fsc-insight-title">Time Efficiency &amp; Solving Pace</h3>
@@ -649,21 +707,21 @@
                 </div>
 
                 <!-- Interactive Score & Rank Boost Simulator -->
-                <div class="fsc-sim-card" id="fsc-sim-card">
+                <div class="fsc-sim-card" id="fsc-sim-card" data-fsc-guide="sim-card">
                     <div class="fsc-sim-left">
                         <div class="fsc-sim-header">
                             <div>
                                 <span class="fsc-sim-eyebrow">INTERACTIVE RECOVERY SIMULATOR</span>
                                 <h3 class="fsc-sim-title">See How Avoiding Mistakes &amp; Solving Extra Qs Lifts Your Rank</h3>
                             </div>
-                            <div class="fsc-sim-presets">
+                            <div class="fsc-sim-presets" data-fsc-guide="sim-presets">
                                 <button type="button" class="fsc-sim-preset active" onclick="applySimPreset('actual', this)">Actual</button>
                                 <button type="button" class="fsc-sim-preset" onclick="applySimPreset('zero-neg', this)">0 Mistakes</button>
                                 <button type="button" class="fsc-sim-preset" id="fsc-sim-cutoff-btn" onclick="applySimPreset('cutoff', this)">Clear Cutoff (65)</button>
                                 <button type="button" class="fsc-sim-preset" onclick="applySimPreset('boost', this)">Top Target (+20 Qs)</button>
                             </div>
                         </div>
-                        <div class="fsc-sim-controls">
+                        <div class="fsc-sim-controls" data-fsc-guide="sim-sliders">
                             <div class="fsc-sim-control">
                                 <div class="fsc-sim-ctrl-top">
                                     <label for="fsc-sim-avoid">Mistakes Avoided (+0.50/Q)</label>
@@ -688,7 +746,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="fsc-sim-right sim-tier-below" id="fsc-sim-right">
+                    <div class="fsc-sim-right sim-tier-below" id="fsc-sim-right" data-fsc-guide="sim-projection">
                         <div class="fsc-sim-top-row">
                             <div class="fsc-sim-proj-lbl">PROJECTED SCORE</div>
                             <span class="fsc-sim-delta is-neutral" id="fsc-sim-delta">Actual (No Change)</span>
@@ -718,7 +776,7 @@
                 </div>
 
                 <!-- Negative Marking Impact Analysis -->
-                <div class="fsc-neg-impact">
+                <div class="fsc-neg-impact" data-fsc-guide="neg-impact">
                     <div class="fsc-neg-impact-header">
                         <div class="fsc-neg-icon-wrap" aria-hidden="true">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -731,7 +789,7 @@
                             <div class="fsc-neg-desc" id="fsc-neg-desc">You attempted <strong>0 questions</strong> incorrectly, resulting in a direct penalty deduction of <strong>-0.00 marks</strong> (-0.50 marks per wrong answer). Without negative marking penalties, your gross score would have been <strong>+0.00 / 200</strong>. Your overall accuracy is <strong>0%</strong>.</div>
                         </div>
                         <div class="fsc-neg-btn-wrap">
-                            <button class="fsc-btn-neg-view" onclick="openNegativeQuestionsTab()">
+                            <button class="fsc-btn-neg-view" onclick="openNegativeQuestionsTab()" data-fsc-guide="neg-btn">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                                 <span>Review Negative Questions (<span id="fsc-neg-q-count">0</span> <span id="fsc-neg-q-word">Questions</span>)</span>
                             </button>
@@ -766,7 +824,7 @@
                 </div>
 
                 <!-- Unified Sectional Summary & Negative Marks Breakdown Table -->
-                <div class="fsc-section-wrap">
+                <div class="fsc-section-wrap" data-fsc-guide="sec-table">
                     <div class="fsc-section-header-row">
                         <div>
                             <h2 class="fsc-section-heading">Sectional Summary &amp; Marks Breakdown</h2>
@@ -804,7 +862,18 @@
                         </table>
                     </div>
                 </div>
+
             </div>
+        </div>
+
+        <!-- Floating Feature Guide Popover (active on hover when Guide Mode button is ON) -->
+        <div id="fsc-guide-popover" class="fsc-guide-popover" role="tooltip" hidden aria-hidden="true">
+            <div class="fsc-guide-pop-top">
+                <span class="fsc-guide-pop-badge" id="fsc-guide-pop-badge">SCORECARD GUIDE</span>
+            </div>
+            <h3 class="fsc-guide-pop-title" id="fsc-guide-pop-title">Feature Guide</h3>
+            <p class="fsc-guide-pop-desc" id="fsc-guide-pop-desc"></p>
+            <div class="fsc-guide-pop-tip" id="fsc-guide-pop-tip"></div>
         </div>
     </div>
 
@@ -1222,6 +1291,16 @@
         <header class="sol-top-header">
             <div class="sol-header-title">ANALYSIS: SBI PO 2026 Prelims Mock Test - 1</div>
             <div class="sol-header-actions">
+                <div class="theme-mode-switch theme-mode-compact" role="group" aria-label="Color theme">
+                    <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                        <span>Light</span>
+                    </button>
+                    <button type="button" class="theme-mode-btn" data-theme-choice="dark" onclick="setThemeMode('dark')" aria-pressed="false" title="Switch to Dark Mode">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        <span>Dark</span>
+                    </button>
+                </div>
                 <button class="btn-sol-analytics" style="background:#fff;color:#1b5a90;">Analytics</button>
                 <button class="btn-sol-results" onclick="goToScreen('screen-final-scorecard')">Results</button>
                 <button class="btn-sol-user">KrishChoure</button>
@@ -1696,6 +1775,16 @@
         <header class="sol-top-header">
             <div class="sol-header-title">SOLUTIONS: SSC Selection Post Phase 14 Mock Test - 1</div>
             <div class="sol-header-actions">
+                <div class="theme-mode-switch theme-mode-compact" role="group" aria-label="Color theme">
+                    <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                        <span>Light</span>
+                    </button>
+                    <button type="button" class="theme-mode-btn" data-theme-choice="dark" onclick="setThemeMode('dark')" aria-pressed="false" title="Switch to Dark Mode">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        <span>Dark</span>
+                    </button>
+                </div>
                 <button type="button" class="btn-sol-hdr" onclick="showAnalysisFromSolutions()">Analytics</button>
                 <button type="button" class="btn-sol-hdr" onclick="showResultsFromSolutions()">Results</button>
                 <span class="btn-sol-hdr sol-hdr-user">KrishChoure</span>
@@ -1946,7 +2035,7 @@
             </div>
             <div class="modal-footer">
                 <p id="final-submit-message">Are you sure you want to submit your mock test and view your scorecard?</p>
-                <div style="display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 10px;">
+                <div class="final-summary-footer-actions">
                     <button class="btn btn-secondary" onclick="closeModal('modal-final-summary')">Resume Test</button>
                     <button class="btn btn-primary" id="btn-final-submit" onclick="submitExam()">Submit & View Scorecard</button>
                 </div>

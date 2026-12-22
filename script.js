@@ -5,9 +5,44 @@ document.onkeydown = function(e) {
 };
 
 let scrollWarningTimer = null;
+let scrollWarnBarRaf = null;
+let activeTouchScroll = null;
 
-function isInstructionScreenActive() {
-    return Boolean(document.querySelector('#screen-inst1.active, #screen-inst2.active'));
+function isScrollRestrictedScreenActive() {
+    return Boolean(document.querySelector('#screen-inst1.active, #screen-inst2.active, #screen-exam.active'));
+}
+
+function isTouchOnNativeScrollbar(target, clientX, clientY) {
+    let node = target instanceof Element ? target : null;
+    while (node && node !== document.documentElement) {
+        const rect = node.getBoundingClientRect();
+        if (node.scrollHeight > node.clientHeight && clientX >= rect.left + node.clientWidth && clientX <= rect.right) {
+            return true;
+        }
+        if (node.scrollWidth > node.clientWidth && clientY >= rect.top + node.clientHeight && clientY <= rect.bottom) {
+            return true;
+        }
+        node = node.parentElement;
+    }
+    return false;
+}
+
+function resetScrollWarnBar(toast) {
+    const bar = toast.querySelector('.scroll-warn-timer-bar');
+    if (!bar) return;
+    bar.classList.remove('counting');
+    if (scrollWarnBarRaf) {
+        cancelAnimationFrame(scrollWarnBarRaf);
+        scrollWarnBarRaf = null;
+    }
+    scrollWarnBarRaf = requestAnimationFrame(() => {
+        scrollWarnBarRaf = requestAnimationFrame(() => {
+            scrollWarnBarRaf = null;
+            if (!toast.hidden) {
+                bar.classList.add('counting');
+            }
+        });
+    });
 }
 
 function showScrollWarningModal() {
@@ -17,10 +52,14 @@ function showScrollWarningModal() {
         clearTimeout(scrollWarningTimer);
         scrollWarningTimer = null;
     }
-    toast.hidden = false;
-    toast.classList.remove('visible');
-    void toast.offsetWidth;
-    toast.classList.add('visible');
+    const alreadyVisible = !toast.hidden && toast.classList.contains('visible');
+    if (!alreadyVisible) {
+        toast.hidden = false;
+        toast.classList.remove('visible');
+        void toast.offsetWidth;
+        toast.classList.add('visible');
+    }
+    resetScrollWarnBar(toast);
     scrollWarningTimer = setTimeout(closeScrollWarningModal, 4000);
 }
 
@@ -29,13 +68,29 @@ function closeScrollWarningModal() {
         clearTimeout(scrollWarningTimer);
         scrollWarningTimer = null;
     }
+    if (scrollWarnBarRaf) {
+        cancelAnimationFrame(scrollWarnBarRaf);
+        scrollWarnBarRaf = null;
+    }
     const toast = document.getElementById('modal-scroll-warning');
     if (!toast) return;
+    const bar = toast.querySelector('.scroll-warn-timer-bar');
+    if (bar) bar.classList.remove('counting');
     toast.classList.remove('visible');
     toast.hidden = true;
 }
 
-document.querySelectorAll('#screen-inst1 .inst-container, #screen-inst2 .inst-container, #screen-inst2 .inst-declaration-section').forEach(container => {
+document.querySelectorAll(
+    '#screen-inst1 .inst-container, ' +
+    '#screen-inst2 .inst-container, ' +
+    '#screen-inst2 .inst-declaration-section, ' +
+    '#screen-exam .q-content, ' +
+    '#screen-exam .palette-grid, ' +
+    '#screen-exam .section-tabs, ' +
+    '#modal-summary .modal-body, ' +
+    '#modal-final-summary .modal-body, ' +
+    '#modal-change-section .chg-sec-modal-content'
+).forEach(container => {
     container.addEventListener('scroll', () => {
         const toast = document.getElementById('modal-scroll-warning');
         if (toast && !toast.hidden) {
@@ -45,33 +100,140 @@ document.querySelectorAll('#screen-inst1 .inst-container, #screen-inst2 .inst-co
 });
 
 window.addEventListener('wheel', event => {
-    if (!isInstructionScreenActive()) return;
+    if (!isScrollRestrictedScreenActive()) return;
     event.preventDefault();
     event.stopPropagation();
     showScrollWarningModal();
 }, { passive: false, capture: true });
 
 window.addEventListener('mousedown', event => {
-    if (!isInstructionScreenActive()) return;
+    if (!isScrollRestrictedScreenActive()) return;
     if (event.button === 1) {
         event.preventDefault();
         showScrollWarningModal();
     }
 }, { capture: true });
 
+window.addEventListener('touchstart', event => {
+    if (!isScrollRestrictedScreenActive() || event.touches.length !== 1) {
+        activeTouchScroll = null;
+        return;
+    }
+    const touch = event.touches[0];
+    if (isTouchOnNativeScrollbar(event.target, touch.clientX, touch.clientY)) {
+        activeTouchScroll = null;
+        return;
+    }
+    activeTouchScroll = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        warned: false
+    };
+}, { passive: true, capture: true });
+
+window.addEventListener('touchmove', event => {
+    if (!isScrollRestrictedScreenActive() || !activeTouchScroll || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dist = Math.hypot(touch.clientX - activeTouchScroll.startX, touch.clientY - activeTouchScroll.startY);
+    if (dist >= 4 && event.cancelable) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!activeTouchScroll.warned) {
+            activeTouchScroll.warned = true;
+            showScrollWarningModal();
+        }
+    }
+}, { passive: false, capture: true });
+
+window.addEventListener('touchend', () => {
+    activeTouchScroll = null;
+}, { passive: true, capture: true });
+
+window.addEventListener('touchcancel', () => {
+    activeTouchScroll = null;
+}, { passive: true, capture: true });
+
+const THEME_STORAGE_KEY = 'testoThemeMode';
+
+function getStoredThemeMode() {
+    try {
+        return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch (e) {
+        return 'light';
+    }
+}
+
+function setThemeMode(mode) {
+    const resolved = mode === 'dark' ? 'dark' : 'light';
+    const isDark = resolved === 'dark';
+    document.documentElement.dataset.theme = resolved;
+    if (document.body) {
+        document.body.classList.add('theme-switching');
+        document.body.classList.toggle('dark-mode', isDark);
+        void document.body.offsetWidth;
+        requestAnimationFrame(() => {
+            if (document.body) document.body.classList.remove('theme-switching');
+        });
+    }
+    document.querySelectorAll('.theme-mode-btn').forEach(btn => {
+        const active = btn.dataset.themeChoice === resolved;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, resolved);
+    } catch (e) {
+        // Ignore storage errors on restricted origins
+    }
+    return resolved;
+}
+
+function toggleThemeMode() {
+    const isDark = document.body && document.body.classList.contains('dark-mode');
+    return setThemeMode(isDark ? 'light' : 'dark');
+}
+
+setThemeMode(getStoredThemeMode());
+
 function goToScreen(id) {
     closeScrollWarningModal();
+    if (id !== 'screen-final-scorecard' && typeof hideScorecardFeatureGuide === 'function') {
+        hideScorecardFeatureGuide();
+    }
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
 }
 
+function syncFullscreenState() {
+    const isFs = Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: fullscreen)').matches)
+    );
+    if (document.body) {
+        document.body.classList.toggle('exam-fullscreen', isFs);
+    }
+    const expandBtn = document.querySelector('#screen-exam .expand-btn');
+    if (expandBtn) {
+        expandBtn.textContent = isFs ? '⤡' : '⤢';
+        expandBtn.title = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+        expandBtn.setAttribute('aria-pressed', String(isFs));
+    }
+    return isFs;
+}
+
 function toggleFullscreen() {
-    if (!document.fullscreenElement) {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
     } else {
         document.exitFullscreen().catch(() => {});
     }
 }
+
+document.addEventListener('fullscreenchange', syncFullscreenState);
+document.addEventListener('webkitfullscreenchange', syncFullscreenState);
+window.addEventListener('resize', syncFullscreenState);
+syncFullscreenState();
 
 const langSelect = document.getElementById('lang-select');
 const declareChk = document.getElementById('declare-chk');
@@ -1700,6 +1862,355 @@ function printScorecard() {
     window.print();
 }
 
+const FSC_GUIDE_ITEMS = {
+    'guide-btn': {
+        badge: 'HEADER • GUIDE MODE',
+        title: 'Interactive Scorecard Guide',
+        desc: 'Toggles hover-inspection mode across the Final Scorecard. When ON, hovering over any card, chart, button, or table pops up an explanation of what it measures.',
+        tip: 'Click Guide again (or press Esc) anytime to turn Guide Mode off.'
+    },
+    'theme-switch': {
+        badge: 'HEADER • APPEARANCE',
+        title: 'Light & Dark Mode Switcher',
+        desc: 'Switches the entire interface immediately between crisp daylight Light Mode and low-glare Charcoal Dark Mode. Your preference is saved automatically.',
+        tip: 'Safe to toggle mid-review without losing any test data or simulator state.'
+    },
+    'print-btn': {
+        badge: 'HEADER • EXPORT',
+        title: 'Print / Save PDF Scorecard',
+        desc: 'Opens the browser print view formatted cleanly for paper or PDF export—automatically hiding top controls, interactive sliders, and hover banners.',
+        tip: 'Choose "Save as PDF" in the print dialog for a permanent mock report.'
+    },
+    'retake-btn': {
+        badge: 'HEADER • RESET',
+        title: 'Re-take Test',
+        desc: 'Clears all selected answers, marked flags, question timers, and section locks, then returns you to Page 1 Instructions for a fresh attempt.',
+        tip: 'Use View Solutions or View Analysis before resetting if you still want to review this attempt.'
+    },
+    'candidate-profile': {
+        badge: 'OVERVIEW • #01',
+        title: 'Candidate Profile & Exam Summary',
+        desc: 'Displays candidate details, exam date, total active time taken, the qualifying cutoff (65.00 / 200), and your overall question attempt distribution.',
+        tip: 'Keep an eye on total time used vs the 60-minute limit to spot pacing issues.'
+    },
+    'attempt-breakdown': {
+        badge: 'OVERVIEW • #02',
+        title: 'Question Attempt Breakdown Bar',
+        desc: 'Proportional stacked bar splitting all 100 questions into Correct (green), Incorrect (red), Skipped (amber), and Unseen (grey).',
+        tip: 'A large grey Unseen segment usually means you got stuck too long on an earlier section.'
+    },
+    'spotlight-card': {
+        badge: 'OVERVIEW • #03',
+        title: 'Overall Scorecard Spotlight',
+        desc: 'Shows your percentage score ring, Net Score out of 200, live cutoff badge (Below Cutoff / Qualified / Elite), cutoff progress bar, and exact marks needed.',
+        tip: 'Border and badge colors adapt automatically once your score crosses 65.00.'
+    },
+    'kpi-net': {
+        badge: 'KPI • #04',
+        title: 'Final Net Score',
+        desc: 'Your official evaluated score out of 200: Total Positive Marks (+2.00 each) minus Total Negative Penalty (-0.50 each).',
+        tip: 'Target at least 65.00 / 200 (32.5%) to clear the baseline qualifying cutoff.'
+    },
+    'kpi-pos': {
+        badge: 'KPI • #05',
+        title: 'Positive Marks Earned',
+        desc: 'Gross marks gained solely from your correctly answered questions at +2.00 marks per question, before subtracting negative penalties.',
+        tip: 'Compare Positive Marks vs Final Net Score to see how much accuracy cost you.'
+    },
+    'kpi-neg': {
+        badge: 'KPI • #06',
+        title: 'Negative Marking Penalty',
+        desc: 'Total marks lost due to wrong answers at -0.50 per incorrect attempt (25% negative marking per wrong MCQ). Unattempted questions lose 0 marks.',
+        tip: 'Blind guessing only breaks even above 20% odds—skip doubtful questions cleanly.'
+    },
+    'kpi-acc': {
+        badge: 'KPI • #07',
+        title: 'Accuracy Rate',
+        desc: 'Percentage of your attempted questions that were correct: Correct / Total Attempted. Reflects precision rather than raw attempt count.',
+        tip: 'Aim for 80%+ accuracy so positive marks aren\'t eroded by -0.50 deductions.'
+    },
+    'kpi-pct': {
+        badge: 'KPI • #08',
+        title: 'Estimated Percentile & Rank',
+        desc: 'Simulated standing out of 2,500 candidates calibrated from your net score relative to typical SSC Selection Post cutoff and topper benchmarks.',
+        tip: 'Test small score gains in the Recovery Simulator below to see how fast rank climbs.'
+    },
+    'cta-panel': {
+        badge: 'ACTIONS • #09',
+        title: 'Insights & Solutions Hub',
+        desc: 'Your launchpad after viewing your score: fix specific wrong/skipped questions in one click, open deep analytics, or inspect full step-by-step solutions.',
+        tip: 'Start with Fix Mistakes first—reviewing errors gives the quickest gain on your next mock.'
+    },
+    'cta-wrong': {
+        badge: 'QUICK TRIAGE',
+        title: 'Fix Mistakes Shortcut',
+        desc: 'Opens the Solutions screen pre-filtered to ONLY the questions you got wrong (-0.50 each), so you can fix conceptual traps and silly mistakes fast.',
+        tip: 'Check whether your mistakes were calculation slips or concept gaps.'
+    },
+    'cta-skipped': {
+        badge: 'QUICK TRIAGE',
+        title: 'Practice Skipped Shortcut',
+        desc: 'Opens Solutions pre-filtered to every skipped or unseen question so you can solve unattempted problems without time pressure.',
+        tip: 'Many skipped Qs are Easy—spotting those builds confidence and attempt speed.'
+    },
+    'cta-weakest': {
+        badge: 'QUICK TRIAGE',
+        title: 'Focus Weakest Section',
+        desc: 'Detects which of the 4 sections yielded your lowest marks and jumps straight into its Solutions view.',
+        tip: 'Pairs well with View Analysis -> Know Your Weakness for topic-level drills.'
+    },
+    'btn-analysis': {
+        badge: 'DEEP DIVE',
+        title: 'View Detailed Analysis',
+        desc: 'Opens a 13-tab diagnostic dashboard covering Topic Weaknesses, Solving Speed Tracker, Time-Wasting Traps, Missed Easy Qs, Difficulty Levels, and Flashcards.',
+        tip: 'Use this right after reviewing wrong answers to pinpoint slow or weak chapters.'
+    },
+    'btn-solutions': {
+        badge: 'REVIEW',
+        title: 'View Step-by-Step Solutions',
+        desc: 'Opens full bilingual question-by-question explanations with correct/wrong option highlights, per-question time spent, and interactive Re-Attempt mode.',
+        tip: 'Toggle Re-Attempt inside Solutions to re-solve tricky questions before seeing the key.'
+    },
+    'benchmark-card': {
+        badge: 'BENCHMARK • #10',
+        title: 'Score vs Cutoff & Topper Benchmark',
+        desc: 'Compares your Net Score side-by-side against Qualifying Cutoff (65.00 / 32.5%) and Est. Topper Score (156.00 / 78.0%), plus Earned vs Penalty totals.',
+        tip: 'Treat the Cutoff bar as Stage 1 and close half the remaining gap to Topper next.'
+    },
+    'time-card': {
+        badge: 'PACE • #11',
+        title: 'Time Efficiency & Solving Pace',
+        desc: 'Splits active seconds across Productive (correct), Lost on Wrong, and Browsing/Skipped Qs, alongside your average pace per attempt vs the 36s/Q target.',
+        tip: 'If Lost + Browsing exceeds Productive time, tighten your 30-second skip rule.'
+    },
+    'sim-card': {
+        badge: 'SIMULATOR • #12',
+        title: 'Interactive Score & Rank Simulator',
+        desc: 'Interactive "What-If" planner showing how avoiding wrong guesses (+0.50 saved each) and solving a few extra easy questions (+2.00 each) lift your score and rank.',
+        tip: 'Try the "0 Mistakes" preset first to see your penalty-free potential score.'
+    },
+    'sim-presets': {
+        badge: 'SIMULATOR • PRESETS',
+        title: 'One-Click Recovery Scenarios',
+        desc: 'Instantly sets both sliders to test concrete goals: Actual Score, 0 Mistakes (removes all negative penalty), Clear Cutoff (65+), or Top Target (+20 Qs).',
+        tip: 'Click Clear Cutoff to see the exact mix of fewer wrong guesses + extra solves needed.'
+    },
+    'sim-sliders': {
+        badge: 'SIMULATOR • CONTROLS',
+        title: 'Mistake Avoidance & Extra Solves Sliders',
+        desc: 'Drag "Mistakes Avoided" (+0.50 per skipped wrong guess) and "Extra Correct Qs" (+2.00 per easy unseen Q solved) to preview custom improvement plans.',
+        tip: 'Every 4 wrong guesses avoided recovers +2.00 marks—the same as 1 full correct answer.'
+    },
+    'sim-projection': {
+        badge: 'SIMULATOR • OUTPUT',
+        title: 'Projected Score, Percentile & Rank',
+        desc: 'Real-time projection showing your simulated Score / 200, delta gain badge, estimated Percentile, Rank out of 2,500, and whether you clear Cutoff (65).',
+        tip: 'Card accent turns emerald once your projected scenario clears the qualifying cutoff.'
+    },
+    'neg-impact': {
+        badge: 'PENALTY AUDIT • #13',
+        title: 'Negative Marking Impact Analysis',
+        desc: 'Measures Gross Score Retained %, Score Deduction Ratio, and Net Final Score after subtracting -0.50 penalties across every incorrect attempt.',
+        tip: 'Keep Gross Score Retained above 90% and Deduction Ratio below 10%.'
+    },
+    'neg-btn': {
+        badge: 'PENALTY AUDIT • ACTION',
+        title: 'Review Negative Questions',
+        desc: 'Opens a focused diagnostic list of every question that cost you -0.50 marks, showing your wrong pick, the right answer, and exact solution notes.',
+        tip: 'Reviewing negative-marked questions is the highest-ROI step after every mock.'
+    },
+    'sec-table': {
+        badge: 'BREAKDOWN • #14',
+        title: 'Sectional Summary & Marks Breakdown',
+        desc: 'Unified 4-section table showing Attempted, Correct (+2), Incorrect (-0.5), Skipped, Unseen, Positive Marks, Negative Deducted, Net Score, Accuracy, and Time.',
+        tip: 'Click any Section Name row (or "Solutions ->") to inspect that section directly.'
+    }
+};
+
+let isScorecardGuideActive = false;
+let activeFscGuideTarget = null;
+
+function clearFscGuideHighlight() {
+    if (activeFscGuideTarget) {
+        activeFscGuideTarget.classList.remove('fsc-guide-hovered');
+        activeFscGuideTarget = null;
+    }
+}
+
+function hideScorecardFeatureGuide() {
+    clearFscGuideHighlight();
+    const popover = document.getElementById('fsc-guide-popover');
+    if (popover) {
+        popover.hidden = true;
+        popover.setAttribute('aria-hidden', 'true');
+        delete popover.dataset.guideKey;
+    }
+}
+
+function positionScorecardGuidePopover(popover, targetEl, pointerX, pointerY) {
+    const rect = targetEl.getBoundingClientRect();
+    const popRect = popover.getBoundingClientRect();
+    const popW = popRect.width || 330;
+    const popH = popRect.height || 156;
+    const gap = 12;
+    const topBar = document.querySelector('#screen-final-scorecard .fsc-top-bar');
+    const inTopBar = Boolean(targetEl.closest('.fsc-top-bar'));
+    const minTop = inTopBar ? 12 : Math.max(12, (topBar ? topBar.getBoundingClientRect().bottom : 58) + 8);
+
+    let left;
+    if (rect.width > 560 && typeof pointerX === 'number') {
+        const clampedX = Math.max(rect.left + 12, Math.min(rect.right - 12, pointerX));
+        left = clampedX - popW / 2;
+    } else {
+        left = rect.left + rect.width / 2 - popW / 2;
+    }
+    left = Math.max(12, Math.min(window.innerWidth - popW - 12, left));
+
+    let top = rect.top - popH - gap;
+    let placeBelow = false;
+    if (inTopBar || top < minTop) {
+        const belowTop = rect.bottom + gap;
+        if (belowTop + popH <= window.innerHeight - 12) {
+            top = belowTop;
+            placeBelow = true;
+        } else if (typeof pointerY === 'number') {
+            top = pointerY - popH - 16;
+            if (top < minTop) {
+                top = Math.min(window.innerHeight - popH - 12, pointerY + 18);
+                placeBelow = true;
+            }
+        } else {
+            top = Math.max(minTop, window.innerHeight - popH - 12);
+        }
+    }
+    top = Math.max(12, Math.min(window.innerHeight - popH - 12, top));
+
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.top = `${Math.round(top)}px`;
+    popover.dataset.placement = placeBelow ? 'bottom' : 'top';
+}
+
+function showScorecardFeatureGuide(targetEl, pointerX, pointerY) {
+    if (!isScorecardGuideActive || !targetEl) {
+        hideScorecardFeatureGuide();
+        return;
+    }
+    const key = targetEl.dataset ? targetEl.dataset.fscGuide : '';
+    const info = FSC_GUIDE_ITEMS[key];
+    const popover = document.getElementById('fsc-guide-popover');
+    if (!info || !popover) {
+        hideScorecardFeatureGuide();
+        return;
+    }
+
+    if (activeFscGuideTarget && activeFscGuideTarget !== targetEl) {
+        activeFscGuideTarget.classList.remove('fsc-guide-hovered');
+    }
+    activeFscGuideTarget = targetEl;
+    activeFscGuideTarget.classList.add('fsc-guide-hovered');
+
+    const badgeEl = document.getElementById('fsc-guide-pop-badge');
+    const titleEl = document.getElementById('fsc-guide-pop-title');
+    const descEl = document.getElementById('fsc-guide-pop-desc');
+    const tipEl = document.getElementById('fsc-guide-pop-tip');
+
+    if (badgeEl) badgeEl.textContent = info.badge;
+    if (titleEl) titleEl.textContent = info.title;
+    if (descEl) descEl.textContent = info.desc;
+    if (tipEl) tipEl.textContent = `Tip: ${info.tip}`;
+
+    popover.dataset.guideKey = key;
+    popover.hidden = false;
+    popover.setAttribute('aria-hidden', 'false');
+    positionScorecardGuidePopover(popover, targetEl, pointerX, pointerY);
+}
+
+function toggleScorecardGuide(forceState) {
+    const screen = document.getElementById('screen-final-scorecard');
+    const btn = document.getElementById('fsc-guide-btn');
+    const pill = document.getElementById('fsc-guide-state-pill');
+    const banner = document.getElementById('fsc-guide-banner');
+    const nextState = typeof forceState === 'boolean' ? forceState : !isScorecardGuideActive;
+
+    isScorecardGuideActive = nextState;
+    if (screen) screen.classList.toggle('fsc-guide-active', nextState);
+    if (btn) {
+        btn.classList.toggle('active', nextState);
+        btn.setAttribute('aria-pressed', String(nextState));
+    }
+    if (pill) pill.textContent = nextState ? 'ON' : 'OFF';
+    if (banner) banner.hidden = !nextState;
+
+    if (!nextState) {
+        hideScorecardFeatureGuide();
+    }
+    return nextState;
+}
+
+(function initScorecardGuideListeners() {
+    const fscScreen = document.getElementById('screen-final-scorecard');
+    if (!fscScreen) return;
+
+    fscScreen.addEventListener('mouseover', event => {
+        if (!isScorecardGuideActive) return;
+        const target = event.target.closest('[data-fsc-guide]');
+        if (!target) {
+            hideScorecardFeatureGuide();
+            return;
+        }
+        if (target === activeFscGuideTarget && !document.getElementById('fsc-guide-popover')?.hidden) {
+            return;
+        }
+        showScorecardFeatureGuide(target, event.clientX, event.clientY);
+    });
+
+    fscScreen.addEventListener('mouseleave', () => {
+        if (isScorecardGuideActive) hideScorecardFeatureGuide();
+    });
+
+    fscScreen.addEventListener('focusin', event => {
+        if (!isScorecardGuideActive) return;
+        const target = event.target.closest('[data-fsc-guide]');
+        if (target) showScorecardFeatureGuide(target);
+    });
+
+    fscScreen.addEventListener('focusout', event => {
+        if (!isScorecardGuideActive) return;
+        if (!event.relatedTarget || !fscScreen.contains(event.relatedTarget)) {
+            hideScorecardFeatureGuide();
+        }
+    });
+
+    const fscBody = fscScreen.querySelector('.fsc-body');
+    if (fscBody) {
+        fscBody.addEventListener('scroll', () => {
+            if (isScorecardGuideActive) hideScorecardFeatureGuide();
+        }, { passive: true });
+    }
+
+    fscScreen.addEventListener('click', event => {
+        if (!isScorecardGuideActive) return;
+        const isTouchEnv = window.matchMedia && window.matchMedia('(hover: none)').matches;
+        if (!isTouchEnv || event.target.closest('button, a, input, select, label, .fsc-sec-link')) return;
+        const target = event.target.closest('[data-fsc-guide]');
+        if (!target) {
+            hideScorecardFeatureGuide();
+            return;
+        }
+        if (target === activeFscGuideTarget && !document.getElementById('fsc-guide-popover')?.hidden) {
+            hideScorecardFeatureGuide();
+            return;
+        }
+        showScorecardFeatureGuide(target, event.clientX, event.clientY);
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && isScorecardGuideActive && fscScreen.classList.contains('active')) {
+            toggleScorecardGuide(false);
+        }
+    });
+})();
+
 function openNegativeQuestionsTab() {
     // Build a comprehensive, interactive diagnostic review page for all negative-marked questions
     const incorrectQs = questions.filter(q => q.selected !== null && q.selected !== q.correct);
@@ -2299,6 +2810,9 @@ function restartExam() {
     resetExamPaletteState();
     cancelChangeSection();
     hideSectionInfoPopover();
+    if (typeof toggleScorecardGuide === 'function') {
+        toggleScorecardGuide(false);
+    }
     const finalSubmitBtn = document.getElementById('btn-final-submit');
     if (finalSubmitBtn) {
         finalSubmitBtn.disabled = false;

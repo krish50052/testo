@@ -287,6 +287,31 @@
             </div>
         </div>
 
+        <!-- SCREEN 3.5: SSC-STYLE FINAL SCORE CARD SHELL FOR TESTS -->
+        <div id="screen-final-scorecard" class="screen">
+            <header class="fsc-top-bar">
+                <div class="fsc-top-bar-right">
+                    <button type="button" class="fsc-btn-guide" id="fsc-guide-btn" aria-pressed="false" onclick="toggleScorecardGuide()" data-fsc-guide="guide-btn">
+                        <span class="fsc-guide-btn-label">Guide</span>
+                        <span class="fsc-guide-state-pill" id="fsc-guide-state-pill">OFF</span>
+                    </button>
+                </div>
+            </header>
+            <div class="fsc-body">
+                <div class="fsc-container">
+                    <div class="fsc-guide-banner" id="fsc-guide-banner" hidden></div>
+                    <div class="fsc-kpi-card fsc-kpi-net" data-fsc-guide="kpi-net">Final Net Score</div>
+                    <div class="fsc-sim-card" id="fsc-sim-card" data-fsc-guide="sim-card">Simulator</div>
+                </div>
+            </div>
+            <div id="fsc-guide-popover" class="fsc-guide-popover" role="tooltip" hidden aria-hidden="true">
+                <div class="fsc-guide-pop-top"><span class="fsc-guide-pop-badge" id="fsc-guide-pop-badge"></span></div>
+                <h3 class="fsc-guide-pop-title" id="fsc-guide-pop-title"></h3>
+                <p class="fsc-guide-pop-desc" id="fsc-guide-pop-desc"></p>
+                <div class="fsc-guide-pop-tip" id="fsc-guide-pop-tip"></div>
+            </div>
+        </div>
+
         <!-- SCREEN 4: SCORECARD & PERFORMANCE ANALYSIS -->
         <div id="screen-scorecard" class="screen">
             <header class="scorecard-top-header">
@@ -867,7 +892,7 @@
                     restartExam();
                 });
 
-                it("6.7 Wheel scroll on instruction pages 1 & 2 is cancelled and shows side scroll toast without OK button", () => {
+                it("6.7 Wheel and touch scroll on instruction pages 1 & 2 and Exam screen are cancelled and show side scroll toast without OK button", () => {
                     goToScreen('screen-inst1');
                     const ev1 = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
                     const notCancelled1 = window.dispatchEvent(ev1);
@@ -888,7 +913,26 @@
                     startExam();
                     const ev3 = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
                     const notCancelled3 = window.dispatchEvent(ev3);
-                    assert(notCancelled3, "Wheel event on Exam screen is allowed");
+                    assert(!notCancelled3, "Wheel event on Exam screen must be prevented");
+                    assert(!toast.hidden && toast.classList.contains('visible'), "Side toast shows on Exam screen wheel");
+                    closeScrollWarningModal();
+
+                    if (typeof Touch === 'function') {
+                        const targetEl = document.querySelector('#screen-exam .q-content') || document.body;
+                        const t1 = new Touch({ identifier: 1, target: targetEl, clientX: 200, clientY: 300 });
+                        const t2 = new Touch({ identifier: 1, target: targetEl, clientX: 200, clientY: 260 });
+                        window.dispatchEvent(new TouchEvent('touchstart', { touches: [t1], targetTouches: [t1], changedTouches: [t1], bubbles: true, cancelable: true }));
+                        const touchMoveNotCancelled = window.dispatchEvent(new TouchEvent('touchmove', { touches: [t2], targetTouches: [t2], changedTouches: [t2], bubbles: true, cancelable: true }));
+                        assert(!touchMoveNotCancelled, "Finger swipe scroll on Exam screen must be prevented");
+                        assert(!toast.hidden && toast.classList.contains('visible'), "Side toast shows on Exam screen finger swipe");
+                        window.dispatchEvent(new TouchEvent('touchend', { touches: [], targetTouches: [], changedTouches: [t2], bubbles: true, cancelable: true }));
+                        closeScrollWarningModal();
+                    }
+
+                    goToScreen('screen-scorecard');
+                    const ev4 = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
+                    const notCancelled4 = window.dispatchEvent(ev4);
+                    assert(notCancelled4, "Wheel event on Scorecard screen is allowed");
                     restartExam();
                 });
 
@@ -921,6 +965,73 @@
                     btn.click();
                     assert(!layout.classList.contains('palette-collapsed'), "Clicking < expands palette again");
                     assertEqual(btn.getAttribute('aria-expanded'), 'true', "Expanded aria state restored");
+                    restartExam();
+                });
+
+                it("6.10 Light and Dark theme switcher toggles cleanly across screens", () => {
+                    setThemeMode('dark');
+                    assert(document.body.classList.contains('dark-mode'), "body gets dark-mode class");
+                    assertEqual(document.documentElement.dataset.theme, 'dark', "html data-theme set to dark");
+                    toggleThemeMode();
+                    assert(!document.body.classList.contains('dark-mode'), "toggle switches back to light mode");
+                    assertEqual(document.documentElement.dataset.theme, 'light', "html data-theme reset to light");
+                    setThemeMode('light');
+                });
+
+                it("6.11 Fullscreen state helper toggles exam-fullscreen layout class", () => {
+                    syncFullscreenState();
+                    assert(!document.body.classList.contains('exam-fullscreen'), "Not fullscreen initially");
+                    document.body.classList.add('exam-fullscreen');
+                    assert(document.body.classList.contains('exam-fullscreen'), "exam-fullscreen class applies cleanly");
+                    syncFullscreenState();
+                    assert(!document.body.classList.contains('exam-fullscreen'), "syncFullscreenState clears class when not in fullscreen");
+                });
+
+                it("6.12 Scorecard Guide button toggles ON/OFF and pops up hovered feature info only when ON", () => {
+                    goToScreen('screen-final-scorecard');
+                    const fscScreen = document.getElementById('screen-final-scorecard');
+                    const guideBtn = document.getElementById('fsc-guide-btn');
+                    const guidePill = document.getElementById('fsc-guide-state-pill');
+                    const guideBanner = document.getElementById('fsc-guide-banner');
+                    const popover = document.getElementById('fsc-guide-popover');
+                    const netCard = fscScreen.querySelector('[data-fsc-guide="kpi-net"]');
+                    const simCard = fscScreen.querySelector('[data-fsc-guide="sim-card"]');
+
+                    assert(!fscScreen.classList.contains('fsc-guide-active'), "Guide mode starts OFF");
+                    assertEqual(guideBtn.getAttribute('aria-pressed'), 'false', "Button aria-pressed starts false");
+                    assertEqual(guidePill.innerText, 'OFF', "State pill shows OFF");
+                    assert(guideBanner.hidden && popover.hidden, "Banner and popover hidden when OFF");
+
+                    // Hover while Guide Mode is OFF must NOT pop up guide
+                    netCard.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 120, clientY: 160 }));
+                    assert(popover.hidden, "Hovering feature while Guide Mode is OFF keeps popover hidden");
+
+                    // Turn Guide Mode ON via button click
+                    guideBtn.click();
+                    assert(fscScreen.classList.contains('fsc-guide-active'), "Screen gets fsc-guide-active when turned ON");
+                    assertEqual(guideBtn.getAttribute('aria-pressed'), 'true', "Button aria-pressed becomes true");
+                    assertEqual(guidePill.innerText, 'ON', "State pill updates to ON");
+                    assert(!guideBanner.hidden, "Guide banner appears when ON");
+
+                    // Hover Net Score KPI card -> pops up matching feature info
+                    netCard.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 120, clientY: 160 }));
+                    assert(!popover.hidden, "Popover appears on feature hover when Guide Mode is ON");
+                    assertEqual(popover.dataset.guideKey, 'kpi-net', "Popover tracks hovered feature key");
+                    assert(document.getElementById('fsc-guide-pop-title').innerText.includes('Final Net Score'), "Popover shows Net Score guide title");
+                    assert(netCard.classList.contains('fsc-guide-hovered'), "Hovered card is highlighted");
+
+                    // Move hover to Simulator -> updates popover content & highlight
+                    simCard.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 200, clientY: 260 }));
+                    assertEqual(popover.dataset.guideKey, 'sim-card', "Popover updates to hovered simulator card");
+                    assert(!netCard.classList.contains('fsc-guide-hovered'), "Previous card highlight cleared");
+                    assert(simCard.classList.contains('fsc-guide-hovered'), "Simulator card highlighted");
+
+                    // Turn Guide Mode OFF -> hides banner, popover, and highlight
+                    guideBtn.click();
+                    assert(!fscScreen.classList.contains('fsc-guide-active'), "Guide mode turns OFF on second click");
+                    assert(guideBanner.hidden && popover.hidden, "Banner and popover hide when turned OFF");
+                    assert(!simCard.classList.contains('fsc-guide-hovered'), "Highlight cleared when turned OFF");
+
                     restartExam();
                 });
             });
