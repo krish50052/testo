@@ -13,7 +13,7 @@
     <!-- SCREEN 1: Instructions Page 1 -->
     <div id="screen-inst1" class="screen active">
         <div class="top-header">
-            <span>SSC Selection Post Phase 14 Mock Test - 1</span>
+            <span id="inst1-exam-title">SSC Selection Post Phase 14 Mock Test - 1</span>
             <div class="theme-mode-switch" role="group" aria-label="Color theme">
                 <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
@@ -30,16 +30,16 @@
                 <div class="inst-sub-header" data-i18n="inst1SubHeader">Instructions</div>
                 <div class="inst-meta-bar">
                     <div class="inst-meta-stats">
-                        <span class="inst-meta-item"><span data-i18n="metaQuestions">Total Questions</span> <span class="inst-meta-pill">100</span></span>
+                        <span class="inst-meta-item"><span data-i18n="metaQuestions">Total Questions</span> <span class="inst-meta-pill" id="inst1-meta-q">100</span></span>
                         <span class="inst-meta-sep" aria-hidden="true">|</span>
-                        <span class="inst-meta-item"><span data-i18n="metaMarks">Maximum Marks</span> <span class="inst-meta-pill">200</span></span>
+                        <span class="inst-meta-item"><span data-i18n="metaMarks">Maximum Marks</span> <span class="inst-meta-pill" id="inst1-meta-marks">200</span></span>
                         <span class="inst-meta-sep" aria-hidden="true">|</span>
                         <span class="inst-meta-item">
                             <svg class="inst-clock-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
                                 <circle cx="8" cy="8" r="6.5" stroke="#475569" stroke-width="1.4"/>
                                 <path d="M8 4.2V8.2L10.6 9.6" stroke="#475569" stroke-width="1.4" stroke-linecap="round"/>
                             </svg>
-                            <span data-i18n="metaDuration">Duration</span> <span class="inst-meta-pill" data-i18n="metaDurationVal">60 mins</span>
+                            <span data-i18n="metaDuration">Duration</span> <span class="inst-meta-pill" id="inst1-meta-dur" data-i18n="metaDurationVal">60 mins</span>
                         </span>
                     </div>
                     <div class="inst-meta-controls">
@@ -58,6 +58,24 @@
                                 <option value="hi">HINDI</option>
                             </select>
                         </div>
+                    </div>
+                </div>
+
+                <div class="inst-paper-bar" id="inst-paper-bar">
+                    <div class="inst-paper-bar-left">
+                        <label class="inst-ctrl-label" for="exam-paper-select">Question Paper:</label>
+                        <select id="exam-paper-select" class="inst-ctrl-select" onchange="selectBuiltinPaper(this.value)">
+                            <option value="ssc-selection-post" selected>SSC Selection Post Phase 14 Mock Test - 1</option>
+                            <option value="sbi-po-mains">SBI PO Mains Mock Test - 1 (Passage, DI &amp; Diagram)</option>
+                            <option value="custom" id="exam-paper-custom-opt" hidden>Backend / Dropped Paper</option>
+                        </select>
+                        <button type="button" class="inst-paper-drop-btn" id="btn-load-paper-json" onclick="document.getElementById('paper-json-input').click()" title="Upload or drag-and-drop a backend question paper JSON file">
+                            Drop / Load Paper (.json)
+                        </button>
+                        <input type="file" id="paper-json-input" accept=".json,application/json" hidden>
+                    </div>
+                    <div class="inst-detect-badge" id="paper-detect-pill" title="Layout auto-detected from current question paper">
+                        Auto-Layout: 94 Standard &bull; 6 Split (RC)
                     </div>
                 </div>
 
@@ -157,7 +175,7 @@
     <!-- SCREEN 2: Instructions Page 2 -->
     <div id="screen-inst2" class="screen">
         <div class="top-header">
-            <span>SSC Selection Post Phase 14 Mock Test - 1</span>
+            <span id="inst2-exam-title">SSC Selection Post Phase 14 Mock Test - 1</span>
             <div class="theme-mode-switch" role="group" aria-label="Color theme">
                 <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
@@ -174,16 +192,16 @@
                 <div class="inst-sub-header" data-i18n="inst2SubHeader">Other Important Instructions</div>
                 <div class="inst-meta-bar">
                     <div class="inst-meta-stats">
-                        <span class="inst-meta-item"><span data-i18n="metaQuestions">Total Questions</span> <span class="inst-meta-pill">100</span></span>
+                        <span class="inst-meta-item"><span data-i18n="metaQuestions">Total Questions</span> <span class="inst-meta-pill" id="inst2-meta-q">100</span></span>
                         <span class="inst-meta-sep" aria-hidden="true">|</span>
-                        <span class="inst-meta-item"><span data-i18n="metaMarks">Maximum Marks</span> <span class="inst-meta-pill">200</span></span>
+                        <span class="inst-meta-item"><span data-i18n="metaMarks">Maximum Marks</span> <span class="inst-meta-pill" id="inst2-meta-marks">200</span></span>
                         <span class="inst-meta-sep" aria-hidden="true">|</span>
                         <span class="inst-meta-item">
                             <svg class="inst-clock-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
                                 <circle cx="8" cy="8" r="6.5" stroke="#475569" stroke-width="1.4"/>
                                 <path d="M8 4.2V8.2L10.6 9.6" stroke="#475569" stroke-width="1.4" stroke-linecap="round"/>
                             </svg>
-                            <span data-i18n="metaDuration">Duration</span> <span class="inst-meta-pill" data-i18n="metaDurationVal">60 mins</span>
+                            <span data-i18n="metaDuration">Duration</span> <span class="inst-meta-pill" id="inst2-meta-dur" data-i18n="metaDurationVal">60 mins</span>
                         </span>
                     </div>
                     <div class="inst-meta-controls">
@@ -218,13 +236,13 @@
                                 <th data-i18n="thDuration">Duration</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="inst2-sec-tbody">
                             <tr><td>1</td><td data-i18n="sec0Name">General Intelligence and Reasoning</td><td>25</td><td>50</td><td>15 min</td></tr>
                             <tr><td>2</td><td data-i18n="sec1Name">General Awareness</td><td>25</td><td>50</td><td>15 min</td></tr>
                             <tr><td>3</td><td data-i18n="sec2Name">Quantitative Aptitude</td><td>25</td><td>50</td><td>15 min</td></tr>
                             <tr><td>4</td><td data-i18n="sec3Name">English Comprehension</td><td>25</td><td>50</td><td>15 min</td></tr>
                         </tbody>
-                        <tfoot>
+                        <tfoot id="inst2-sec-tfoot">
                             <tr class="inst-table-total">
                                 <td></td>
                                 <td data-i18n="totalLbl">Total</td>
@@ -286,7 +304,7 @@
         </div>
 
         <div class="exam-top-header">
-            <div>SSC Selection Post Phase 14 Mock Test - 1</div>
+            <div id="exam-header-title">SSC Selection Post Phase 14 Mock Test - 1</div>
             <div class="exam-top-controls" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 <div class="theme-mode-switch theme-mode-compact" role="group" aria-label="Color theme">
                     <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
@@ -339,11 +357,14 @@
                 </div>
                 <div class="q-meta-bar">
                     <div id="q-num-text">Q: 1 / 100</div>
-                    <div>Marks: <span style="color: var(--green-text);">+2</span> | <span style="color: var(--red-text);">-0.5</span></div>
+                    <div id="q-marks-text">Marks: <span style="color: var(--green-text);">+2</span> | <span style="color: var(--red-text);">-0.5</span></div>
                 </div>
-                <div class="q-content exam-size-md">
-                    <div id="q-text" style="font-weight: bold; margin-bottom: 20px;">Loading question...</div>
-                    <div id="q-options"></div>
+                <div class="q-content exam-size-md" id="exam-q-content">
+                    <div class="q-passage-pane" id="q-passage-pane" hidden></div>
+                    <div class="q-question-pane" id="q-question-pane">
+                        <div id="q-text" class="q-stem-text">Loading question...</div>
+                        <div id="q-options"></div>
+                    </div>
                 </div>
                 <div class="q-actions-bar">
                     <div style="display: flex; gap: 10px;">
@@ -395,7 +416,7 @@
             <div class="fsc-top-bar-inner">
                 <div class="fsc-top-bar-left">
                     <span class="fsc-evaluated-badge"><span class="fsc-live-dot"></span> EVALUATED RESULT</span>
-                    <span class="fsc-exam-title">SSC Selection Post Phase 14 Mock Test - 1 &mdash; Final Score Card</span>
+                    <span class="fsc-exam-title" id="fsc-exam-title">SSC Selection Post Phase 14 Mock Test - 1 &mdash; Final Score Card</span>
                 </div>
                 <div class="fsc-top-bar-right">
                     <div class="theme-mode-switch" role="group" aria-label="Color theme" data-fsc-guide="theme-switch">
@@ -451,7 +472,7 @@
                                         <span class="fsc-cand-tag">Candidate</span>
                                         <span class="fsc-eval-pill"><span class="fsc-eval-dot"></span> Completed</span>
                                     </div>
-                                    <div class="fsc-cand-meta">SSC Selection Post Phase 14 &bull; Tier-1 Mock Exam 01 &bull; Reg ID: SSC-2026-98124</div>
+                                    <div class="fsc-cand-meta" id="fsc-cand-meta">SSC Selection Post Phase 14 &bull; Tier-1 Mock Exam 01 &bull; Reg ID: SSC-2026-98124</div>
                                 </div>
                             </div>
                             <div class="fsc-candidate-right">
@@ -465,7 +486,7 @@
                                 </div>
                                 <div class="fsc-meta-chip">
                                     <div class="fsc-meta-lbl">CUTOFF</div>
-                                    <div class="fsc-meta-val fsc-indigo">65.00 / 200</div>
+                                    <div class="fsc-meta-val fsc-indigo" id="fsc-hdr-cutoff">65.00 / 200</div>
                                 </div>
                             </div>
                         </div>
@@ -473,7 +494,7 @@
                         <!-- Question Distribution Bar -->
                         <div class="fsc-dist-box" data-fsc-guide="attempt-breakdown">
                             <div class="fsc-dist-top">
-                                <span class="fsc-dist-title">Question Attempt Breakdown (100 Qs)</span>
+                                <span class="fsc-dist-title" id="fsc-dist-title">Question Attempt Breakdown (100 Qs)</span>
                                 <span class="fsc-dist-summary" id="fsc-dist-summary">0 Attempted • 100 Unseen</span>
                             </div>
                             <div class="fsc-dist-track" role="img" aria-label="Question attempt distribution">
@@ -533,7 +554,7 @@
                             <div class="fsc-spot-metrics">
                                 <div class="fsc-spot-score-row">
                                     <span class="fsc-spot-score" id="fsc-hero-score">0.00</span>
-                                    <span class="fsc-spot-max">/ 200</span>
+                                    <span class="fsc-spot-max" id="fsc-hero-max">/ 200</span>
                                 </div>
                                 <div class="fsc-spot-diff" id="fsc-cutoff-diff">Need +65.00 marks (~33 correct Qs) to qualify</div>
                                 <div class="fsc-cutoff-meter-wrap">
@@ -550,7 +571,7 @@
                         <div class="fsc-spot-footer">
                             <div class="fsc-spot-mini">
                                 <span>Qualifying Cutoff</span>
-                                <strong>65.00 / 200</strong>
+                                <strong id="fsc-spot-cutoff">65.00 / 200</strong>
                             </div>
                             <div class="fsc-spot-mini">
                                 <span id="fsc-spot-gap-lbl">Gap to Cutoff</span>
@@ -573,13 +594,13 @@
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                             </span>
                         </div>
-                        <div class="fsc-kpi-big-value"><span id="fsc-net-score">0.00</span> <span class="fsc-kpi-max">/ 200</span></div>
+                        <div class="fsc-kpi-big-value"><span id="fsc-net-score">0.00</span> <span class="fsc-kpi-max" id="fsc-kpi-max">/ 200</span></div>
                         <div class="fsc-kpi-sub" id="fsc-score-of-total">0.0% of maximum marks (200)</div>
                     </div>
 
                     <div class="fsc-kpi-card fsc-kpi-positive" data-fsc-guide="kpi-pos">
                         <div class="fsc-kpi-head">
-                            <span class="fsc-kpi-top-label">POSITIVE MARKS <span class="fsc-kpi-badge-green">+2.00 / Q</span></span>
+                            <span class="fsc-kpi-top-label">POSITIVE MARKS <span class="fsc-kpi-badge-green" id="fsc-kpi-pos-badge">+2.00 / Q</span></span>
                             <span class="fsc-kpi-ico fsc-ico-green">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                             </span>
@@ -590,7 +611,7 @@
 
                     <div class="fsc-kpi-card fsc-kpi-negative" data-fsc-guide="kpi-neg">
                         <div class="fsc-kpi-head">
-                            <span class="fsc-kpi-top-label">NEGATIVE PENALTY <span class="fsc-kpi-badge-red">-0.50 / W</span></span>
+                            <span class="fsc-kpi-top-label">NEGATIVE PENALTY <span class="fsc-kpi-badge-red" id="fsc-kpi-neg-badge">-0.50 / W</span></span>
                             <span class="fsc-kpi-ico fsc-ico-red">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/></svg>
                             </span>
@@ -724,7 +745,7 @@
                         <div class="fsc-sim-controls" data-fsc-guide="sim-sliders">
                             <div class="fsc-sim-control">
                                 <div class="fsc-sim-ctrl-top">
-                                    <label for="fsc-sim-avoid">Mistakes Avoided (+0.50/Q)</label>
+                                    <label for="fsc-sim-avoid" id="fsc-sim-avoid-lbl">Mistakes Avoided (+0.50/Q)</label>
                                     <strong class="fsc-red-val fsc-sim-val" id="fsc-sim-avoid-val">0 Qs (+0.00)</strong>
                                 </div>
                                 <input type="range" class="fsc-range fsc-range-rose" id="fsc-sim-avoid" min="0" max="0" value="0" oninput="updateScoreSimulator()">
@@ -735,7 +756,7 @@
                             </div>
                             <div class="fsc-sim-control">
                                 <div class="fsc-sim-ctrl-top">
-                                    <label for="fsc-sim-extra">Extra Correct Qs (+2.00/Q)</label>
+                                    <label for="fsc-sim-extra" id="fsc-sim-extra-lbl">Extra Correct Qs (+2.00/Q)</label>
                                     <strong class="fsc-green-val fsc-sim-val" id="fsc-sim-extra-val">0 Qs (+0.00)</strong>
                                 </div>
                                 <input type="range" class="fsc-range fsc-range-green" id="fsc-sim-extra" min="0" max="20" value="0" oninput="updateScoreSimulator()">
@@ -753,7 +774,7 @@
                         </div>
                         <div class="fsc-sim-proj-score-row">
                             <span class="fsc-sim-proj-score" id="fsc-sim-score">0.00</span>
-                            <span class="fsc-sim-proj-max">/ 200 (<span id="fsc-sim-score-pct">0.0%</span>)</span>
+                            <span class="fsc-sim-proj-max"><span id="fsc-sim-max">/ 200</span> (<span id="fsc-sim-score-pct">0.0%</span>)</span>
                         </div>
                         <div class="fsc-sim-bar-track">
                             <div class="fsc-sim-bar-fill" id="fsc-sim-bar" style="width: 0%"></div>
@@ -768,7 +789,7 @@
                                 <strong id="fsc-sim-rank">--</strong>
                             </div>
                             <div class="fsc-sim-mini">
-                                <span>Cutoff (65)</span>
+                                <span id="fsc-sim-cut-lbl">Cutoff (65)</span>
                                 <strong id="fsc-sim-cut">--</strong>
                             </div>
                         </div>
@@ -828,12 +849,12 @@
                     <div class="fsc-section-header-row">
                         <div>
                             <h2 class="fsc-section-heading">Sectional Summary &amp; Marks Breakdown</h2>
-                            <p class="fsc-section-subheading">Section-wise attempt pace, positive (+2.00) vs negative (-0.50) marks deduction, sectional cutoffs, and time spent.</p>
+                            <p class="fsc-section-subheading" id="fsc-sec-subheading">Section-wise attempt pace, positive (+2.00) vs negative (-0.50) marks deduction, sectional cutoffs, and time spent.</p>
                         </div>
                         <div class="fsc-section-legend-pills">
-                            <span class="fsc-sleg-pill fsc-sleg-pos">+2.00 / Correct</span>
-                            <span class="fsc-sleg-pill fsc-sleg-neg">-0.50 / Incorrect</span>
-                            <span class="fsc-sleg-pill fsc-sleg-cut">Target Cutoff: 65 / 200</span>
+                            <span class="fsc-sleg-pill fsc-sleg-pos" id="fsc-sleg-pos">+2.00 / Correct</span>
+                            <span class="fsc-sleg-pill fsc-sleg-neg" id="fsc-sleg-neg">-0.50 / Incorrect</span>
+                            <span class="fsc-sleg-pill fsc-sleg-cut" id="fsc-sleg-cut">Target Cutoff: 65 / 200</span>
                         </div>
                     </div>
                     <div class="fsc-table-scroll">
@@ -842,8 +863,8 @@
                                 <tr>
                                     <th>Section Name</th>
                                     <th>Attempted</th>
-                                    <th>Correct (+2)</th>
-                                    <th>Incorrect (-0.5)</th>
+                                    <th id="fsc-th-cor">Correct (+2)</th>
+                                    <th id="fsc-th-inc">Incorrect (-0.5)</th>
                                     <th>Skipped</th>
                                     <th>Unseen</th>
                                     <th>Positive Marks</th>
@@ -1773,7 +1794,7 @@
     <div id="screen-solutions" class="screen">
         <!-- Top Header Bar -->
         <header class="sol-top-header">
-            <div class="sol-header-title">SOLUTIONS: SSC Selection Post Phase 14 Mock Test - 1</div>
+            <div class="sol-header-title" id="sol-header-title">SOLUTIONS: SSC Selection Post Phase 14 Mock Test - 1</div>
             <div class="sol-header-actions">
                 <div class="theme-mode-switch theme-mode-compact" role="group" aria-label="Color theme">
                     <button type="button" class="theme-mode-btn active" data-theme-choice="light" onclick="setThemeMode('light')" aria-pressed="true" title="Switch to Light Mode">
@@ -1829,7 +1850,7 @@
                         <div class="sol-badge">Incorrect: <strong id="sol-pct-incorrect">18.78%</strong></div>
                         <div class="sol-badge">Skipped: <strong id="sol-pct-skipped">42.12%</strong></div>
                         <div class="sol-badge">Level: <strong id="sol-level">Easy</strong></div>
-                        <div class="sol-badge sol-marks-badge"><span class="sol-mark-pos">+2</span> | <span class="sol-mark-neg" id="sol-neg-mark">-0.5</span></div>
+                        <div class="sol-badge sol-marks-badge"><span class="sol-mark-pos" id="sol-pos-mark">+2</span> | <span class="sol-mark-neg" id="sol-neg-mark">-0.5</span></div>
                     </div>
                     <div class="sol-q-right-icons">
                         <button type="button" class="sol-icon-btn" id="sol-bookmark-btn" title="Bookmark Question" aria-pressed="false" onclick="toggleSolBookmark()">
@@ -1847,20 +1868,23 @@
                 </div>
 
                 <!-- Row 4: Scrollable Question, Options & Solution -->
-                <div class="sol-left-panel">
-                    <div class="sol-q-content" id="sol-q-text">
-                        <!-- Dynamic Question Text -->
-                    </div>
-                    <div class="sol-options-list" id="sol-q-options">
-                        <!-- Dynamic Options rendered as sol-opt-row -->
-                    </div>
+                <div class="sol-left-panel" id="sol-left-panel">
+                    <div class="sol-passage-pane" id="sol-passage-pane" hidden></div>
+                    <div class="sol-question-pane" id="sol-question-pane">
+                        <div class="sol-q-content" id="sol-q-text">
+                            <!-- Dynamic Question Text -->
+                        </div>
+                        <div class="sol-options-list" id="sol-q-options">
+                            <!-- Dynamic Options rendered as sol-opt-row -->
+                        </div>
 
-                    <!-- Solution Card -->
-                    <div class="sol-solution-box" id="sol-box">
-                        <div class="sol-box-title">Solution</div>
-                        <div class="sol-box-ans">Answer: <span id="sol-ans-letter">A</span></div>
-                        <div class="sol-box-body" id="sol-explanation">
-                            <!-- Dynamic Solution Text -->
+                        <!-- Solution Card -->
+                        <div class="sol-solution-box" id="sol-box">
+                            <div class="sol-box-title">Solution</div>
+                            <div class="sol-box-ans">Answer: <span id="sol-ans-letter">A</span></div>
+                            <div class="sol-box-body" id="sol-explanation">
+                                <!-- Dynamic Solution Text -->
+                            </div>
                         </div>
                     </div>
                 </div>
